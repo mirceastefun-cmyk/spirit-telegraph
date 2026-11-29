@@ -198,7 +198,7 @@ The stack is TypeScript strict mode (`noUncheckedIndexedAccess`), Vitest, and fa
   - `fc.assert(fc.property(...), { numRuns: 100 })`.
   - _Implements R11.8, validates R10_
 
-- [ ] 24. Final integration — `src/core/index.ts` exports, full test suite, lint
+- [x] 24. Final integration — `src/core/index.ts` exports, full test suite, lint
   - Create `src/core/index.ts` re-exporting every public symbol:
     - **Types**: `SignalSource`, `SignalEvent`, `TimelineDescriptor`, `CommandName`, `CharToken`, `SpaceToken`, `CommandToken`, `UnknownToken`, `AnswerToken`, `Token`, `ComposerEvent`, `Thresholds`, `MorseDecoderConfig`, `TapDecoderConfig`, `YesNoDecoderConfig`
     - **Encoder functions**: `morseEncode`, `tapEncode`, `tapEncodeTimeline`

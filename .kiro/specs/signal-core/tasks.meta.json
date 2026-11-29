@@ -276,6 +276,18 @@
         "chatSessionId": "sess_29c9d3b6-f290-411f-a547-6dbf749728da",
         "timestamp": 1795455605753
       }
+    ],
+    "24. Final integration — `src/core/index.ts` exports, full test suite, lint": [
+      {
+        "executionId": "4e590d94-642e-49ac-8b25-63ee0f179e08",
+        "chatSessionId": "sess_29c9d3b6-f290-411f-a547-6dbf749728da",
+        "timestamp": 1795958636254
+      },
+      {
+        "executionId": "4e590d94-642e-49ac-8b25-63ee0f179e08",
+        "chatSessionId": "sess_29c9d3b6-f290-411f-a547-6dbf749728da",
+        "timestamp": 1795958772416
+      }
     ]
   }
 }
