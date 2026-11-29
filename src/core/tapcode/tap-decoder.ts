@@ -17,6 +17,8 @@ type TapState = 'IDLE' | 'IN_GROUP_1' | 'BETWEEN_GROUPS' | 'IN_GROUP_2' | 'AFTER
 const ALPHA = 0.2;
 const MIN_MEAN_MS = 100;
 const MAX_MEAN_MS = 5000;
+const MAX_WORD_MEAN_MS = 30000;
+const WORD_PAUSE_FACTOR = 2.5;
 const HELP_PULSE_COUNT = 8;
 const SEPARATION = 1.5;
 
@@ -39,8 +41,10 @@ export class TapDecoder {
   private knockIntervalMean: number;
   private groupPauseMean: number;
   private letterPauseMean: number;
+  private wordPauseMean: number;
   private interGroupThreshold = 0;
   private interLetterThreshold = 0;
+  private wordGapThreshold = 0;
 
   private state: TapState = 'IDLE';
   private group1Count = 0;
@@ -53,6 +57,7 @@ export class TapDecoder {
     this.knockIntervalMean = clamp(config.knockIntervalMs ?? 200);
     this.groupPauseMean = clamp(config.groupPauseMs ?? 600);
     this.letterPauseMean = clamp(config.letterPauseMs ?? 1800);
+    this.wordPauseMean = Math.min(MAX_WORD_MEAN_MS, WORD_PAUSE_FACTOR * this.letterPauseMean);
     this.recompute();
   }
 
@@ -85,10 +90,9 @@ export class TapDecoder {
 
     if (this.state === 'IDLE') {
       // Previous character was already flushed by tick().
-      if (elapsed >= this.interLetterThreshold && elapsed < 2 * this.interLetterThreshold) {
-        this.learn(elapsed);
-      }
-      this.maybeSpace(elapsed, tokens);
+      const isWord = elapsed >= this.wordGapThreshold;
+      if (elapsed >= this.interLetterThreshold) this.learn(elapsed);
+      this.maybeSpace(isWord, tokens);
       this.startCharacter(t);
       return tokens;
     }
@@ -125,9 +129,10 @@ export class TapDecoder {
     }
 
     // Inter-letter pause elapsed before this pulse.
-    if (elapsed < 2 * this.interLetterThreshold) this.learn(elapsed);
+    const isWord = elapsed >= this.wordGapThreshold;
+    this.learn(elapsed);
     tokens.push(this.flush());
-    this.maybeSpace(elapsed, tokens);
+    this.maybeSpace(isWord, tokens);
     this.startCharacter(t);
     return tokens;
   }
@@ -162,12 +167,12 @@ export class TapDecoder {
         return tokens;
       }
     }
-    this.maybeSpace(elapsed, tokens);
+    this.maybeSpace(elapsed >= this.wordGapThreshold, tokens);
     return tokens;
   }
 
-  private maybeSpace(elapsed: number, tokens: Token[]): void {
-    if (elapsed >= 2 * this.interLetterThreshold && !this.spaceSentThisSilence) {
+  private maybeSpace(isWord: boolean, tokens: Token[]): void {
+    if (isWord && !this.spaceSentThisSilence) {
       this.spaceSentThisSilence = true;
       tokens.push({ kind: 'space' });
     }
@@ -212,8 +217,14 @@ export class TapDecoder {
       this.knockIntervalMean = clamp(ALPHA * d + (1 - ALPHA) * this.knockIntervalMean);
     } else if (d < this.interLetterThreshold) {
       this.groupPauseMean = clamp(ALPHA * d + (1 - ALPHA) * this.groupPauseMean);
-    } else {
+    } else if (d < this.wordGapThreshold) {
       this.letterPauseMean = clamp(ALPHA * d + (1 - ALPHA) * this.letterPauseMean);
+    } else if (d <= 2 * this.wordPauseMean) {
+      // Longer silences are rest pauses and are not learned.
+      this.wordPauseMean = Math.min(
+        MAX_WORD_MEAN_MS,
+        Math.max(MIN_MEAN_MS, ALPHA * d + (1 - ALPHA) * this.wordPauseMean),
+      );
     }
     this.recompute();
   }
@@ -221,7 +232,13 @@ export class TapDecoder {
   private recompute(): void {
     this.groupPauseMean = Math.max(this.groupPauseMean, SEPARATION * this.knockIntervalMean);
     this.letterPauseMean = Math.max(this.letterPauseMean, SEPARATION * this.groupPauseMean);
+    this.wordPauseMean = Math.min(
+      MAX_WORD_MEAN_MS,
+      Math.max(this.wordPauseMean, SEPARATION * this.letterPauseMean),
+    );
     this.interGroupThreshold = (this.knockIntervalMean + this.groupPauseMean) / 2;
+    this.wordGapThreshold = Math.sqrt(this.letterPauseMean * this.wordPauseMean);
     this.interLetterThreshold = (this.groupPauseMean + this.letterPauseMean) / 2;
   }
 }
+

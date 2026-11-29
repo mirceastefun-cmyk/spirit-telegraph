@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTimeline, type SignalEvent } from '@/core/signal/signal-event';
+import { buildTimeline, decodeTimeline, type SignalEvent } from '@/core/signal/signal-event';
 import type { Token } from '@/core/signal/types';
 import { MorseDecoder } from './morse-decoder';
 
@@ -225,5 +225,78 @@ describe('MorseDecoder (two-switch)', () => {
     const d = makeTwo();
     d.feed(chDown(0, 1));
     expect(d.tick(10000)).toEqual([]);
+  });
+});
+
+describe('MorseDecoder regression: P2 jitter envelope', () => {
+  // Cause: wordGapMin = 4.5 x dotMean, but R6/P2 allow a letter gap of 3 x 1.25 = 3.75 units against
+  // dots as short as 0.75 units. Once dotMean has converged to 0.75 units, wordGapMin is 3.375 units,
+  // so a 3.75-unit letter gap is decoded as a word gap. This is why the existing P2 fails on some seeds.
+  it('letters 0.75-unit dots apart by 3.75-unit gaps stay one word (unit 100)', () => {
+    const d = new MorseDecoder({ initialUnitMs: 100 });
+    const events: SignalEvent[] = [];
+    let t = 0;
+    for (let i = 0; i < 20; i++) {
+      events.push(down(t));
+      t += 75;
+      events.push(up(t));
+      t += 375;
+    }
+    // Final silence of 400 ms stays below the word gap, so no trailing space is expected.
+    const tokens = decodeTimeline(d, events, 400);
+    expect(tokens.filter((x) => x.kind === 'space')).toEqual([]);
+  });
+});
+
+
+
+describe('MorseDecoder: duplicate down and minimum press time', () => {
+  it('ignores a repeated down while pressing, so a dash stays a dash (R4.2)', () => {
+    const d = make();
+    d.feed(down(0));
+    d.feed(down(150)); // key auto-repeat
+    d.feed(down(300));
+    d.feed(up(400));
+    expect(d.tick(400 + 30000).filter((x) => x.kind !== 'space')).toEqual([{ kind: 'char', value: 'T' }]);
+  });
+
+  it('keeps the long-hold HELP when auto-repeat downs arrive during the hold, and while HELP is held', () => {
+    const d = make();
+    d.feed(down(0));
+    for (let t = 500; t < 3000; t += 500) d.feed(down(t));
+    expect(d.tick(3000)).toEqual([{ kind: 'command', name: 'HELP' }]);
+    d.feed(down(3500));
+    expect(d.tick(9000)).toEqual([]);
+    expect(d.feed(up(9500))).toEqual([]);
+  });
+
+  it('ignores presses shorter than max(20 ms, 0.3 x dot mean) and leaves the silence timer alone', () => {
+    const d = make();
+    expect(d.minPressMs).toBe(30);
+    d.feed(down(0));
+    d.feed(up(100)); // E pending, silence starts at 100
+    d.feed(down(150));
+    d.feed(up(170)); // 20 ms bounce: ignored
+    expect(d.tick(100 + 175)).toEqual([{ kind: 'char', value: 'E' }]);
+  });
+
+  it('a bounce neither adds an element nor is learned', () => {
+    const d = make();
+    for (let i = 0; i < 20; i++) {
+      d.feed(down(i * 1000));
+      d.feed(up(i * 1000 + 5));
+    }
+    expect(d.tick(100000)).toEqual([]);
+    expect(d.thresholds).toEqual(make().thresholds);
+  });
+
+  it('honours a configured minPressMs and rejects invalid values', () => {
+    const d = new MorseDecoder({ initialUnitMs: 100, minPressMs: 80 });
+    expect(d.minPressMs).toBe(80);
+    d.feed(down(0));
+    d.feed(up(70));
+    expect(d.tick(30000)).toEqual([]);
+    expect(() => new MorseDecoder({ minPressMs: -1 })).toThrow(RangeError);
+    expect(() => new MorseDecoder({ minPressMs: Number.NaN })).toThrow(RangeError);
   });
 });

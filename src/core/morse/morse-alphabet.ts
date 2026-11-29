@@ -85,5 +85,8 @@ export const MORSE_ALPHABET: ReadonlyMap<string, string> = Object.freeze(
  * Implements signal-core R2.2, R2.3
  */
 export function morsePattern(char: string): string | undefined {
+  // Only ASCII is looked up, so case folding can never map e.g. U+212A (Kelvin) to 'k'.
+  if (char.length !== 1 || char.charCodeAt(0) > 127) return undefined;
   return MORSE_ALPHABET.get(char.toLowerCase());
 }
+

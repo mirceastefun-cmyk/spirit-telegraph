@@ -67,8 +67,10 @@ export class Composer {
 
   private appendSpace(): ComposerEvent[] {
     if (this.text.length === 0 || this.text.endsWith(' ')) return [];
+    if (this.text.length >= MAX_BUFFER_LENGTH) return [];
     const word = this.text.slice(this.text.lastIndexOf(' ') + 1);
     this.text += ' ';
     return [{ type: 'word-completed', word, buffer: this.text }];
   }
 }
+

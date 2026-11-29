@@ -57,6 +57,9 @@ const LETTER_PATTERNS: ReadonlyMap<string, readonly [number, number]> = (() => {
  * Implements signal-core R8.1
  */
 export function tapPattern(char: string): [number, number] | undefined {
+  // Only ASCII is looked up, so case folding can never map e.g. U+017F or U+0131 to S or I.
+  if (char.length !== 1 || char.charCodeAt(0) > 127) return undefined;
   const found = LETTER_PATTERNS.get(char.toUpperCase());
   return found ? [found[0], found[1]] : undefined;
 }
+

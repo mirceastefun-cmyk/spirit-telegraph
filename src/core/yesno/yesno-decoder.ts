@@ -38,16 +38,19 @@ export class YesNoDecoder {
   }
 
   /**
-   * Counts a matching `'down'` or `'pulse'` event. Always returns null.
-   * Implements signal-core R9.2, R9.3, R9.7
+   * Counts a matching `'down'` or `'pulse'` event. If the previous window is still open and this event
+   * arrives at least `settleMs` after its last signal (tick never resolved it), that window is resolved
+   * first and its answer is returned; the event then opens a new window. Otherwise returns null.
+   * Implements signal-core R9.2, R9.3, R9.7, R9.8
    */
   feed(event: SignalEvent): AnswerToken | null {
     if (event.type === 'up') return null;
     if (this.source !== undefined && event.source !== this.source) return null;
+    const previous = this.tick(event.t);
     this.count += 1;
     this.lastSignalT = event.t;
     this.settled = false;
-    return null;
+    return previous;
   }
 
   /**
@@ -68,3 +71,4 @@ export class YesNoDecoder {
     return result;
   }
 }
+

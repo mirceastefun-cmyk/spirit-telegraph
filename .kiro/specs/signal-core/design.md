@@ -165,14 +165,16 @@ export interface MorseDecoderConfig {
   readonly initialUnitMs?: number;
   /** Emit a space token automatically on word-gap silence. Default: true. */
   readonly autoWordGap?: boolean;
-  /** Silence multiplier for letter gap. Range [1.5, 6.0]. Default: 1.75. */
+  /** Silence multiplier for letter gap, used only while warming up. Range [1.5, 6.0]. Default: 1.75. */
   readonly letterGapFactor?: number;
-  /** Silence multiplier for word gap. Range [3.0, 12.0]. Default: 4.5. */
+  /** Silence multiplier for word gap, used only while warming up. Range [3.0, 12.0]. Default: 4.5. */
   readonly wordGapFactor?: number;
   /** Number of presses before adaptive estimates are trusted. Range [2, 20]. Default: 6. */
   readonly warmUpCount?: number;
   /** EMA smoothing factor. Range [0.05, 0.5]. Default: 0.15. */
   readonly alpha?: number;
+  /** Presses shorter than this are tremor or bounce and are ignored (one-switch). Range [0, 3000]. Default: max(20, 0.3 × dotMean). */
+  readonly minPressMs?: number;
 }
 ```
 
@@ -224,7 +226,7 @@ export interface YesNoDecoderConfig {
 
 ### Morse Alphabet
 
-The alphabet is a frozen `ReadonlyMap<string, string>` (or a `Readonly<Record<string, string>>`) with exactly 48 entries. Keys are lowercase single characters; values are non-empty strings over `{'.', '-'}`. Both `'a'` and `'A'` resolve to the same pattern because all lookups normalise the input to lowercase before querying.
+The alphabet is a frozen `ReadonlyMap<string, string>` (or a `Readonly<Record<string, string>>`) with exactly 48 entries. Keys are lowercase single characters; values are non-empty strings over `{'.', '-'}`. Lookup is ASCII-only and the ASCII check runs before case conversion (`morsePattern`, `tapPattern`), so characters such as U+212A, U+017F or U+0131 are unknown instead of folding onto K, S or I. Both `'a'` and `'A'` resolve to the same pattern because all lookups normalise the input to lowercase before querying.
 
 Supported characters: A–Z (26), 0–9 (10), `. , ? ! / ' - ( ) : = @` (12). That is 48 entries total. The character `+` is intentionally excluded from the alphabet.
 
@@ -254,6 +256,9 @@ interface AdaptiveState {
   dotMean:   number;  // clamped to [40, 3000]
   dashMean:  number;  // always >= 2 × dotMean after each update
   count:     number;  // accepted observation count
+  intraGapMean:  number;  // initial 1 unit; >= 20 ms
+  letterGapMean: number;  // initial 3 units; >= 2 × intraGapMean
+  wordGapMean:   number;  // initial 7 units; >= 1.5 × letterGapMean
 }
 ```
 
@@ -268,6 +273,8 @@ interface MorseInternalState {
   downAt:             number;    // timestamp of active 'down', or -1
   lastUpAt:           number;    // timestamp of most recent 'up', or -1
   spaceSentThisSilence: boolean; // prevents duplicate space tokens
+  stateBeforePress:   MorseState; // state to return to if the press is a bounce
+  gapBeforePress:     number;    // silence before the active press, or -1
 }
 ```
 
@@ -281,6 +288,7 @@ interface TapInternalState {
   group1Count:        number;
   group2Count:        number;
   lastPulseAt:        number;    // -1 if no pulse seen
+  wordPauseMean:      number;    // initial 2.5 × letterPauseMean
   spaceSentThisSilence: boolean;
 }
 ```
@@ -317,10 +325,11 @@ No command pattern is present in the 48-entry Morse alphabet, and all seven patt
 
 ## AdaptiveTiming Design
 
-`AdaptiveTiming` maintains two exponential moving average (EMA) clusters that track the user's natural dot and dash durations independently. The initial state before any observations is:
+`AdaptiveTiming` maintains five exponential moving average (EMA) clusters: dot and dash press durations, and three silence clusters (inside a letter, between letters, between words). The initial state before any observations is:
 
 - `dotMean  = initialUnitMs`
 - `dashMean = 3 × initialUnitMs`
+- `intraGapMean = initialUnitMs`, `letterGapMean = 3 × initialUnitMs`, `wordGapMean = 7 × initialUnitMs`
 
 **Observation update** (called by `MorseDecoder` on each completed press):
 
@@ -334,14 +343,25 @@ No command pattern is present in the 48-entry Morse alphabet, and all seven patt
 
 ```
 dotDashThreshold = sqrt(dotMean × dashMean)
-letterGapMin     = letterGapFactor × dotMean        // default factor 1.75
-wordGapMin       = wordGapFactor   × dotMean        // default factor 4.5
+// warm-up:   letterGapMin = letterGapFactor × initialUnitMs   (default 1.75)
+// afterwards: letterGapMin = sqrt(intraGapMean × letterGapMean)
+// warm-up:   wordGapMin   = wordGapFactor   × initialUnitMs   (default 4.5)
+// afterwards: wordGapMin   = sqrt(letterGapMean × wordGapMean)
 longHoldMs       = max(3000, 3 × dashMean)
 ```
 
 The geometric-mean threshold keeps a symmetric multiplicative margin on both sides, so a press can jitter ±25% without crossing into the wrong cluster once the means are well-separated.
 
 **Warm-up**: while `count < warmUpCount` (default 6), all threshold derivations use `initialUnitMs` as the dot mean and `3 × initialUnitMs` as the dash mean, regardless of observed durations. The counts still accumulate; observations during warm-up are still fed to the EMA.
+
+**Gap clusters** (observeGap(g), called by MorseDecoder for the silence before each accepted press in one-switch mode):
+
+1. If g is negative or non-finite, or g > 2 × wordGapMean (a rest pause) -> ignore.
+2. Classify with the current thresholds: g < letterGapMin -> intra-letter cluster; letterGapMin <= g < wordGapMin -> letter cluster; otherwise word cluster. Update that mean by EMA (intra mean clamped to at least 20 ms, every gap mean to at most 60000 ms).
+3. Enforce letterGapMean = max(letterGapMean, 2 × intraGapMean) and wordGapMean = max(wordGapMean, 1.5 × letterGapMean).
+
+Because each threshold is the geometric mean of two neighbouring learned means, a user whose letter gaps run short or long moves the letter/word boundary with them, instead of the fixed 4.5 × dot ratio that +-25% jitter on both dots and gaps could cross (property P2).
+
 
 **`reset()`**: sets both means back to their initial values, resets `count` to 0.
 
@@ -362,9 +382,9 @@ The geometric-mean threshold keeps a symmetric multiplicative margin on both sid
 
 ### Transitions
 
-**`IDLE → PRESSING`**: on a `'down'` event. Record `downAt = event.t`. Clear any stale `downAt` from a previous orphaned press.
+**`IDLE → PRESSING`**: on a `'down'` event. Record `downAt = event.t`, remember `stateBeforePress` and, when coming from `AFTER_UP`, `gapBeforePress = event.t - lastUpAt`. A `'down'` received while already `PRESSING`, or while `HELP_FIRED` (the key is still held), is ignored, so key auto-repeat cannot restart the press (R4.2).
 
-**`PRESSING → AFTER_UP`**: on an `'up'` event. Compute `d = up.t − downAt`. Pass `d` to `AdaptiveTiming.observe(d)`. Classify: if `d < dotDashThreshold` → append `'.'` to `symbolBuf`; else → append `'-'`. Record `lastUpAt = up.t`. Reset `spaceSentThisSilence = false`.
+**`PRESSING → AFTER_UP`**: on an `'up'` event. Compute `d = up.t - downAt`. If `d < minPressMs` the press is tremor or bounce: return to `stateBeforePress`, reset `downAt`, change nothing else (nothing learned, `lastUpAt` untouched, R4.11). Otherwise pass `gapBeforePress` (if any) to `AdaptiveTiming.observeGap` and `d` to `AdaptiveTiming.observe(d)`. Classify: if `d < dotDashThreshold` → append `'.'` to `symbolBuf`; else → append `'-'`. Record `lastUpAt = up.t`. Reset `spaceSentThisSilence = false`.
 
 **`PRESSING → HELP_FIRED`**: inside `tick(nowMs)`, if `nowMs − downAt >= longHoldMs`. Emit `{ kind: 'command', name: 'HELP' }`. Transition to `HELP_FIRED`.
 
@@ -420,25 +440,29 @@ The tap decoder processes `'pulse'` events from a `'knock'` source. Its state tr
 
 ### Timing Thresholds and Learning
 
-The decoder maintains three EMA means (smoothing factor α = 1/5 ≈ 0.20, clamped to [100, 5000] ms):
+The decoder maintains four EMA means (smoothing factor α = 1/5 ≈ 0.20, clamped to [100, 5000] ms):
 
 - `knockIntervalMean` — time between consecutive pulses within a group (default 200 ms)
 - `groupPauseMean`    — pause between the row group and the column group (default 600 ms)
 - `letterPauseMean`  — pause between fully decoded characters (default 1800 ms)
+- `wordPauseMean`    -- pause between words (initial 2.5 × `letterPauseMean`, at most 30000 ms)
 
 **Classification and threshold derivation** (after every observed interval):
 
 1. Classify the observed interval `d` using the current midpoint thresholds:
    - `d < interGroupThreshold` → knock interval; update `knockIntervalMean`.
    - `interGroupThreshold ≤ d < interLetterThreshold` → group pause; update `groupPauseMean`.
-   - `d ≥ interLetterThreshold` → letter pause; update `letterPauseMean`.
+   - `interLetterThreshold <= d < wordGapThreshold` -> letter pause; update `letterPauseMean`.
+   - `d >= wordGapThreshold` -> word pause; update `wordPauseMean`, unless `d > 2 × wordPauseMean` (a rest pause, not learned).
 2. Enforce minimum separation after each update:
    - `groupPauseMean = max(groupPauseMean, 1.5 × knockIntervalMean)`
    - `letterPauseMean = max(letterPauseMean, 1.5 × groupPauseMean)`
+   - `wordPauseMean = max(wordPauseMean, 1.5 × letterPauseMean)`
 3. Recompute derived thresholds:
    ```
    interGroupThreshold  = (knockIntervalMean + groupPauseMean) / 2
    interLetterThreshold = (groupPauseMean + letterPauseMean) / 2
+   wordGapThreshold     = sqrt(letterPauseMean × wordPauseMean)
    ```
 4. The constraint `interGroupThreshold < interLetterThreshold` is maintained by the enforced separations.
 
@@ -454,7 +478,7 @@ The decoder maintains three EMA means (smoothing factor α = 1/5 ≈ 0.20, clamp
 **On `tick(nowMs)` silence check** (elapsed = `nowMs − lastPulseAt`):
 
 - If `elapsed ≥ interLetterThreshold` and there is a pending character (at least `group1Count > 0`) → flush the character and transition to `IDLE`.
-- If `elapsed ≥ 2 × interLetterThreshold` and no pending character and `!spaceSentThisSilence` → emit `{ kind: 'space' }`, set `spaceSentThisSilence = true`. Subsequent ticks return `[]`.
+- If `elapsed >= wordGapThreshold` and no pending character and `!spaceSentThisSilence` → emit `{ kind: 'space' }`, set `spaceSentThisSilence = true`. Subsequent ticks return `[]`.
 
 **Character flush algorithm**:
 
@@ -476,8 +500,8 @@ A simple settle-window counter. The decoder accepts an optional `source` filter;
 **On `feed(event)`**:
 - If `event.type === 'up'` → ignore (count only initiating signals).
 - If `source` is configured and `event.source !== config.source` → ignore.
-- If `event.type === 'down'` or `'pulse'` and passes source filter → increment `count`; set `lastSignalT = event.t`; set `settled = false`.
-- Return `null` (resolution is deferred to `tick`).
+- If `event.type === 'down'` or `'pulse'` and passes source filter -> first call `tick(event.t)`: if the previous window was still open and `event.t - lastSignalT >= settleMs`, it resolves now and its answer is the return value. Then increment `count`; set `lastSignalT = event.t`; set `settled = false`.
+- Otherwise return `null` (resolution is normally deferred to `tick`).
 
 **On `tick(nowMs)`**:
 - If `lastSignalT === null` or `settled` → return `null`.
@@ -502,6 +526,7 @@ The decoder emits at most one non-null token per window (R9.5), because `settled
 |---|---|---|---|
 | `char` | `buffer.length < 10000` | append `value` | `[{ type: 'letter-added', char: value, buffer }]` |
 | `char` | `buffer.length === 10000` | none | `[]` |
+| `space` or `command SPACE` | `buffer.length === 10000` | none | `[]` |
 | `space` or `command SPACE` | buffer non-empty and not ending with `' '` | append `' '` | `[{ type: 'word-completed', word: <last word>, buffer }]` |
 | `space` or `command SPACE` | buffer empty or ends with `' '` | none | `[]` |
 | `command BACKSPACE` | buffer non-empty | remove last char | `[{ type: 'letter-removed', buffer }]` |

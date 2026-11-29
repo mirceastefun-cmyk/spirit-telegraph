@@ -119,3 +119,39 @@ describe('TapDecoder', () => {
     });
   });
 });
+
+describe('TapDecoder regression: letter-pause jitter', () => {
+  // Cause: the word-gap threshold is 2 x interLetterThreshold, and interLetterThreshold is the midpoint
+  // of the *learned* group and letter pauses. After a run of quick letter pauses (80% of nominal) the
+  // learned means shrink, so one slow letter pause (120% of nominal, inside normal human variation)
+  // exceeds twice the threshold and is decoded as a word break.
+  it('one slow (1.2x nominal) letter pause after a run of quick (0.8x) ones does not insert a space', () => {
+    const events: SignalEvent[] = [];
+    let t = 0;
+    const letters = 13;
+    for (let i = 0; i < letters; i++) {
+      events.push({ type: 'pulse', t, source: 'knock', channel: 0 });
+      t += 240; // group pause at 0.8 x 300
+      events.push({ type: 'pulse', t, source: 'knock', channel: 0 });
+      t += i === letters - 2 ? 1080 : 720; // letter pause: 0.8 x 900, once 1.2 x 900
+    }
+    const tokens = decodeTimeline(new TapDecoder({ knockIntervalMs: 100, groupPauseMs: 300, letterPauseMs: 900 }), events, 700);
+    expect(tokens.filter((x) => x.kind === 'space')).toEqual([]);
+  });
+});
+
+
+describe('TapDecoder: word pause cluster', () => {
+  it('emits a space once the silence passes the geometric mean of the letter and word pause means', () => {
+    // Defaults: letter 1800, word 4500 -> threshold sqrt(1800 x 4500) ~ 2846 ms.
+    const make = (): TapDecoder => new TapDecoder();
+    const ev = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock', channel: 0 });
+    const a = make();
+    a.feed(ev(0));
+    a.feed(ev(600));
+    expect(a.tick(600 + 2800).filter((x) => x.kind === 'space')).toEqual([]);
+    expect(a.tick(600 + 2847).filter((x) => x.kind === 'space')).toEqual([{ kind: 'space' }]);
+    expect(a.tick(600 + 9000)).toEqual([]);
+  });
+});
+

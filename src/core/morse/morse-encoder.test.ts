@@ -61,3 +61,17 @@ describe('morseEncode', () => {
     }
   });
 });
+
+describe('morseEncode Unicode handling', () => {
+  it('skips Romanian diacritics in both comma-below and cedilla forms without altering neighbours', () => {
+    const plain = ts('aa');
+    expect(ts('ăâîșțşţĂÂÎȘȚŞŢ')).toEqual([]);
+    expect(ts('aăâîșțşţa')).toEqual(plain);
+  });
+
+  // Cause: morsePattern lowercases with String#toLowerCase, which folds U+212A (KELVIN SIGN)
+  // to ASCII 'k', so a character outside the 48-entry alphabet is encoded as K.
+  it('regression: the Kelvin sign is not part of the Morse alphabet', () => {
+    expect(ts('\u212A')).toEqual([]);
+  });
+});

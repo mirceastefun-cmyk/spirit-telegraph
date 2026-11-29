@@ -89,3 +89,50 @@ describe('AdaptiveTiming', () => {
     );
   });
 });
+
+describe('AdaptiveTiming gap clusters', () => {
+  const warm = (t: AdaptiveTiming): void => {
+    for (let i = 0; i < 6; i++) t.observe(100);
+  };
+
+  it('starts with intra, letter and word gap means of 1, 3 and 7 units', () => {
+    const t = new AdaptiveTiming({ initialUnitMs: 100 });
+    expect([t.intraGapMean, t.letterGapMean, t.wordGapMean]).toEqual([100, 300, 700]);
+  });
+
+  it('after warm-up places the gap thresholds at the geometric means of neighbouring gap means', () => {
+    const t = new AdaptiveTiming({ initialUnitMs: 100 });
+    warm(t);
+    const th = t.thresholds;
+    expect(th.letterGapMin).toBeCloseTo(Math.sqrt(100 * 300), 6);
+    expect(th.wordGapMin).toBeCloseTo(Math.sqrt(300 * 700), 6);
+  });
+
+  it('learns each cluster from silences classified by the current thresholds', () => {
+    const t = new AdaptiveTiming({ initialUnitMs: 100 });
+    warm(t);
+    t.observeGap(60);
+    expect(t.intraGapMean).toBeLessThan(100);
+    t.observeGap(400);
+    expect(t.letterGapMean).toBeGreaterThan(300);
+    t.observeGap(900);
+    expect(t.wordGapMean).toBeGreaterThan(700);
+  });
+
+  it('keeps letter >= 2 x intra and word >= 1.5 x letter', () => {
+    const t = new AdaptiveTiming({ initialUnitMs: 100 });
+    warm(t);
+    for (let i = 0; i < 40; i++) t.observeGap(190);
+    expect(t.letterGapMean).toBeGreaterThanOrEqual(2 * t.intraGapMean);
+    expect(t.wordGapMean).toBeGreaterThanOrEqual(1.5 * t.letterGapMean);
+  });
+
+  it('does not learn from silences longer than 2 x wordGapMean, or from invalid values', () => {
+    const t = new AdaptiveTiming({ initialUnitMs: 100 });
+    warm(t);
+    t.observeGap(2 * 700 + 1);
+    t.observeGap(Number.NaN);
+    t.observeGap(-5);
+    expect([t.intraGapMean, t.letterGapMean, t.wordGapMean]).toEqual([100, 300, 700]);
+  });
+});

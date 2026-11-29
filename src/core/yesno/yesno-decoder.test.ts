@@ -100,3 +100,13 @@ describe('YesNoDecoder properties', () => {
     );
   });
 });
+
+describe('YesNoDecoder: unticked window', () => {
+  it('resolves the old window and returns its answer when a signal arrives settleMs or more later', () => {
+    const d = new YesNoDecoder({ settleMs: 1500 });
+    expect(d.feed(ev('down', 0))).toBeNull();
+    expect(d.feed(ev('down', 1499))).toBeNull(); // same window
+    expect(d.feed(ev('down', 1499 + 1500))).toEqual({ kind: 'answer', value: 'no' });
+    expect(d.tick(1499 + 1500 + 1500)).toEqual({ kind: 'answer', value: 'yes' });
+  });
+});

@@ -24,6 +24,11 @@ export interface MorseDecoderConfig {
   readonly warmUpCount?: number;
   /** EMA smoothing factor. Range [0.05, 0.5]. Default: 0.15. */
   readonly alpha?: number;
+  /**
+   * Presses shorter than this many ms (tremor, switch bounce) are ignored in one-switch mode.
+   * Default: max(20, 0.3 x current dot mean). Range [0, 3000].
+   */
+  readonly minPressMs?: number;
 }
 
 type MorseState = 'IDLE' | 'PRESSING' | 'AFTER_UP' | 'HELP_FIRED';
@@ -42,6 +47,9 @@ export class MorseDecoder {
   private readonly dotChannel: 0 | 1;
   private readonly dashChannel: 0 | 1;
   private activeChannel: 0 | 1 | -1 = -1;
+  private readonly minPressConfig: number | undefined;
+  private stateBeforePress: MorseState = 'IDLE';
+  private gapBeforePress = -1;
 
   private state: MorseState = 'IDLE';
   private symbolBuf = '';
@@ -57,6 +65,13 @@ export class MorseDecoder {
       throw new RangeError('dotChannel and dashChannel must differ');
     }
     this.autoWordGap = config.autoWordGap ?? true;
+    if (
+      config.minPressMs !== undefined &&
+      !(Number.isFinite(config.minPressMs) && config.minPressMs >= 0 && config.minPressMs <= 3000)
+    ) {
+      throw new RangeError('minPressMs must be in [0, 3000]');
+    }
+    this.minPressConfig = config.minPressMs;
     this.timing = new AdaptiveTiming({
       initialUnitMs: config.initialUnitMs ?? 100,
       ...(config.letterGapFactor !== undefined && { letterGapFactor: config.letterGapFactor }),
@@ -64,6 +79,11 @@ export class MorseDecoder {
       ...(config.warmUpCount !== undefined && { warmUpCount: config.warmUpCount }),
       ...(config.alpha !== undefined && { alpha: config.alpha }),
     });
+  }
+
+  /** Shortest press that counts as an element, in ms. Implements signal-core R4.11 */
+  get minPressMs(): number {
+    return this.minPressConfig ?? Math.max(20, 0.3 * this.timing.unitMs);
   }
 
   /** Current adaptive thresholds. Implements signal-core R4.10 */
@@ -129,8 +149,13 @@ export class MorseDecoder {
     this.state = 'AFTER_UP';
   }
 
+  /** A `down` while a press is active or a long hold is still held (key auto-repeat) is ignored. R4.2 */
   private onDown(t: number): Token[] {
-    const tokens = this.state === 'AFTER_UP' ? this.flushForSilence(t - this.lastUpAt) : [];
+    if (this.state === 'PRESSING' || this.state === 'HELP_FIRED') return [];
+    const afterUp = this.state === 'AFTER_UP';
+    const tokens = afterUp ? this.flushForSilence(t - this.lastUpAt) : [];
+    this.stateBeforePress = this.state;
+    this.gapBeforePress = afterUp ? t - this.lastUpAt : -1;
     this.downAt = t;
     this.state = 'PRESSING';
     return tokens;
@@ -145,6 +170,13 @@ export class MorseDecoder {
     if (this.state !== 'PRESSING') return [];
 
     const duration = t - this.downAt;
+    if (duration < this.minPressMs) {
+      // Tremor or bounce: no element, not learned, silence timer untouched.
+      this.state = this.stateBeforePress;
+      this.downAt = -1;
+      return [];
+    }
+    if (this.gapBeforePress >= 0) this.timing.observeGap(this.gapBeforePress);
     this.timing.observe(duration);
     this.symbolBuf += duration < this.timing.thresholds.dotDashThreshold ? '.' : '-';
     this.lastUpAt = t;
@@ -182,3 +214,4 @@ export class MorseDecoder {
     return { kind: 'unknown' };
   }
 }
+

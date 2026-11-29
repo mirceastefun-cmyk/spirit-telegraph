@@ -105,3 +105,13 @@ describe('Composer reset and confirmClear', () => {
     expect(c.buffer).toBe('');
   });
 });
+
+describe('Composer: 10000-character limit applies to spaces', () => {
+  it('returns [] and leaves the buffer unchanged for space and SPACE at capacity', () => {
+    const c = new Composer();
+    for (let i = 0; i < MAX_BUFFER_LENGTH; i++) c.apply({ kind: 'char', value: 'A' });
+    expect(c.apply({ kind: 'space' })).toEqual([]);
+    expect(c.apply({ kind: 'command', name: 'SPACE' })).toEqual([]);
+    expect(c.buffer).toHaveLength(MAX_BUFFER_LENGTH);
+  });
+});
