@@ -7,8 +7,8 @@
       "description": "When a TypeScript file under src/core is saved, run the core Vitest suite and report failing tests with their fast-check shrunk counterexamples.",
       "matcher": "src[\\\\/]core[\\\\/].*\\.ts$",
       "action": {
-        "type": "agent",
-        "prompt": "A TypeScript file under src/core was just saved. Run `npx vitest run src/core --reporter=dot` from the workspace root (f:\\Kiroween\\spirit-telegraph). If any test fails, show each failing test with its name, file, error message and the fast-check shrunk counterexample (the 'Counterexample:' and 'Shrunk N time(s)' lines) and the seed/path so it can be replayed. If all tests pass, reply with one short line saying so."
+        "type": "command",
+        "command": "npx vitest run src/core --reporter=dot"
       }
     }
   ]

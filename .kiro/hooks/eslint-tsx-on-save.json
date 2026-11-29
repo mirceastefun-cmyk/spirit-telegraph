@@ -7,8 +7,8 @@
       "description": "When a .tsx file under src is saved, run ESLint and report jsx-a11y and React hooks problems.",
       "matcher": "src[\\\\/].*\\.tsx$",
       "action": {
-        "type": "agent",
-        "prompt": "A .tsx file under src was just saved. Run `npx eslint src --quiet` from the workspace root (f:\\Kiroween\\spirit-telegraph). If there are errors, list each one with file, line, rule id and message. Call out jsx-a11y and react-hooks rule violations first, since they affect accessibility and correctness. If lint is clean, reply with one short line saying so."
+        "type": "command",
+        "command": "npx eslint src --quiet"
       }
     }
   ]
