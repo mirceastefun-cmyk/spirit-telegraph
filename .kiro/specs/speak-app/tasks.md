@@ -150,8 +150,8 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 2.1, 2.2, 2.3, 2.6, 2.7, 2.8, 12.5_
 
-- [ ] 6. GitHub Actions deploy
-  - [~] 6.1 Add the CI and Pages deploy workflow
+- [x] 6. GitHub Actions deploy
+  - [x] 6.1 Add the CI and Pages deploy workflow
     - Create `.github/workflows/deploy.yml`: trigger on push to `main`; steps `npm ci`, `npm run lint`, `npm test`, `npm run build` in order; upload `dist` and publish to GitHub Pages with the `actions/configure-pages`, `upload-pages-artifact` and `deploy-pages` actions and the needed `pages: write` and `id-token: write` permissions
     - Verify `vite.config.ts` sets `base: '/spirit-telegraph/'`; `npm run build` must succeed locally
     - Finish with `npm test` and `npm run lint` passing

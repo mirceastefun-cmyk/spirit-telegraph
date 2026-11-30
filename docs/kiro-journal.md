@@ -30,6 +30,7 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Specs | Task 4.2 added the Zustand store with persistence, history cap and reset actions, and lint and tests passed with no failures to fix. | `speak-app` task 4.2 |
 | 2026-11-30 | IDE | Specs | Task 5.1 added design tokens, themes, fonts and font license copying with contrast tests, and lint and tests passed with no failures to fix. | `speak-app` task 5.1 |
 | 2026-11-30 | IDE | Specs | Task 5.2 added the i18n files, the shell with an accessible tab bar and component tests, and lint and tests passed with no failures to fix. | `speak-app` task 5.2 |
+| 2026-11-30 | IDE | Specs | Task 6.1 added the GitHub Actions workflow that runs lint, tests and build then deploys dist to GitHub Pages, and lint and tests passed with no failures to fix. | `speak-app` task 6.1 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
