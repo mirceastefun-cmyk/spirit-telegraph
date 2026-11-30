@@ -12,6 +12,8 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'data/**/*.test.ts'],
     exclude: ['node_modules/**', 'dist/**', 'tests/e2e/**'],
     setupFiles: ['./src/test-setup.ts'],
+    // Keep CSS contents so tokens.css?raw can be parsed by the contrast test.
+    css: { include: [/tokens\.css/] },
     reporters: ['verbose'],
   },
   resolve: {

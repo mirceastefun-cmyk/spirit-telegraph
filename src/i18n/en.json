@@ -1,0 +1,19 @@
+{
+  "app.title": "Spirit Telegraph",
+  "app.tagline": "Knock twice if you can hear me.",
+  "tabs.label": "Screens",
+  "tabs.spell": "Spell",
+  "tabs.yesno": "Yes/No",
+  "tabs.phrases": "Phrases",
+  "settings.open": "Settings",
+  "settings.title": "Settings",
+  "settings.close": "Close settings",
+  "settings.placeholder": "Settings will appear here.",
+  "screen.spell.title": "Spell",
+  "screen.spell.placeholder": "The spirits are listening…",
+  "screen.yesno.title": "Yes/No",
+  "screen.yesno.placeholder": "Ask a question. One signal means yes, two mean no.",
+  "screen.phrases.title": "Phrases",
+  "screen.phrases.placeholder": "Choose a phrase to speak.",
+  "notice.persistence": "Your changes cannot be saved in this browser. They will be lost when you close the page."
+}

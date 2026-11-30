@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LongHoldDetector, effectiveHoldThreshold } from './long-hold-detector';
 import type { SignalEvent } from '../signal/signal-event';
 
-const down = (t: number): SignalEvent => ({ type: 'down', t, source: 'switch' });
-const up = (t: number): SignalEvent => ({ type: 'up', t, source: 'switch' });
+const down = (t: number): SignalEvent => ({ type: 'down', t, source: 'switch', channel: 0 });
+const up = (t: number): SignalEvent => ({ type: 'up', t, source: 'switch', channel: 0 });
 
 describe('LongHoldDetector', () => {
   it('rejects non-positive or non-finite thresholds', () => {

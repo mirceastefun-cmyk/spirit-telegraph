@@ -1,0 +1,19 @@
+{
+  "app.title": "Spirit Telegraph",
+  "app.tagline": "Bate de două ori dacă mă auzi.",
+  "tabs.label": "Ecrane",
+  "tabs.spell": "Scrie",
+  "tabs.yesno": "Da/Nu",
+  "tabs.phrases": "Fraze",
+  "settings.open": "Setări",
+  "settings.title": "Setări",
+  "settings.close": "Închide setările",
+  "settings.placeholder": "Setările vor apărea aici.",
+  "screen.spell.title": "Scrie",
+  "screen.spell.placeholder": "Spiritele ascultă…",
+  "screen.yesno.title": "Da/Nu",
+  "screen.yesno.placeholder": "Pune o întrebare. Un semnal înseamnă da, două înseamnă nu.",
+  "screen.phrases.title": "Fraze",
+  "screen.phrases.placeholder": "Alege o frază care să fie rostită.",
+  "notice.persistence": "Modificările nu pot fi salvate în acest browser. Se vor pierde când închizi pagina."
+}

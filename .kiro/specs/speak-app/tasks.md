@@ -134,8 +134,8 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.8, 10.1, 10.11, 10.13, 11.17_
 
-- [ ] 5. App shell, theme, fonts and tabs
-  - [~] 5.1 Add design tokens, themes and fonts
+- [x] 5. App shell, theme, fonts and tabs
+  - [x] 5.1 Add design tokens, themes and fonts
     - Create `src/ui/theme/tokens.css` with the Seance and Daylight values from the design, import the two fontsource packages in `src/main.tsx`, apply Atkinson Hyperlegible for UI and Special Elite for message text
     - Support `prefers-contrast: more` (Daylight unless the user chose a theme), the Large text option (UI text at least 25% larger), `prefers-reduced-motion`, and a 3 px focus indicator
     - Add `scripts/copy-font-licenses.mjs` and a Vite plugin or build hook that copies each font package's license into `dist`; confirm `base: '/spirit-telegraph/'` in `vite.config.ts`
@@ -143,7 +143,7 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 13.4_
 
-  - [~] 5.2 Build the shell, tab bar and i18n
+  - [x] 5.2 Build the shell, tab bar and i18n
     - Create `src/i18n/en.json` and `src/i18n/ro.json` and a small `t()` helper; no hard-coded UI text
     - Update `src/app/App.tsx` with the Tab_Bar (Spell, Yes/No, Phrases, Settings button) using roles `tablist`/`tab`, Left/Right arrow focus movement, placeholder Screens, UI language switching, and the persistence notice
     - Component tests with `@testing-library/react` and `user-event` for tab activation, arrow keys, and language switching; targets at least 48×48 px
