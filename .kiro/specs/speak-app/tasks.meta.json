@@ -572,6 +572,16 @@
         "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
         "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
         "timestamp": 1796042345037
+      },
+      {
+        "executionId": "285ff52f-f60e-407e-b88d-606ee0774ec8",
+        "chatSessionId": "sess_e8ab7368-8cd1-4132-97b1-8e079ccfcc95",
+        "timestamp": 1796074834587
+      },
+      {
+        "executionId": "285ff52f-f60e-407e-b88d-606ee0774ec8",
+        "chatSessionId": "sess_e8ab7368-8cd1-4132-97b1-8e079ccfcc95",
+        "timestamp": 1796075286958
       }
     ],
     "9.1 Write the keyboard-only smoke test and axe checks": [
@@ -628,6 +638,13 @@
         "executionId": "7fe33d7f-d4a7-48ab-baf4-4e1115a63b52",
         "chatSessionId": "sess_dbdfa605-354a-4ae3-b458-1ef757d15746",
         "timestamp": 1796071901095
+      }
+    ],
+    "8. Playwright MCP keyboard-only verification": [
+      {
+        "executionId": "285ff52f-f60e-407e-b88d-606ee0774ec8",
+        "chatSessionId": "sess_e8ab7368-8cd1-4132-97b1-8e079ccfcc95",
+        "timestamp": 1796075287018
       }
     ]
   }

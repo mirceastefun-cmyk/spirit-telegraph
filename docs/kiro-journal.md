@@ -40,6 +40,7 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Specs | Task 7.7 added the Yes/No screen with answer history and spoken answers, and lint and tests passed with no failures to fix. | `speak-app` task 7.7 |
 | 2026-11-30 | IDE | Specs | Task 7.8 added the real scanner, phrase board and phrase editor, and lint and tests passed with no failures to fix. | `speak-app` task 7.8 |
 | 2026-11-30 | IDE | Hooks | The CI build caught a type error that lint and Vitest do not check, so the post-task hook now also runs tsc. | GitHub Actions run #2 |
+| 2026-11-30 | MCP | Playwright | Task 8.1 manual keyboard-only run, see the section "Manual verification" below. | `speak-app` task 8.1 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
@@ -47,3 +48,19 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 - **Custom agents:**
 - **MCP (Playwright, Context7):**
 - **IDE vs. CLI:**
+
+## Manual verification (speak-app task 8.1)
+
+Date: 2026-11-30. Tool: Playwright MCP server, Chromium, fresh profile, keyboard input only, `npm run build` then `npm run preview` at `http://localhost:4173/spirit-telegraph/`. `speechSynthesis.speak` was replaced in the page to record the spoken text.
+
+| # | Flow | Steps | Result |
+|---|------|-------|--------|
+| 1 | Spell HELLO and SPEAK (R14.1) | Space down/up with dot 100 ms and dash 300 ms: `....` `.` `.-..` `.-..` `---`, then SPEAK `.-.-.` | Pass. Message display showed HELLO and speech received "HELLO". |
+| 2 | Yes/No (R14.2) | Yes/No tab, one 100 ms press, then New question, Enter in the question field, two presses 300 ms apart | Pass. One press showed YES and spoke "Yes". Two presses showed NO and spoke "No". |
+| 3 | Help alarm (R14.3) | Held Space 3.2 s on Yes/No, released, then tried a 1 s hold and a 2.2 s hold | Pass. Not open at 2.5 s, open at 3.2 s. The opening press and the 1 s hold did not close it. The 2.2 s hold closed it and focus returned to the Telegraph key. |
+| 4 | Phrase (R14.4) | Phrases tab, one Space press | Pass. "I'm in pain" was spoken and shown. |
+| 5 | Keyboard-only navigation (R14.5) | Shift+Tab to the tab bar, ArrowRight/ArrowLeft, Enter or Space on each tab; Tab to Settings and Close settings with Enter | Pass. Spell, Yes/No and Phrases were all reachable and active, and focus moved to the Telegraph key on each. |
+
+Defect found and fixed: the browser requested `/favicon.ico` and got a 404 console error. Added `<link rel="icon" href="data:," />` to `index.html`. After rebuilding, the page loads with no console errors and flow 1 passed again (the saved draft was restored, so the message read "HELLO HELLO").
+
+Notes: after "New question" focus goes to the question field by design, so Enter is needed to return to the key. The preview server was stopped afterwards.

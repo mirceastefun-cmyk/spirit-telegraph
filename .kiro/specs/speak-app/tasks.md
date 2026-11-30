@@ -218,8 +218,8 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 7.4, 7.8_
 
-- [ ] 8. Playwright MCP keyboard-only verification
-  - [~] 8.1 Verify the acceptance flows manually with the Playwright MCP server
+- [x] 8. Playwright MCP keyboard-only verification
+  - [x] 8.1 Verify the acceptance flows manually with the Playwright MCP server
     - Not a test file. Run `npm run build` and `npm run preview` in a separate terminal, then drive the app in a real browser with the Playwright MCP server using keyboard input only on a fresh profile
     - Check and record pass or fail for: spell HELLO with Space only and SPEAK; one press → YES and two presses → NO; hold Space for the Long_Hold_Time to open Help and hold 2 s to close it; speak a phrase with one Space press; reach all three Screens with Tab, arrow keys, Enter or Space only
     - Record the date, steps and results in `docs/kiro-journal.md`, and fix any defect found in the app before finishing
