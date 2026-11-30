@@ -12,7 +12,11 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 
 - **App**: The Spirit Telegraph single-page web application.
 - **Switch_Input**: The adapter in `src/sensors` that converts Space, Enter, J, K key events and pointer/touch events on the Telegraph_Key into `SignalEvent` values.
-- **Telegraph_Key**: The large on-screen button that produces `down` and `up` events while pressed with a pointer or touch.
+- **Telegraph_Key**: The large on-screen button that produces `down` and `up` events while pressed with a pointer, a touch, Space or Enter. Each of the Spell Screen, the Yes_No_Screen and the Phrase_Board has one.
+- **Clock**: The single time source of the App: `performance.now()` for tick times and `event.timeStamp` for event times, both rounded to whole milliseconds.
+- **Hold_Threshold**: The press duration that opens the Help_Alarm on the current Screen. On the Spell Screen it is the larger of the Long_Hold_Time and the current `longHoldMs` of the `MorseDecoder`. On the other Screens it is the Long_Hold_Time.
+- **Dev_Dependencies**: The test packages `@testing-library/react`, `@testing-library/user-event`, `jsdom`, `@playwright/test` and `@axe-core/playwright`.
+- **Font_Packages**: The npm packages `@fontsource/atkinson-hyperlegible` and `@fontsource/special-elite`.
 - **Signal_Router**: The component in `src/app` that sends each `SignalEvent` to exactly one consumer according to the active screen: `MorseDecoder` (Spell), `YesNoDecoder` (Yes/No) or Scanner (Phrases). It also feeds the Long_Hold_Detector on every screen.
 - **Long_Hold_Detector**: The component that reports a long hold when a switch press lasts at least the Long_Hold_Time.
 - **Long_Hold_Time**: The press duration that raises the Help_Alarm. Default 3000 ms, configurable in Settings between 1500 ms and 10000 ms.
@@ -58,8 +62,8 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 2. THE App SHALL start in the Seance Theme until the user selects a Theme in the Settings_Panel.
 3. WHEN the user selects a Theme in the Settings_Panel, THE App SHALL apply the Theme to all Screens within 100 ms and persist the choice.
 4. THE App SHALL render the Message_Display and the Yes/No answers with a text-to-background contrast ratio of at least 7:1 in both Themes.
-5. THE App SHALL serve Atkinson Hyperlegible for UI text and Special Elite for message text from font files under `public/fonts/`, with no request to any other origin.
-6. THE App SHALL ship the license file of each font in `public/fonts/`.
+5. THE App SHALL use Atkinson Hyperlegible for UI text and Special Elite for message text, loaded from the Font_Packages and bundled by Vite, with no request to any other origin.
+6. THE App SHALL include the license text of each font in the built output, taken from the license file of its Font_Package.
 7. WHERE the Settings_Panel option "Large text" is on, THE App SHALL increase UI text size by at least 25%.
 8. WHILE the operating system reports `prefers-contrast: more`, THE App SHALL use the Daylight Theme tokens unless the user has selected a Theme.
 
@@ -93,7 +97,8 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 7. WHERE the Settings_Panel option "Two-switch mode" is on, THE Switch_Input SHALL emit a `pulse` `SignalEvent` on channel 0 for each J `keydown` with `repeat` false and a `pulse` on channel 1 for each K `keydown` with `repeat` false.
 8. WHERE "Two-switch mode" is on, THE App SHALL configure the `MorseDecoder` with `mode` set to `two-switch`.
 9. WHEN the browser window loses focus while a switch is held, THE Switch_Input SHALL emit an `up` `SignalEvent`.
-10. THE Switch_Input SHALL read time only from the event timestamp supplied by the browser and pass it as milliseconds to `src/core`.
+10. THE Switch_Input SHALL read time only from the Clock, using `event.timeStamp` rounded to whole milliseconds, and pass it as milliseconds to `src/core`.
+11. WHEN a Space or Enter `keydown` or `keyup` event targets the Telegraph_Key, THE Switch_Input SHALL prevent the default activation, so that the Telegraph_Key button receives no click from the event.
 
 ### Requirement 4: Signal routing
 
@@ -104,9 +109,10 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 1. WHILE the Spell Screen is active, THE Signal_Router SHALL feed each `SignalEvent` to the `MorseDecoder` and send each emitted token to the Composer.
 2. WHILE the Yes_No_Screen is active, THE Signal_Router SHALL feed each `SignalEvent` to the `YesNoDecoder`.
 3. WHILE the Phrase_Board is active, THE Signal_Router SHALL feed each `SignalEvent` to the Scanner and no `SignalEvent` to the `MorseDecoder`.
-4. WHEN a timer tick fires, THE Signal_Router SHALL call `tick` on the active decoder with the current time in milliseconds at least every 50 ms.
+4. WHEN a timer tick fires, THE Signal_Router SHALL call `tick` on the active decoder with the current Clock time in whole milliseconds at least every 50 ms, so that event times and tick times share one time base.
 5. WHEN the user switches Screen, THE Signal_Router SHALL discard any partial symbol, pending count or scan state of the previous Screen.
 6. WHILE any Screen is active, THE Long_Hold_Detector SHALL receive every `SignalEvent`.
+7. WHEN a Screen becomes active, THE App SHALL move focus to the Telegraph_Key of that Screen, so that Space and Enter presses of the speaker become `SignalEvent` values and do not activate a tab or type into a field.
 
 ### Requirement 5: Spell screen feedback
 
@@ -123,7 +129,7 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 7. WHEN the `MorseDecoder` emits a `char` token, THE Letter_Announcer SHALL announce that letter.
 8. WHERE the Settings_Panel option "Sounder click" is on, THE App SHALL play a click generated with Web Audio for each `down` and each `up` `SignalEvent`.
 9. WHERE the Settings_Panel option "Vibration" is on and the browser supports `navigator.vibrate`, THE App SHALL vibrate for 30 ms on each `down` `SignalEvent`.
-10. THE App SHALL show a Telegraph_Key at least 96 px tall on the Spell Screen and the Yes_No_Screen.
+10. THE App SHALL show a Telegraph_Key at least 96 px tall on the Spell Screen, the Yes_No_Screen and the Phrase_Board.
 11. IF the `MorseDecoder` emits an `unknown` token, THEN THE App SHALL show a hint in plain text that the symbol was not recognised and that the Cheat_Sheet lists the valid symbols.
 12. WHEN the `MorseDecoder` emits a valid token after an `unknown` token, THE App SHALL remove the hint.
 
@@ -168,13 +174,14 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 
 1. THE Yes_No_Screen SHALL provide a text field in which the caregiver types an optional question and a Telegraph_Key.
 2. THE Signal_Router SHALL feed switch `SignalEvent` values to a `YesNoDecoder` configured with the source `switch` and the settle window set in the Settings_Panel, between 500 ms and 10000 ms, default 1500 ms.
-3. WHEN the `YesNoDecoder` emits an `answer` token with value `yes`, THE Yes_No_Screen SHALL show the word YES with a check mark in ectoplasm green, and the Speech_Adapter SHALL speak "Yes".
-4. WHEN the `YesNoDecoder` emits an `answer` token with value `no`, THE Yes_No_Screen SHALL show the word NO with a cross mark in blood orange, and the Speech_Adapter SHALL speak "No".
+3. WHEN the `YesNoDecoder` emits an `answer` token with value `yes`, THE Yes_No_Screen SHALL show the word YES with a check mark in ectoplasm green, and the Speech_Adapter SHALL speak "Yes" when the speech language is English and "Da" when the speech language is Romanian.
+4. WHEN the `YesNoDecoder` emits an `answer` token with value `no`, THE Yes_No_Screen SHALL show the word NO with a cross mark in blood orange, and the Speech_Adapter SHALL speak "No" when the speech language is English and "Nu" when the speech language is Romanian.
 5. WHEN an answer is shown, THE Yes_No_Screen SHALL announce the answer in an `aria-live="polite"` region.
 6. WHEN an answer is shown, THE Yes_No_Screen SHALL add the question text, the answer and the time to the Answer_History, keeping the last 5 entries.
 7. WHILE the caregiver is typing in the question field, THE Signal_Router SHALL send no Space or Enter key event to the `YesNoDecoder`.
 8. WHEN the user activates a "New question" button, THE Yes_No_Screen SHALL clear the shown answer and the question field and move focus to the question field.
 9. THE Yes_No_Screen SHALL show a hint that one signal means YES and two signals mean NO.
+10. WHEN the caregiver presses Enter in the question field, THE Yes_No_Screen SHALL move focus to the Telegraph_Key and THE Signal_Router SHALL send that Enter key press to no decoder.
 
 ### Requirement 9: Help alarm
 
@@ -182,7 +189,7 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 
 #### Acceptance Criteria
 
-1. WHEN a switch press lasts at least the Long_Hold_Time on any Screen, THE Help_Alarm SHALL open.
+1. WHEN a switch press lasts at least the Hold_Threshold of the active Screen, THE Help_Alarm SHALL open.
 2. WHEN the `MorseDecoder` emits a `command` token named HELP on the Spell Screen, THE Help_Alarm SHALL open.
 3. WHILE the Help_Alarm is open, THE Help_Alarm SHALL cover the whole viewport and show the text HELP NEEDED at a size of at least 96 px.
 4. WHILE the Help_Alarm is open, THE Help_Alarm SHALL pulse its border no more than 2 times per second, using a pattern that also shows a text label, so that meaning is not conveyed by color alone.
@@ -190,13 +197,14 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 6. WHERE the browser supports `navigator.vibrate`, THE Help_Alarm SHALL vibrate with a repeating pattern while open.
 7. WHEN the Help_Alarm opens, THE Help_Alarm SHALL announce "Help needed" in an `aria-live="assertive"` region.
 8. WHEN the Help_Alarm opens, THE Speech_Adapter SHALL speak "Help needed" once.
-9. WHEN a switch press lasts at least 2000 ms while the Help_Alarm is open, THE Help_Alarm SHALL close.
+9. WHEN a switch press that began after the Help_Alarm opened lasts at least 2000 ms, THE Help_Alarm SHALL close.
 10. WHEN the user activates the "I'm here" button, THE Help_Alarm SHALL close.
-11. WHILE the Help_Alarm is open, THE Help_Alarm SHALL ignore a switch press that lasts less than 2000 ms.
+11. WHILE the Help_Alarm is open, THE Help_Alarm SHALL ignore a switch press that lasts less than 2000 ms and the switch press that opened the Help_Alarm.
 12. WHILE the Help_Alarm is open, THE Signal_Router SHALL send no `SignalEvent` to the decoders or the Scanner.
 13. WHEN the Help_Alarm closes, THE App SHALL stop the Bell_Sound and the vibration, discard any partial symbol or pending count, and return focus to the element that had focus before the alarm opened.
 14. IF the Help_Alarm opens while the Bell_Sound cannot play because audio is blocked by the browser, THEN THE Help_Alarm SHALL keep the visual alarm and retry the Bell_Sound on the next user input.
 15. THE Settings_Panel SHALL show a "Test alarm" button that opens the Help_Alarm with a label stating it is a test.
+16. WHILE the Spell Screen is active, THE Long_Hold_Detector SHALL use a Hold_Threshold that is the larger of the Long_Hold_Time and the current `longHoldMs` of the `MorseDecoder`, so that a dash of a slow user does not open the Help_Alarm.
 
 ### Requirement 10: Phrase board and scanning
 
@@ -218,6 +226,7 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 12. IF the caregiver saves a Phrase with an empty text in either language, THEN THE App SHALL keep the form open, mark the empty field and show a plain-text message naming the field.
 13. WHEN the caregiver activates "Restore defaults" and confirms, THE Store SHALL replace the Phrases with the 9 default Phrases.
 14. WHILE the Phrase edit form is open, THE Signal_Router SHALL send no switch `SignalEvent` to the Scanner.
+15. THE Phrase_Board SHALL show a Telegraph_Key, and WHEN the Phrase_Board becomes active, THE App SHALL move focus to that Telegraph_Key.
 
 ### Requirement 11: Word suggestions
 
@@ -237,12 +246,14 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 10. THE App SHALL bundle one Word_List of 3,000 words for English and one for Romanian, built by a script in `scripts/` from hermitdave/FrequencyWords and stored in `data/`.
 11. THE file `data/README.md` SHALL name the source, the license (CC BY-SA 4.0), the source URL, the retrieval date and the filtering applied.
 12. WHEN the Composer buffer changes on the Spell Screen, THE App SHALL show the suggestions for the current word, using the speech language as the language of the Word_List, in a list below the Message_Display.
-13. WHEN the `MorseDecoder` emits an ACCEPT_SUGGESTION command and a suggestion is selected, THE App SHALL replace the current word in the Composer with the selected suggestion followed by a space, and add the word to the Personal_Vocabulary.
+13. WHEN the `MorseDecoder` emits an ACCEPT_SUGGESTION command and a suggestion is selected, THE App SHALL call `replaceCurrentWord` on the Composer with the selected suggestion in upper case, append a space, and add the word to the Personal_Vocabulary.
 14. WHEN the `MorseDecoder` emits a NEXT_SUGGESTION command, THE App SHALL move the selection to the next suggestion and wrap to the first after the last.
 15. WHEN the buffer's current word changes, THE App SHALL select the first suggestion.
 16. IF the `MorseDecoder` emits an ACCEPT_SUGGESTION command and no suggestion is available, THEN THE App SHALL leave the Composer buffer unchanged.
 17. WHEN a word is completed by a SPACE token, THE App SHALL add the word to the Personal_Vocabulary or increase its use count by 1.
 18. THE Suggestion_Engine SHALL contain only deterministic code with no DOM access, no timers and no randomness.
+19. THE Composer in `src/core/composer` SHALL provide a pure method `replaceCurrentWord(word)` that replaces only the last word of the buffer with `word`.
+20. FOR ALL buffers and words, `replaceCurrentWord(word)` SHALL leave every character of the buffer before the last word identical.
 
 ### Requirement 12: Persistence
 
@@ -272,9 +283,11 @@ Acceptance for the whole spec: using only the Space key, a first-time user can s
 4. THE Vite configuration SHALL set `base` to `/spirit-telegraph/`.
 5. THE App SHALL make no network request at runtime except for its own static assets.
 6. THE project SHALL enable the `jsx-a11y` ESLint rules and run with zero lint errors.
-7. THE `src/core/prediction` module SHALL have fast-check property tests for the properties in Requirement 11 criteria 1 to 3, 6, 7 and 9, each running 100 to 200 runs.
+7. THE `src/core/prediction` module SHALL have fast-check property tests for the properties in Requirement 11 criteria 1 to 3, 6, 7 and 9, and the Composer `replaceCurrentWord` property of Requirement 11 criterion 20, each running 100 to 200 runs.
 8. THE project SHALL have a Playwright smoke test of the Spell flow that uses only keyboard input and an axe check on each Screen.
 9. WHEN `npm test`, `npm run lint` and `npm run build` run, THE project SHALL complete each with exit code 0.
+10. THE project SHALL list the Dev_Dependencies in `devDependencies` of `package.json` and the Font_Packages in `dependencies`.
+11. THE Vitest configuration SHALL run React component tests in the `jsdom` environment.
 
 ### Requirement 14: Keyboard-only acceptance flows
 
