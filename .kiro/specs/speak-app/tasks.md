@@ -8,8 +8,8 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
 
 ## Tasks
 
-- [ ] 1. Dev dependencies and test environment
-  - [ ] 1.1 Install test packages and fonts, and configure jsdom for component tests
+- [x] 1. Dev dependencies and test environment
+  - [x] 1.1 Install test packages and fonts, and configure jsdom for component tests
     - Add to `devDependencies`: `@testing-library/react`, `@testing-library/user-event`, `jsdom`, `@playwright/test`, `@axe-core/playwright`
     - Add to `dependencies`: `@fontsource/atkinson-hyperlegible`, `@fontsource/special-elite`
     - In `vitest.config.ts` keep `src/core/**` tests in `node`, run `src/**/*.test.tsx` in `jsdom` (`environmentMatchGlobs`), add a setup file for `@testing-library/react` cleanup, and exclude `tests/e2e/**` from Vitest
@@ -17,7 +17,7 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 13.10, 13.11, 1.5_
 
-  - [ ] 1.2 Add the Playwright configuration and `test:e2e` script
+  - [x] 1.2 Add the Playwright configuration and `test:e2e` script
     - Create `playwright.config.ts` (Chromium only, `testDir: tests/e2e`, `webServer` running `npm run build` then `vite preview` on the `/spirit-telegraph/` base path, PowerShell-safe, no `&&`-chained env vars)
     - Add the `test:e2e` script to `package.json`; do not add a test file yet
     - Make sure ESLint covers `playwright.config.ts` and `tests/`

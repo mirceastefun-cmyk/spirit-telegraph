@@ -1,0 +1,41 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Install test packages and fonts, and configure jsdom for component tests": [
+      {
+        "executionId": "c889bd86-4e23-4704-bd19-b4d6722c6ade",
+        "chatSessionId": "sess_6642db66-9627-420b-9202-03121c3faf93",
+        "timestamp": 1796028110783
+      },
+      {
+        "executionId": "5e71c104-afc3-47cd-8198-4bce5ab7dd71",
+        "chatSessionId": "sess_0658dc40-f503-496f-81be-13439ffb6583",
+        "timestamp": 1796030322474
+      },
+      {
+        "executionId": "5e71c104-afc3-47cd-8198-4bce5ab7dd71",
+        "chatSessionId": "sess_0658dc40-f503-496f-81be-13439ffb6583",
+        "timestamp": 1796030401906
+      }
+    ],
+    "1.2 Add the Playwright configuration and `test:e2e` script": [
+      {
+        "executionId": "5e71c104-afc3-47cd-8198-4bce5ab7dd71",
+        "chatSessionId": "sess_0658dc40-f503-496f-81be-13439ffb6583",
+        "timestamp": 1796030402343
+      },
+      {
+        "executionId": "5e71c104-afc3-47cd-8198-4bce5ab7dd71",
+        "chatSessionId": "sess_0658dc40-f503-496f-81be-13439ffb6583",
+        "timestamp": 1796042223419
+      }
+    ],
+    "1. Dev dependencies and test environment": [
+      {
+        "executionId": "5e71c104-afc3-47cd-8198-4bce5ab7dd71",
+        "chatSessionId": "sess_0658dc40-f503-496f-81be-13439ffb6583",
+        "timestamp": 1796042223477
+      }
+    ]
+  }
+}
