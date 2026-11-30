@@ -1,0 +1,19 @@
+.telegraph-key {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  margin-top: 1rem;
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.5rem;
+  color: var(--color-text);
+  background: var(--color-panel);
+  border: 3px solid var(--color-accent);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.telegraph-key:active {
+  border-width: 6px;
+}

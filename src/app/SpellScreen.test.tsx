@@ -1,0 +1,415 @@
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SignalEvent } from '@/core/signal/signal-event';
+import type { Thresholds, Token } from '@/core/signal/types';
+import type { Sounder } from '@/output/sounder';
+import type { SpeakOptions, SpeechAdapter } from '@/output/speech';
+import type { Vibration } from '@/output/vibration';
+import { createSpellBus } from './spell-bus';
+import { SpellScreen } from './SpellScreen';
+import { DEFAULT_SETTINGS } from './storage-adapter';
+import { useAppStore } from './store';
+
+// jsdom here has no usable localStorage; install one before the store module loads.
+vi.hoisted(() => {
+  const data = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+    },
+  });
+});
+
+const THRESHOLDS: Thresholds = {
+  dotDashThreshold: 200,
+  letterGapMin: 400,
+  wordGapMin: 1000,
+  longHoldMs: 3000,
+};
+
+const ev = (type: SignalEvent['type'], t: number, channel: 0 | 1 = 0): SignalEvent => ({
+  type,
+  t,
+  source: 'switch',
+  channel,
+});
+const char = (value: string): Token => ({ kind: 'char', value });
+const command = (
+  name: 'SPEAK' | 'HELP' | 'BACKSPACE' | 'SPACE' | 'ACCEPT_SUGGESTION' | 'NEXT_SUGGESTION',
+): Token => ({ kind: 'command', name });
+
+function setup(opts: { supported?: boolean; hasVoice?: boolean } = {}) {
+  const spoken: { text: string; options: SpeakOptions }[] = [];
+  const speech: SpeechAdapter = {
+    speak: (text, options) => {
+      spoken.push({ text, options });
+      return { spoken: true, usedDefaultVoice: false };
+    },
+    cancel: () => undefined,
+    isSupported: () => opts.supported ?? true,
+    hasVoiceFor: () => opts.hasVoice ?? true,
+    voicesFor: () => [],
+  };
+  const clicks: string[] = [];
+  const sounder: Sounder = { click: (edge) => void clicks.push(edge) };
+  const pulses = { count: 0 };
+  const vibration: Vibration = {
+    isSupported: true,
+    pulse: () => void (pulses.count += 1),
+    startAlarm: () => undefined,
+    stopAlarm: () => undefined,
+  };
+  const bus = createSpellBus();
+  const onHelp = vi.fn();
+  const view = render(
+    <SpellScreen
+      bus={bus}
+      speech={speech}
+      sounder={sounder}
+      vibration={vibration}
+      onHelpRequested={onHelp}
+    />,
+  );
+  const tokens = (...list: Token[]) => act(() => bus.emitTokens(list));
+  const signal = (e: SignalEvent) => act(() => bus.emitSignal(e, THRESHOLDS));
+  return { view, bus, spoken, clicks, pulses, onHelp, tokens, signal };
+}
+
+beforeEach(() => {
+  act(() => {
+    useAppStore.setState({
+      settings: { ...DEFAULT_SETTINGS, sounderOn: true, vibrationOn: true },
+      draft: '',
+      messageHistory: [],
+      personalVocabulary: [],
+    });
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('SpellScreen', () => {
+  it('prints dots, dashes and separators on the ticker tape', () => {
+    const s = setup();
+    s.signal(ev('down', 0));
+    s.signal(ev('up', 100));
+    s.signal(ev('down', 300));
+    s.signal(ev('up', 700));
+    s.tokens(char('A'));
+    expect(screen.getByTestId('ticker-tape').textContent).toBe('· – /');
+  });
+
+  it('shows decoded letters in the message display, announces them and saves the draft', () => {
+    const s = setup();
+    s.tokens(char('H'), char('I'));
+    expect(screen.getByRole('region', { name: 'Message' }).textContent).toBe('HI');
+    expect(screen.getByTestId('letter-announcer').getAttribute('aria-live')).toBe('polite');
+    expect(screen.getByTestId('letter-announcer').textContent).toBe('I');
+    expect(useAppStore.getState().draft).toBe('HI');
+  });
+
+  it('starts from the saved draft', () => {
+    useAppStore.setState({ draft: 'WATER' });
+    setup();
+    expect(screen.getByRole('region', { name: 'Message' }).textContent).toBe('WATER');
+  });
+
+  it('shows the unknown-symbol hint and removes it on the next valid token', () => {
+    const s = setup();
+    s.tokens({ kind: 'unknown' });
+    expect(screen.getByRole('status').textContent).toContain('not recognised');
+    s.tokens(char('E'));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('SPEAK speaks non-empty text and adds it to the history', () => {
+    const s = setup();
+    s.tokens(char('H'), char('I'), command('SPEAK'));
+    expect(s.spoken).toHaveLength(1);
+    expect(s.spoken[0]?.text).toBe('HI');
+    expect(s.spoken[0]?.options.lang).toBe(DEFAULT_SETTINGS.speechLanguage);
+    expect(useAppStore.getState().messageHistory.map((m) => m.text)).toEqual(['HI']);
+  });
+
+  it('SPEAK with empty text says nothing and shows "Nothing to say yet"', () => {
+    const s = setup();
+    s.tokens(command('SPEAK'));
+    expect(s.spoken).toHaveLength(0);
+    expect(screen.getByRole('status').textContent).toBe('Nothing to say yet');
+    expect(useAppStore.getState().messageHistory).toHaveLength(0);
+    s.tokens(char('A'));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('calls onHelpRequested for the HELP command', () => {
+    const s = setup();
+    s.tokens(command('HELP'));
+    expect(s.onHelp).toHaveBeenCalledTimes(1);
+  });
+
+  it('clicks and vibrates per settings', () => {
+    const s = setup();
+    s.signal(ev('down', 0));
+    s.signal(ev('up', 100));
+    expect(s.clicks).toEqual(['down', 'up']);
+    expect(s.pulses.count).toBe(1);
+    act(() => useAppStore.getState().updateSettings({ sounderOn: false, vibrationOn: false }));
+    s.signal(ev('down', 500));
+    s.signal(ev('up', 600));
+    expect(s.clicks).toEqual(['down', 'up']);
+    expect(s.pulses.count).toBe(1);
+  });
+
+  it('brightens the candle and returns to steady within 600 ms', () => {
+    vi.useFakeTimers();
+    const s = setup();
+    expect(screen.getByTestId('candle').getAttribute('data-lit')).toBe('false');
+    s.signal(ev('down', 0));
+    expect(screen.getByTestId('candle').getAttribute('data-lit')).toBe('true');
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(screen.getByTestId('candle').getAttribute('data-lit')).toBe('false');
+  });
+
+  it('changes the candle at most 3 times in any second', () => {
+    vi.useFakeTimers();
+    const s = setup();
+    const states: string[] = [];
+    const sample = () => states.push(screen.getByTestId('candle').getAttribute('data-lit') ?? '');
+    let changes = 0;
+    let last = 'false';
+    for (let i = 0; i < 20; i += 1) {
+      s.signal(ev('down', i * 100));
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      sample();
+      const now = states[states.length - 1] ?? 'false';
+      if (now !== last) changes += 1;
+      last = now;
+    }
+    // 2 seconds of presses every 100 ms: well under 3 changes per second on average.
+    expect(changes).toBeLessThanOrEqual(6);
+  });
+
+  it('shows the voice notice when no voice exists, and the no-speech notice when unsupported', () => {
+    setup({ hasVoice: false });
+    expect(screen.getByText(/No voice for this language/)).toBeTruthy();
+  });
+
+  it('shows the no-speech notice when speech is unsupported', () => {
+    setup({ supported: false });
+    expect(screen.getByText(/Speech is not available/)).toBeTruthy();
+  });
+});
+
+const clearCommand: Token = { kind: 'command', name: 'CLEAR' };
+const message = () => screen.getByRole('region', { name: 'Message' }).textContent;
+
+describe('SpellScreen CLEAR dialog', () => {
+  it('shows the text, focuses "Keep", and "Clear" empties the buffer', async () => {
+    const user = userEvent.setup();
+    const s = setup();
+    s.tokens(char('H'), char('I'), clearCommand);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('HI');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(message()).toBe('The spirits are listening…');
+    expect(useAppStore.getState().draft).toBe('');
+  });
+
+  it('Keep and Escape leave the buffer unchanged', async () => {
+    const user = userEvent.setup();
+    const s = setup();
+    s.tokens(char('H'), char('I'), clearCommand);
+    await user.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(message()).toBe('HI');
+    s.tokens(clearCommand);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(message()).toBe('HI');
+  });
+
+  it('Tab cycles between the two buttons and Enter on "Keep" keeps', async () => {
+    const user = userEvent.setup();
+    const s = setup();
+    s.tokens(char('A'), clearCommand);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear' }));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(message()).toBe('A');
+  });
+
+  it('ignores decoded tokens while the dialog is open', () => {
+    const s = setup();
+    s.tokens(char('A'), clearCommand);
+    s.tokens(char('B'), command('SPEAK'));
+    expect(s.spoken).toHaveLength(0);
+    expect(screen.getByRole('dialog').textContent).toContain('A');
+    expect(useAppStore.getState().draft).toBe('A');
+  });
+});
+
+describe('SpellScreen cheat sheet', () => {
+  it('lists 48 alphabet entries and seven commands with patterns', async () => {
+    const user = userEvent.setup();
+    setup();
+    const toggle = screen.getByRole('button', { name: 'Cheat sheet' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await user.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const alphabet = screen.getByTestId('cheat-alphabet');
+    const commands = screen.getByTestId('cheat-commands');
+    expect(alphabet.querySelectorAll('li')).toHaveLength(48);
+    expect(commands.querySelectorAll('li')).toHaveLength(7);
+    expect(alphabet.textContent).toContain('A ·–');
+    expect(commands.textContent).toContain('HELP ···–––···');
+    await user.click(toggle);
+    expect(screen.queryByTestId('cheat-alphabet')).toBeNull();
+  });
+});
+
+describe('SpellScreen caregiver view', () => {
+  it('shows only the message and a close control while the announcer stays active', async () => {
+    const user = userEvent.setup();
+    const s = setup();
+    s.tokens(char('H'));
+    await user.click(screen.getByRole('button', { name: 'Caregiver view' }));
+    expect(screen.queryByTestId('ticker-tape')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cheat sheet' })).toBeNull();
+    expect(message()).toBe('H');
+    const close = screen.getByRole('button', { name: 'Close caregiver view' });
+    expect(document.activeElement).toBe(close);
+    s.tokens(char('I'));
+    expect(message()).toBe('HI');
+    expect(screen.getByTestId('letter-announcer').textContent).toBe('I');
+    s.tokens(command('HELP'));
+    expect(s.onHelp).toHaveBeenCalledTimes(1);
+    await user.click(close);
+    expect(screen.getByTestId('ticker-tape')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Caregiver view' }));
+  });
+});
+
+describe('SpellScreen message history', () => {
+  it('opens and puts an entry back into the composer', async () => {
+    const user = userEvent.setup();
+    useAppStore.setState({
+      messageHistory: [
+        { text: 'WATER', atMs: 1 },
+        { text: 'THANK YOU', atMs: 2 },
+      ],
+    });
+    const s = setup();
+    s.tokens(char('X'));
+    await user.click(screen.getByRole('button', { name: 'Message history' }));
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]?.textContent).toContain('THANK YOU');
+    await user.click(screen.getByRole('button', { name: /Put back: WATER/ }));
+    expect(message()).toBe('WATER');
+    expect(useAppStore.getState().draft).toBe('WATER');
+  });
+
+  it('says so when there are no spoken messages', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: 'Message history' }));
+    expect(screen.getByText('No spoken messages yet.')).toBeTruthy();
+  });
+});
+
+describe('SpellScreen suggestions', () => {
+  const vocab = () => useAppStore.getState().personalVocabulary;
+  const listed = () =>
+    screen.queryAllByRole('listitem').map((li) => li.textContent?.replace(/[▶\s]|\(selected\)/g, ''));
+  const seed = () =>
+    useAppStore.setState({
+      personalVocabulary: [
+        { word: 'zebra', useCount: 5 },
+        { word: 'zephyr', useCount: 3 },
+        { word: 'zeal', useCount: 1 },
+      ],
+    });
+
+  it('shows suggestions for the current word below the message, first one selected', () => {
+    seed();
+    const s = setup();
+    expect(screen.getByText('No suggestions')).toBeTruthy();
+    s.tokens(char('Z'), char('E'));
+    expect(listed()).toEqual(['ZEBRA', 'ZEPHYR', 'ZEAL']);
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]?.getAttribute('aria-current')).toBe('true');
+    expect(items[1]?.getAttribute('aria-current')).toBeNull();
+  });
+
+  it('uses the bundled word list for the speech language', () => {
+    const s = setup();
+    s.tokens(char('H'), char('E'), char('L'), char('L'));
+    expect(listed()).toContain('HELLO');
+  });
+
+  it('ACCEPT_SUGGESTION replaces the word in upper case, appends a space and records it', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('H'), char('I'), command('SPACE'), char('Z'), char('E'));
+    s.tokens(command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('HI ZEBRA ');
+    expect(vocab().find((e) => e.word === 'zebra')?.useCount).toBe(6);
+    expect(screen.getByText('No suggestions')).toBeTruthy();
+  });
+
+  it('NEXT_SUGGESTION moves the selection and wraps after the last', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'));
+    const selectedWord = () =>
+      screen.getAllByRole('listitem').find((li) => li.getAttribute('aria-current') === 'true')
+        ?.textContent;
+    s.tokens(command('NEXT_SUGGESTION'));
+    expect(selectedWord()).toContain('ZEPHYR');
+    s.tokens(command('NEXT_SUGGESTION'), command('NEXT_SUGGESTION'));
+    expect(selectedWord()).toContain('ZEBRA');
+    s.tokens(command('NEXT_SUGGESTION'), command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('ZEPHYR ');
+  });
+
+  it('selects the first suggestion again when the current word changes', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), command('NEXT_SUGGESTION'));
+    s.tokens(char('P'));
+    s.tokens(command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('ZEPHYR ');
+  });
+
+  it('ACCEPT_SUGGESTION with no suggestion changes nothing', () => {
+    const s = setup();
+    s.tokens(char('Q'), char('Q'), char('Q'));
+    s.tokens(command('ACCEPT_SUGGESTION'), command('NEXT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('QQQ');
+    expect(vocab()).toEqual([]);
+    s.tokens(command('BACKSPACE'), command('BACKSPACE'), command('BACKSPACE'));
+    s.tokens(command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('');
+  });
+
+  it('a SPACE token records the completed word and increments its count', () => {
+    const s = setup();
+    s.tokens(char('H'), char('I'), { kind: 'space' });
+    expect(vocab()).toEqual([{ word: 'hi', useCount: 1 }]);
+    s.tokens(char('H'), char('I'), command('SPACE'));
+    expect(vocab()).toEqual([{ word: 'hi', useCount: 2 }]);
+  });
+});

@@ -1,0 +1,234 @@
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useRef, useState } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SpeakOptions, SpeechAdapter, VoiceInfo } from '@/output/speech';
+import { clampSetting, SettingsPanel } from './SettingsPanel';
+import { DEFAULT_PHRASES, DEFAULT_SETTINGS } from './storage-adapter';
+import { useAppStore } from './store';
+
+// jsdom here has no usable localStorage; install one before the store module loads.
+vi.hoisted(() => {
+  const data = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+    },
+  });
+});
+
+const VOICES: VoiceInfo[] = [
+  { voiceURI: 'en-1', name: 'Alice', lang: 'en-US', default: true },
+  { voiceURI: 'en-2', name: 'Bob', lang: 'en-GB', default: false },
+  { voiceURI: 'ro-1', name: 'Ioana', lang: 'ro-RO', default: false },
+];
+
+interface FakeSpeech extends SpeechAdapter {
+  spoken: { text: string; options: SpeakOptions }[];
+}
+
+function fakeSpeech(voices: VoiceInfo[] = VOICES, supported = true): FakeSpeech {
+  const spoken: FakeSpeech['spoken'] = [];
+  const prefix = (l: string) => l.toLowerCase().split('-')[0];
+  const voicesFor = (lang: string) =>
+    supported ? voices.filter((v) => prefix(v.lang) === prefix(lang)) : [];
+  return {
+    spoken,
+    speak: (text, options) => {
+      spoken.push({ text, options });
+      return { spoken: true, usedDefaultVoice: false };
+    },
+    cancel: () => undefined,
+    isSupported: () => supported,
+    voicesFor,
+    hasVoiceFor: (lang) => voicesFor(lang).length > 0,
+  };
+}
+
+function Harness({ speech }: { speech: SpeechAdapter }) {
+  const [open, setOpen] = useState(false);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  return (
+    <div>
+      <button type="button" ref={openerRef} onClick={() => setOpen(true)}>
+        Open
+      </button>
+      {open && (
+        <SettingsPanel
+          speech={speech}
+          returnFocusRef={openerRef}
+          onClose={() => setOpen(false)}
+          onTestAlarm={() => undefined}
+        />
+      )}
+    </div>
+  );
+}
+
+const settings = () => useAppStore.getState().settings;
+
+beforeEach(() => {
+  act(() => {
+    useAppStore.setState({ settings: { ...DEFAULT_SETTINGS } });
+  });
+});
+
+describe('SettingsPanel focus', () => {
+  it('moves focus into the panel on open and back to the opener on close', async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech()} />);
+    const opener = screen.getByRole('button', { name: 'Open' });
+    await user.click(opener);
+    const panel = screen.getByRole('region', { name: 'Settings' });
+    expect(panel.contains(document.activeElement)).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Close settings' }));
+    expect(screen.queryByRole('region', { name: 'Settings' })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('asks for confirmation before reset, focusing Keep, and keeps phrases', async () => {
+    const user = userEvent.setup();
+    act(() => useAppStore.getState().updateSettings({ largeText: true, rate: 1.5 }));
+    act(() => useAppStore.getState().setPhrase(0, { en: 'Custom', ro: 'Personalizat' }));
+    render(<Harness speech={fakeSpeech()} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+
+    await user.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep my settings' }));
+    expect(settings().largeText).toBe(true);
+
+    await user.keyboard('{Escape}');
+    expect(settings().largeText).toBe(true);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Reset to defaults' }));
+
+    await user.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+    await user.click(screen.getByRole('button', { name: 'Reset settings' }));
+    expect(settings()).toEqual(DEFAULT_SETTINGS);
+    expect(useAppStore.getState().phrases[0]).toEqual({ en: 'Custom', ro: 'Personalizat' });
+    expect(useAppStore.getState().phrases).toHaveLength(DEFAULT_PHRASES.length);
+  });
+});
+
+describe('SettingsPanel value clamping', () => {
+  it('clampSetting limits to range and replaces non-finite input', () => {
+    expect(clampSetting(99, 1, 5, 2)).toBe(5);
+    expect(clampSetting(-1, 1, 5, 2)).toBe(1);
+    expect(clampSetting(Number.NaN, 1, 5, 2)).toBe(2);
+  });
+
+  it.each([
+    ['Long hold time for Help (ms, 1500 to 10000)', '99999', 'longHoldMs', 10000],
+    ['Long hold time for Help (ms, 1500 to 10000)', '10', 'longHoldMs', 1500],
+    ['Yes/No settle window (ms, 500 to 10000)', '5', 'settleMs', 500],
+    ['Speech rate (0.5 to 2.0)', '9', 'rate', 2],
+    ['Speech rate (0.5 to 2.0)', '0.1', 'rate', 0.5],
+    ['Phrase scan interval (seconds, 0.5 to 10)', '60', 'scanIntervalMs', 10000],
+    ['Phrase scan interval (seconds, 0.5 to 10)', '0.1', 'scanIntervalMs', 500],
+    ['Phrase scan interval (seconds, 0.5 to 10)', '3.5', 'scanIntervalMs', 3500],
+  ] as const)('%s: typing %s stores %s = %s', async (label, typed, key, expected) => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech()} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const input = screen.getByLabelText(label) as HTMLInputElement;
+    await user.clear(input);
+    await user.type(input, typed);
+    await user.tab();
+    expect(settings()[key]).toBe(expected);
+    expect(input.value).toBe(String(key === 'scanIntervalMs' ? expected / 1000 : expected));
+  });
+
+  it('does not clamp while typing, only on commit', async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech()} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const input = screen.getByLabelText('Long hold time for Help (ms, 1500 to 10000)');
+    await user.clear(input);
+    await user.type(input, '2');
+    expect(settings().longHoldMs).toBe(DEFAULT_SETTINGS.longHoldMs);
+    await user.type(input, '500{Enter}');
+    expect(settings().longHoldMs).toBe(2500);
+  });
+});
+
+describe('SettingsPanel voices', () => {
+  it('lists only voices for the speech language and selects the first on language change', async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech()} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const voice = screen.getByLabelText('Voice');
+    const names = () => Array.from(voice.querySelectorAll('option')).map((o) => o.textContent);
+    expect(names()).toEqual(['Browser default voice', 'Alice (en-US)', 'Bob (en-GB)']);
+
+    await user.selectOptions(screen.getByLabelText('Speech language'), 'ro-RO');
+    expect(names()).toEqual(['Browser default voice', 'Ioana (ro-RO)']);
+    expect(settings().speechLanguage).toBe('ro-RO');
+    expect(settings().voiceURI).toBe('ro-1');
+
+    await user.selectOptions(screen.getByLabelText('Speech language'), 'en');
+    expect(settings().voiceURI).toBe('en-1');
+    await user.selectOptions(voice, 'en-2');
+    expect(settings().voiceURI).toBe('en-2');
+  });
+
+  it('speaks a sample sentence in the chosen language with the chosen voice and rate', async () => {
+    const user = userEvent.setup();
+    const speech = fakeSpeech();
+    act(() =>
+      useAppStore
+        .getState()
+        .updateSettings({ speechLanguage: 'ro-RO', voiceURI: 'ro-1', rate: 1.5 }),
+    );
+    render(<Harness speech={speech} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.click(screen.getByRole('button', { name: 'Test voice' }));
+    expect(speech.spoken).toHaveLength(1);
+    expect(speech.spoken[0]?.options).toMatchObject({ lang: 'ro-RO', voiceURI: 'ro-1', rate: 1.5 });
+    expect(speech.spoken[0]?.text).toContain('Bate de două ori');
+  });
+
+  it('shows the Voice_Notice when no voice matches the language', async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech(VOICES.filter((v) => v.lang.startsWith('en')))} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.queryByText(/No voice for this language/)).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Speech language'), 'ro-RO');
+    expect(screen.getByText(/No voice for this language/)).toBeTruthy();
+    expect(settings().voiceURI).toBeNull();
+  });
+
+  it('shows the no-speech notice and disables Test voice when speech is unsupported', async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech([], false)} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByText(/Speech is not available in this browser/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Test voice' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(screen.queryByText(/No voice for this language/)).toBeNull();
+  });
+});
+
+describe('SettingsPanel options', () => {
+  it('updates theme, UI language and toggles, and shows Romanian text', async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech()} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.selectOptions(screen.getByLabelText('Theme'), 'daylight');
+    await user.click(screen.getByLabelText('Large text'));
+    await user.click(screen.getByLabelText('Two-switch mode (keys J and K)'));
+    await user.click(screen.getByLabelText('Sounder click'));
+    await user.click(screen.getByLabelText('Vibration'));
+    expect(settings()).toMatchObject({
+      theme: 'daylight',
+      largeText: true,
+      twoSwitchMode: true,
+      sounderOn: false,
+      vibrationOn: false,
+    });
+    await user.selectOptions(screen.getByLabelText('Interface language'), 'ro');
+    expect(screen.getByRole('button', { name: 'Testează vocea' })).toBeTruthy();
+    expect(screen.getByLabelText('Volumul alarmei')).toBeTruthy();
+  });
+});

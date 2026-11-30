@@ -47,3 +47,247 @@
   border: 2px solid var(--color-blood-orange);
   border-radius: 0.5rem;
 }
+
+.settings-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.settings-toggle {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.settings-toggle input[type='checkbox'] {
+  width: 32px;
+  height: 32px;
+}
+
+.settings-input {
+  min-height: 48px;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--color-accent);
+  border-radius: 0.5rem;
+}
+
+.settings-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+
+/* Help alarm (R9.3, R9.4): full viewport, border pulse at 1 Hz (at most 2 Hz), text label always shown. */
+.help-alarm {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 16px solid var(--color-blood-orange);
+  outline-offset: -24px;
+  animation: help-alarm-pulse 1s ease-in-out infinite alternate;
+}
+
+.help-alarm-title {
+  margin: 0;
+  font-size: 6rem; /* 96 px */
+  line-height: 1.1;
+  color: var(--color-blood-orange);
+}
+
+.help-alarm-test,
+.help-alarm-hint {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.help-alarm-button {
+  min-height: 96px;
+  min-width: 240px;
+  font-size: 2rem;
+}
+
+.help-alarm-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes help-alarm-pulse {
+  from {
+    border-color: var(--color-blood-orange);
+  }
+  to {
+    border-color: var(--color-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-alarm {
+    animation: none;
+  }
+}
+
+/* Yes/No screen (R8.3, R8.4): colour is paired with a text word and an icon. */
+.yesno-screen {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.yesno-question {
+  font-size: 1.25rem;
+}
+
+.yesno-hint-small,
+.yesno-hint {
+  margin: 0;
+}
+
+.yesno-answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 12rem;
+  padding: 1rem;
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--color-bg);
+  border: 6px solid var(--color-accent);
+  border-radius: 0.5rem;
+}
+
+.yesno-answer-yes {
+  color: var(--color-ectoplasm);
+  border-color: var(--color-ectoplasm);
+  border-style: solid;
+}
+
+.yesno-answer-no {
+  color: var(--color-blood-orange);
+  border-color: var(--color-blood-orange);
+  border-style: dashed;
+}
+
+.yesno-waiting {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.yesno-new {
+  min-height: 96px;
+  justify-self: start;
+}
+
+.yesno-history {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Phrase board (R10.2, R10.8): the highlight is a thick outline plus a text marker, never animated. */
+.phrase-board {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.phrase-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.phrase-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.phrase-item {
+  width: 100%;
+  min-height: 96px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 1.5rem;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: none;
+}
+
+.phrase-item-highlight {
+  outline: 8px solid var(--color-accent);
+  outline-offset: 2px;
+  font-weight: 700;
+}
+
+.phrase-marker {
+  display: block;
+  font-size: 1rem;
+}
+
+.phrase-editor {
+  display: grid;
+  gap: 1rem;
+}
+
+.phrase-editor-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.phrase-editor-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.phrase-editor-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.phrase-editor-field input[aria-invalid='true'] {
+  border-width: 4px;
+  border-style: dashed;
+}
+
+.phrase-editor-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phrase-item {
+    transition: none;
+    animation: none;
+  }
+}

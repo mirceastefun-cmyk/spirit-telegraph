@@ -157,8 +157,8 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.9_
 
-- [ ] 7. Screens, Help alarm and suggestion UI
-  - [~] 7.1 Implement the signal router, Telegraph_Key and focus behaviour
+- [x] 7. Screens, Help alarm and suggestion UI
+  - [x] 7.1 Implement the signal router, Telegraph_Key and focus behaviour
     - Create `src/app/signal-router.ts` (routes to `MorseDecoder`, `YesNoDecoder` or Scanner by active screen; always feeds `LongHoldDetector`; blocked while Settings, the Help alarm or the phrase edit form is open; `tick` with `nowMs()` every 50 ms or less; `onScreenChange` discards partial state; updates the detector with `effectiveHoldThreshold`)
     - Create `src/ui/TelegraphKey.tsx` (at least 96 px tall, registered with the switch sensor, Space/Enter `preventDefault`) and a `useFocusTelegraphKey` hook that focuses the key when a Screen becomes active
     - Wire `attachSwitchInput` and the tick loop into `App.tsx`; configure the `MorseDecoder` mode from Two-switch mode
@@ -166,14 +166,14 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 2.5, 3.8, 3.11, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.10, 8.2_
 
-  - [~] 7.2 Implement the Settings panel
+  - [x] 7.2 Implement the Settings panel
     - Create `src/app/SettingsPanel.tsx`: theme, UI language, speech language, voice list filtered by language, rate (0.5 to 2.0), "Test voice", Long_Hold_Time (1500 to 10000 ms), settle window (500 to 10000 ms), Scan_Interval (0.5 to 10 s), Sounder click, Vibration, Alarm volume, Two-switch mode, Large text, "Reset to defaults" with confirmation, Voice_Notice and the no-speech notice
     - Focus moves into the panel on open and returns to the opening button on close; a "Test alarm" button is added in the Help alarm task
     - Component tests for focus handling, value clamping and the voice list behaviour with a fake speech adapter
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 1.3, 2.4, 2.5, 7.2, 7.3, 7.4, 7.5, 7.6, 10.9, 12.8, 8.2_
 
-  - [~] 7.3 Implement the Help alarm
+  - [x] 7.3 Implement the Help alarm
     - Create `src/app/HelpAlarm.tsx` (full viewport overlay, HELP NEEDED at 96 px or more, text label plus border pulse at most 2 Hz, `aria-live="assertive"` announcement, bell repeat, vibration, one-time speech of "Help needed", "I'm here" button, "Test alarm" label variant)
     - Open on a `LongHoldDetector` hold on any screen and on the Composer `help-requested` event; dismiss only by a press that began after opening and lasts at least 2000 ms, or by "I'm here"; ignore the opening press and shorter presses; send no events to decoders; on close stop sound and vibration, discard partial state, return focus
     - Add the "Test alarm" button to the Settings panel
@@ -181,7 +181,7 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.12, 9.13, 9.14, 9.15, 9.16, 6.11_
 
-  - [~] 7.4 Implement the Spell screen feedback
+  - [x] 7.4 Implement the Spell screen feedback
     - Create the Spell screen with `MessageDisplay` (Special Elite, at least 48 px), `TickerTape`, `Candle` (brightness change only, at most 3 changes per second, back to steady within 600 ms), `LetterAnnouncer` (`aria-live="polite"`), the unknown-symbol hint (removed on the next valid token), sounder click and vibration per settings, and the Voice_Notice
     - Wire `MorseDecoder` tokens into the `Composer`, persist the draft, and start the Composer from the saved draft
     - SPEAK speaks non-empty text through the speech adapter and adds it to the history; empty text shows "Nothing to say yet"
@@ -189,7 +189,7 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 6.3, 6.4, 7.4, 7.8, 12.3_
 
-  - [~] 7.5 Implement Spell screen commands, cheat sheet, caregiver view and history
+  - [x] 7.5 Implement Spell screen commands, cheat sheet, caregiver view and history
     - CLEAR opens a confirmation dialog showing the text, with "Clear" and "Keep" buttons, initial focus on "Keep", Escape keeps; "Clear" calls `confirmClear`
     - Cheat_Sheet toggle listing the 48 alphabet entries and the seven commands with their patterns; Caregiver_View toggle showing only the Message_Display at full size with a close control while the announcer, Help alarm and switch input stay active
     - Message_History list that opens and offers a "put back" button per entry
@@ -197,20 +197,20 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 6.1, 6.2, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 12.9_
 
-  - [~] 7.6 Implement the suggestion list UI
+  - [x] 7.6 Implement the suggestion list UI
     - Create `SuggestionList` below the Message_Display using `suggest` with the speech-language word list (load `data/words-*.json`) and the personal vocabulary; select the first suggestion when the current word changes
     - ACCEPT_SUGGESTION calls `replaceCurrentWord` with the upper-case suggestion, appends a space and records the word; with no suggestion it changes nothing; NEXT_SUGGESTION cycles and wraps; a SPACE token records the completed word
     - Component tests for accept, next, wrap, empty case and vocabulary counts
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 11.12, 11.13, 11.14, 11.15, 11.16, 11.17_
 
-  - [~] 7.7 Implement the Yes/No screen
+  - [x] 7.7 Implement the Yes/No screen
     - Create the Yes/No screen: question field, Telegraph_Key, `YesNoDecoder` configured with source `switch` and the `settleMs` setting, YES with a check mark in green and NO with a cross in orange (text plus icon), `aria-live="polite"` announcement, spoken answer by speech language, Answer_History of the last 5 entries, "New question" button, hint text, Enter in the question field moves focus to the key without feeding a decoder, typing sends no events
     - Show the Voice_Notice; component tests for one press → YES, two presses → NO using fake timelines, history cap and the Enter focus behaviour
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 7.4_
 
-  - [~] 7.8 Implement the Phrase board, scanner and phrase editor
+  - [x] 7.8 Implement the Phrase board, scanner and phrase editor
     - Create a pure-logic `Scanner` in `src/app` (interval stepping, wrap, restart after speaking, pause and resume, blocked while a dialog or the edit form is open) and the Phrase_Board with 9 phrases shown in the speech language, a highlight with a thick outline plus a text marker, and no animation under reduced motion
     - A `down` event speaks the highlighted phrase and shows it in the message area; click, tap or Enter on a phrase speaks it; "Pause scanning" and "Resume scanning"; Telegraph_Key with focus on activation; Voice_Notice
     - "Edit phrases" form for English and Romanian text with empty-field validation naming the field, "Restore defaults" with confirmation

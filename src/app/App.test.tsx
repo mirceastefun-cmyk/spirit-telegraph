@@ -45,7 +45,7 @@ describe('App shell', () => {
     render(<App />);
     await user.click(screen.getByRole('tab', { name: 'Yes/No' }));
     expect(screen.getByRole('tab', { name: 'Yes/No' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tabpanel').textContent).toContain('Ask a question');
+    expect(screen.getByRole('tabpanel').textContent).toContain('One signal means YES');
 
     screen.getByRole('tab', { name: 'Phrases' }).focus();
     await user.keyboard('{Enter}');
@@ -108,3 +108,22 @@ describe('App shell', () => {
 
 
 
+
+describe('Caregiver view keeps the switch live (R6.10)', () => {
+  it('keeps focus on the Telegraph_Key; close stays reachable by Shift+Tab, Escape and pointer', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const key = screen.getByRole('button', { name: en['key.label'] });
+    await user.click(screen.getByRole('button', { name: 'Caregiver view' }));
+    expect(document.activeElement).toBe(key);
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close caregiver view' }));
+    key.focus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Close caregiver view' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Caregiver view' }));
+    await user.click(screen.getByRole('button', { name: 'Caregiver view' }));
+    await user.click(screen.getByRole('button', { name: 'Close caregiver view' }));
+    expect(screen.getByRole('button', { name: 'Caregiver view' })).toBeTruthy();
+  });
+});

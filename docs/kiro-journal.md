@@ -1,4 +1,4 @@
-# Kiro build journal
+﻿# Kiro build journal
 
 A running log of how Kiro was used to build Spirit Telegraph, kept for the Kiroween 2026 write-up.
 Add an entry whenever Kiro does something worth remembering, good or bad. Screenshots go in `docs/screenshots/`.
@@ -31,6 +31,14 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Specs | Task 5.1 added design tokens, themes, fonts and font license copying with contrast tests, and lint and tests passed with no failures to fix. | `speak-app` task 5.1 |
 | 2026-11-30 | IDE | Specs | Task 5.2 added the i18n files, the shell with an accessible tab bar and component tests, and lint and tests passed with no failures to fix. | `speak-app` task 5.2 |
 | 2026-11-30 | IDE | Specs | Task 6.1 added the GitHub Actions workflow that runs lint, tests and build then deploys dist to GitHub Pages, and lint and tests passed with no failures to fix. | `speak-app` task 6.1 |
+| 2026-11-30 | IDE | Specs | Task 7.1 added the signal router, Telegraph_Key and focus hook wired into the app, and lint and tests passed with no failures to fix. | `speak-app` task 7.1 |
+| 2026-11-30 | IDE | Specs | Task 7.2 added the Settings panel with focus handling, clamping and voice list tests, and lint and tests passed with no failures to fix. | `speak-app` task 7.2 |
+| 2026-11-30 | IDE | Specs | Task 7.3 added the Help alarm overlay with the Test alarm button and component tests, and lint and tests passed with no failures to fix. | `speak-app` task 7.3 |
+| 2026-11-30 | IDE | Specs | Task 7.4 added the Spell screen with ticker tape, candle, message display and SPEAK wiring, and lint and tests passed with no failures to fix. | `speak-app` task 7.4 |
+| 2026-11-30 | IDE | Specs | Task 7.5 added the CLEAR dialog, cheat sheet, caregiver view and message history, and lint and tests passed with no failures to fix. | `speak-app` task 7.5 |
+| 2026-11-30 | IDE | Specs | Task 7.6 added the suggestion list and kept the switch live in caregiver view, and lint and tests passed with no failures to fix. | `speak-app` task 7.6 |
+| 2026-11-30 | IDE | Specs | Task 7.7 added the Yes/No screen with answer history and spoken answers, and lint and tests passed with no failures to fix. | `speak-app` task 7.7 |
+| 2026-11-30 | IDE | Specs | Task 7.8 added the real scanner, phrase board and phrase editor, and lint and tests passed with no failures to fix. | `speak-app` task 7.8 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
