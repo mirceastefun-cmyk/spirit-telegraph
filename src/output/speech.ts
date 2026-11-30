@@ -1,0 +1,117 @@
+/** Minimal view of a SpeechSynthesisVoice used by the adapter. */
+export interface VoiceInfo {
+  readonly voiceURI: string;
+  readonly name: string;
+  readonly lang: string;
+  readonly default: boolean;
+}
+
+export interface SpeakOptions {
+  /** BCP-47 language, for example `en` or `ro-RO`. */
+  readonly lang: string;
+  /** Preferred voice; ignored when it does not match `lang`. */
+  readonly voiceURI?: string | null;
+  /** 0.5 to 2.0 */
+  readonly rate?: number;
+  /** 0 to 2 */
+  readonly pitch?: number;
+}
+
+export interface SpeakResult {
+  /** False when speech is unavailable and nothing was spoken. */
+  readonly spoken: boolean;
+  /** True when no voice matched `lang` and the browser default voice was used. */
+  readonly usedDefaultVoice: boolean;
+}
+
+/** Implements speak-app R7.1, R7.4, R7.5, R7.7 */
+export interface SpeechAdapter {
+  speak(text: string, options: SpeakOptions): SpeakResult;
+  cancel(): void;
+  isSupported(): boolean;
+  hasVoiceFor(lang: string): boolean;
+  voicesFor(lang: string): readonly VoiceInfo[];
+}
+
+/** The parts of an utterance the adapter sets. */
+export interface UtteranceLike {
+  text: string;
+  lang: string;
+  rate: number;
+  pitch: number;
+  voice: unknown;
+}
+
+/** The parts of `speechSynthesis` the adapter uses. */
+export interface SynthLike {
+  speak(utterance: never): void;
+  cancel(): void;
+  getVoices(): readonly VoiceInfo[];
+}
+
+export interface SpeechDeps {
+  readonly synth: SynthLike | null;
+  readonly createUtterance: (text: string) => UtteranceLike;
+}
+
+function primarySubtag(lang: string): string {
+  return lang.trim().toLowerCase().replace(/_/g, '-').split('-')[0] ?? '';
+}
+
+/**
+ * True when `voiceLang` belongs to the language of `lang` (BCP-47 primary subtag match,
+ * so `en` matches `en-US` and `ro-RO` matches `ro`).
+ * Implements speak-app R7.3
+ */
+export function matchesLanguage(voiceLang: string, lang: string): boolean {
+  const wanted = primarySubtag(lang);
+  return wanted !== '' && primarySubtag(voiceLang) === wanted;
+}
+
+/** Implements speak-app R7.1, R7.3, R7.4, R7.5, R7.7 */
+export function createSpeechAdapter(deps: SpeechDeps): SpeechAdapter {
+  const { synth, createUtterance } = deps;
+
+  const voicesFor = (lang: string): readonly VoiceInfo[] => {
+    if (!synth) return [];
+    return synth.getVoices().filter((v) => matchesLanguage(v.lang, lang));
+  };
+
+  return {
+    isSupported: () => synth !== null,
+    voicesFor,
+    hasVoiceFor: (lang) => voicesFor(lang).length > 0,
+    cancel: () => {
+      synth?.cancel();
+    },
+    speak: (text, options) => {
+      if (!synth) return { spoken: false, usedDefaultVoice: false };
+      const candidates = voicesFor(options.lang);
+      const voice =
+        candidates.find((v) => v.voiceURI === options.voiceURI) ?? candidates[0] ?? null;
+
+      // R7.7: a new utterance cancels any utterance still being spoken.
+      synth.cancel();
+      const utterance = createUtterance(text);
+      utterance.lang = voice ? voice.lang : options.lang;
+      if (voice) utterance.voice = voice;
+      if (options.rate !== undefined) utterance.rate = options.rate;
+      if (options.pitch !== undefined) utterance.pitch = options.pitch;
+      synth.speak(utterance as never);
+      return { spoken: true, usedDefaultVoice: voice === null };
+    },
+  };
+}
+
+/** Builds the adapter on the browser's `speechSynthesis`; unsupported when it is absent. */
+export function createBrowserSpeechAdapter(): SpeechAdapter {
+  const hasSynth =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof SpeechSynthesisUtterance !== 'undefined';
+  return createSpeechAdapter({
+    synth: hasSynth ? (window.speechSynthesis as unknown as SynthLike) : null,
+    createUtterance: (text) =>
+      new SpeechSynthesisUtterance(text) as unknown as UtteranceLike,
+  });
+}

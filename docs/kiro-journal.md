@@ -1,4 +1,4 @@
-﻿# Kiro build journal
+# Kiro build journal
 
 A running log of how Kiro was used to build Spirit Telegraph, kept for the Kiroween 2026 write-up.
 Add an entry whenever Kiro does something worth remembering, good or bad. Screenshots go in `docs/screenshots/`.
@@ -22,6 +22,9 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Specs | Task 2.11 added the use-count ranking property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.11 |
 | 2026-11-30 | IDE | Specs | Task 2.12 added the determinism property test, and lint failed on missing URL and fetch globals from the parallel word-list script until task 2.13 added them. | `speak-app` task 2.12 |
 | 2026-11-30 | IDE | Specs | Task 2.13 added the word list build script, two 3000-word data files, attribution and a unit test, and fixed ESLint globals for the script. | `speak-app` task 2.13 |
+| 2026-11-30 | IDE | Specs | Task 3.1 added the clock and the switch sensor with jsdom tests, and lint and tests passed with no failures to fix. | `speak-app` task 3.1 |
+| 2026-11-30 | IDE | Specs | Task 3.2 added the speech adapter and the spoken Yes/No lookup, and lint and tests passed with no failures to fix. | `speak-app` task 3.2 |
+| 2026-11-30 | IDE | Specs | Task 3.3 added the sounder, bell and vibration adapters, and lint and tests passed with no failures to fix. | `speak-app` task 3.3 |
 
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**

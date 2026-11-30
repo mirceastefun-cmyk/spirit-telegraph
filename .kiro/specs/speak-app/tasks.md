@@ -98,22 +98,22 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 11.10, 11.11, 11.6_
 
-- [ ] 3. Switch sensor and output adapters
-  - [~] 3.1 Implement the clock and the switch sensor
+- [x] 3. Switch sensor and output adapters
+  - [x] 3.1 Implement the clock and the switch sensor
     - Create `src/sensors/clock.ts` (`eventMs` = rounded `event.timeStamp`, `nowMs` = rounded `performance.now()`)
     - Create `src/sensors/switch.ts` with `attachSwitchInput(target, options)`: Space/Enter down/up (ignoring `repeat`), J/K pulses on channels 0/1 in two-switch mode, pointer and touch down/up/cancel on a registered Telegraph_Key element, window `blur` emits `up`, key events on buttons, tabs and text fields left alone unless the target is the Telegraph_Key, `preventDefault` on Space/Enter for the Telegraph_Key
     - Unit tests with `jsdom` and fake events for each criterion
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.9, 3.10, 3.11_
 
-  - [~] 3.2 Implement the speech adapter
+  - [x] 3.2 Implement the speech adapter
     - Create `src/output/speech.ts` behind an interface: `speak`, `cancel`, `isSupported`, `hasVoiceFor(lang)`, `voicesFor(lang)`, voice/rate/pitch/language options, BCP-47 prefix matching, cancel on a new utterance, default-voice fallback
     - Add the Yes/No spoken-word lookup (`Yes`/`No`, `Da`/`Nu`) next to the i18n files as data
     - Unit tests against a fake `speechSynthesis`
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 8.3, 8.4_
 
-  - [~] 3.3 Implement the sounder, bell and vibration adapters
+  - [x] 3.3 Implement the sounder, bell and vibration adapters
     - Create `src/output/sounder.ts` (Web Audio click for `down` and `up`), `src/output/alarm.ts` (generated Bell_Sound repeating at most every 3 s, volume setting, blocked-audio rejection caught and retried on next user input, stop) and `src/output/vibration.ts` (feature-detected 30 ms pulse and repeating alarm pattern)
     - No recorded audio; all adapters behind interfaces; unit tests against a fake `AudioContext` and `navigator.vibrate`
     - Finish with `npm test` and `npm run lint` passing
