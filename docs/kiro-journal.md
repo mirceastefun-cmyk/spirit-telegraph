@@ -1,4 +1,4 @@
-﻿# Kiro build journal
+# Kiro build journal
 
 A running log of how Kiro was used to build Spirit Telegraph, kept for the Kiroween 2026 write-up.
 Add an entry whenever Kiro does something worth remembering, good or bad. Screenshots go in `docs/screenshots/`.
@@ -39,6 +39,7 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Specs | Task 7.6 added the suggestion list and kept the switch live in caregiver view, and lint and tests passed with no failures to fix. | `speak-app` task 7.6 |
 | 2026-11-30 | IDE | Specs | Task 7.7 added the Yes/No screen with answer history and spoken answers, and lint and tests passed with no failures to fix. | `speak-app` task 7.7 |
 | 2026-11-30 | IDE | Specs | Task 7.8 added the real scanner, phrase board and phrase editor, and lint and tests passed with no failures to fix. | `speak-app` task 7.8 |
+| 2026-11-30 | IDE | Hooks | The CI build caught a type error that lint and Vitest do not check, so the post-task hook now also runs tsc. | GitHub Actions run #2 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**

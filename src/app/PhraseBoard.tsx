@@ -42,7 +42,7 @@ export function PhraseBoard({ scanner, speech, editing, onEditingChange }: Phras
   const editButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasEditing = useRef(false);
 
-  const phraseField = speechLanguage === 'ro-RO' ? 'ro' : 'en';
+  const phraseField: 'ro' | 'en' = speechLanguage === 'ro-RO' ? 'ro' : 'en';
   const latest = useRef({ phrases, phraseField, speechLanguage, voiceURI, rate });
   useEffect(() => {
     latest.current = { phrases, phraseField, speechLanguage, voiceURI, rate };
