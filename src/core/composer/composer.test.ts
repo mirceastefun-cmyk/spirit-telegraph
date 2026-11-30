@@ -115,3 +115,29 @@ describe('Composer: 10000-character limit applies to spaces', () => {
     expect(c.buffer).toHaveLength(MAX_BUFFER_LENGTH);
   });
 });
+
+describe('Composer.replaceCurrentWord', () => {
+  it('sets the word on an empty buffer', () => {
+    const c = new Composer();
+    c.replaceCurrentWord('WATER');
+    expect(c.buffer).toBe('WATER');
+  });
+
+  it('appends after a trailing space', () => {
+    const c = withText('I WANT ');
+    c.replaceCurrentWord('WATER');
+    expect(c.buffer).toBe('I WANT WATER');
+  });
+
+  it('replaces a single word', () => {
+    const c = withText('WAT');
+    c.replaceCurrentWord('WATER');
+    expect(c.buffer).toBe('WATER');
+  });
+
+  it('replaces only the last of multiple words', () => {
+    const c = withText('I WANT WA');
+    c.replaceCurrentWord('WATER');
+    expect(c.buffer).toBe('I WANT WATER');
+  });
+});

@@ -1,5 +1,42 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.5 Write property test for `replaceCurrentWord`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042696862
+    },
+    "2.3 Write property test for the effective hold threshold": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042698056
+    },
+    "2.2 Write property test for the long hold timing": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042855799
+    },
+    "2.8 Write property test for deduplication": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042923926
+    },
+    "2.9 Write property test for the empty prefix": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042923987
+    },
+    "2.11 Write property test for use-count ranking": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042925273
+    },
+    "2.7 Write property test for prefix matching": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042941541
+    },
+    "2.10 Write property test for diacritics and cedilla normalisation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042943326
+    },
+    "2.12 Write property test for determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1796043012145
+    }
+  },
   "executionHistory": {
     "1.1 Install test packages and fonts, and configure jsdom for component tests": [
       {
@@ -35,6 +72,367 @@
         "executionId": "5e71c104-afc3-47cd-8198-4bce5ab7dd71",
         "chatSessionId": "sess_0658dc40-f503-496f-81be-13439ffb6583",
         "timestamp": 1796042223477
+      }
+    ],
+    "2.1 Implement `LongHoldDetector` and `effectiveHoldThreshold`": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343678
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042349361
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042443752
+      }
+    ],
+    "2.2 Write property test for the long hold timing": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343727
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042481599
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042862269
+      }
+    ],
+    "2.3 Write property test for the effective hold threshold": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343779
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042482158
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042862828
+      }
+    ],
+    "2.4 Add `Composer.replaceCurrentWord`": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343843
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042349413
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042444184
+      }
+    ],
+    "2.5 Write property test for `replaceCurrentWord`": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343893
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042482962
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042863616
+      }
+    ],
+    "2.6 Implement the suggestion engine": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343944
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042483356
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042864013
+      }
+    ],
+    "2.7 Write property test for prefix matching": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042343990
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042882077
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042949441
+      }
+    ],
+    "2.8 Write property test for deduplication": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344035
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042882615
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042949984
+      }
+    ],
+    "2.9 Write property test for the empty prefix": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344078
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042883163
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042950547
+      }
+    ],
+    "2.10 Write property test for diacritics and cedilla normalisation": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344125
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042883964
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042951331
+      }
+    ],
+    "2.11 Write property test for use-count ranking": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344169
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042884378
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042951770
+      }
+    ],
+    "2.12 Write property test for determinism": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344216
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042956550
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796043069589
+      }
+    ],
+    "2.13 Add the word list build script, data files and attribution": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344262
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042963692
+      },
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796043070049
+      }
+    ],
+    "3.1 Implement the clock and the switch sensor": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344313
+      }
+    ],
+    "3.2 Implement the speech adapter": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344356
+      }
+    ],
+    "3.3 Implement the sounder, bell and vibration adapters": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344399
+      }
+    ],
+    "4.1 Implement the storage adapter": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344442
+      }
+    ],
+    "4.2 Implement the Zustand store": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344487
+      }
+    ],
+    "5.1 Add design tokens, themes and fonts": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344532
+      }
+    ],
+    "5.2 Build the shell, tab bar and i18n": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344577
+      }
+    ],
+    "6.1 Add the CI and Pages deploy workflow": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344623
+      }
+    ],
+    "7.1 Implement the signal router, Telegraph_Key and focus behaviour": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344670
+      }
+    ],
+    "7.2 Implement the Settings panel": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344715
+      }
+    ],
+    "7.3 Implement the Help alarm": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344762
+      }
+    ],
+    "7.4 Implement the Spell screen feedback": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344807
+      }
+    ],
+    "7.5 Implement Spell screen commands, cheat sheet, caregiver view and history": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344852
+      }
+    ],
+    "7.6 Implement the suggestion list UI": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344894
+      }
+    ],
+    "7.7 Implement the Yes/No screen": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344939
+      }
+    ],
+    "7.8 Implement the Phrase board, scanner and phrase editor": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042344991
+      }
+    ],
+    "8.1 Verify the acceptance flows manually with the Playwright MCP server": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042345037
+      }
+    ],
+    "9.1 Write the keyboard-only smoke test and axe checks": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042345083
+      }
+    ],
+    "10. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796042345131
+      }
+    ],
+    "2. Pure core additions and their properties": [
+      {
+        "executionId": "c24aabd1-0cbd-4dcd-a05d-6699e759dd22",
+        "chatSessionId": "sess_31967ae7-10c8-4b87-b5c1-f2815674a8ff",
+        "timestamp": 1796043070101
       }
     ]
   }

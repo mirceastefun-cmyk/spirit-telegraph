@@ -55,6 +55,17 @@ export class Composer {
     }
   }
 
+  /**
+   * Replaces only the text after the last space (the whole buffer if there is
+   * no space, the empty tail after a trailing space) with `word`.
+   * The result is truncated to MAX_BUFFER_LENGTH.
+   * Implements speak-app R11.19, R11.20
+   */
+  replaceCurrentWord(word: string): void {
+    const head = this.text.slice(0, this.text.lastIndexOf(' ') + 1);
+    this.text = (head + word).slice(0, MAX_BUFFER_LENGTH);
+  }
+
   /** Empties the buffer after the user confirms a CLEAR. Implements signal-core R10.7a */
   confirmClear(): void {
     this.text = '';

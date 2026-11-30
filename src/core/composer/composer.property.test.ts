@@ -188,3 +188,24 @@ describe('Composer regression: buffer cap', () => {
     expect(c.buffer.length).toBeLessThanOrEqual(MAX_BUFFER_LENGTH);
   });
 });
+
+// Feature: speak-app, Property 9: replaceCurrentWord changes only the last word
+describe('Property 9: replaceCurrentWord changes only the last word', () => {
+  /** **Validates: Requirements 11.19, 11.20** */
+  it('keeps everything up to and including the last space and replaces the rest with the word', () => {
+    // Spaces are weighted in so buffers with and without spaces are both common.
+    const textArb = fc.stringOf(fc.constantFrom('a', 'B', 'z', '1', ' ', ' ', 'ă'), { maxLength: 200 });
+    const wordArb = fc.string({ maxLength: 50 });
+    fc.assert(
+      fc.property(textArb, wordArb, (initial, word) => {
+        const composer = seeded(initial);
+        const original = composer.buffer;
+        const head = original.slice(0, original.lastIndexOf(' ') + 1);
+        composer.replaceCurrentWord(word);
+        expect(composer.buffer).toBe(head + word);
+        expect(composer.buffer.startsWith(head)).toBe(true);
+      }),
+      { numRuns: 200, verbose: true },
+    );
+  });
+});

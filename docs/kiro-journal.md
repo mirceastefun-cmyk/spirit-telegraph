@@ -1,4 +1,4 @@
-# Kiro build journal
+﻿# Kiro build journal
 
 A running log of how Kiro was used to build Spirit Telegraph, kept for the Kiroween 2026 write-up.
 Add an entry whenever Kiro does something worth remembering, good or bad. Screenshots go in `docs/screenshots/`.
@@ -9,6 +9,19 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-29 | IDE, custom agent (`property-hunter`) | signal-core hardening | The `property-hunter` agent wrote new fast-check properties for the decoders, composer and encoders and found 7 bugs (one existing property, P2, was flaky because of one of them). Fixes: presses under a minimum press time are ignored (tremor/bounce); Morse gap thresholds are learned from intra-letter, letter and word gap clusters (geometric means); the Tap word gap is learned from a word-pause mean; the composer's 10,000-character limit covers spaces; `YesNoDecoder.feed` resolves an unticked old window; encoders accept ASCII only before case folding; a repeated `down` is ignored. requirements.md and design.md were updated; P2 and the Tap P3 jitter seeds that failed (1250508417, -356502085, -1689827979) now pass, and the Morse and Tap property tests passed 20 runs in a row. | `src/core/**/*.property.test.ts`, `.kiro/specs/signal-core/` |
 | 2026-11-30 | IDE | Specs | Task 1.1 found the dev dependencies and the jsdom test environment already in place and verified, and lint and tests passed with no failures to fix. | `speak-app` task 1.1 |
 | 2026-11-30 | IDE | Specs | Task 1.2 added the Playwright config, a PowerShell-safe e2e server script and ESLint coverage of tests/ and config files, and lint and tests passed with no failures to fix. | `speak-app` task 1.2 |
+| 2026-11-30 | IDE | Specs | Task 2.1 added the pure LongHoldDetector and effectiveHoldThreshold with unit tests, and lint and tests passed with no failures to fix. | `speak-app` task 2.1 |
+| 2026-11-30 | IDE | Specs | Task 2.4 added Composer.replaceCurrentWord with example tests, and lint and tests passed with no failures to fix. | `speak-app` task 2.4 |
+| 2026-11-30 | IDE | Specs | Task 2.2 added the long hold timing property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.2 |
+| 2026-11-30 | IDE | Specs | Task 2.3 added the effective hold threshold property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.3 |
+| 2026-11-30 | IDE | Specs | Task 2.5 added the replaceCurrentWord property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.5 |
+| 2026-11-30 | IDE | Specs | Task 2.6 added the pure suggestion engine with unit tests, and lint and tests passed with no failures to fix. | `speak-app` task 2.6 |
+| 2026-11-30 | IDE | Specs | Task 2.7 added the prefix matching property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.7 |
+| 2026-11-30 | IDE | Specs | Task 2.8 added the deduplication property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.8 |
+| 2026-11-30 | IDE | Specs | Task 2.9 added the empty prefix property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.9 |
+| 2026-11-30 | IDE | Specs | Task 2.10 added the diacritics and cedilla normalisation property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.10 |
+| 2026-11-30 | IDE | Specs | Task 2.11 added the use-count ranking property test, and lint and tests passed with no failures to fix. | `speak-app` task 2.11 |
+| 2026-11-30 | IDE | Specs | Task 2.12 added the determinism property test, and lint failed on missing URL and fetch globals from the parallel word-list script until task 2.13 added them. | `speak-app` task 2.12 |
+| 2026-11-30 | IDE | Specs | Task 2.13 added the word list build script, two 3000-word data files, attribution and a unit test, and fixed ESLint globals for the script. | `speak-app` task 2.13 |
 
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**

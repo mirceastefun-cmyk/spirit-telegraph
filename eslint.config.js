@@ -9,11 +9,11 @@ export default tseslint.config(
     files: ['scripts/**/*.mjs'],
     extends: [js.configs.recommended],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly' },
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly', fetch: 'readonly' },
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', '*.config.ts'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', 'data/**/*.ts', '*.config.ts'],
     extends: [
       js.configs.recommended,
       ...tseslint.configs.recommended,

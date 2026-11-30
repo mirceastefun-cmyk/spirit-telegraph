@@ -9,7 +9,7 @@ export default defineConfig({
       ['src/core/**', 'node'],
       ['src/**/*.test.tsx', 'jsdom'],
     ],
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'data/**/*.test.ts'],
     exclude: ['node_modules/**', 'dist/**', 'tests/e2e/**'],
     setupFiles: ['./src/test-setup.ts'],
     reporters: ['verbose'],

@@ -20,6 +20,7 @@ export type { SignalSource, SignalEvent, TimelineDescriptor } from './signal/sig
 export type { MorseDecoderConfig } from './morse/morse-decoder';
 export type { TapDecoderConfig } from './tapcode/tap-decoder';
 export type { YesNoDecoderConfig } from './yesno/yesno-decoder';
+export type { LongHoldDetectorConfig } from './commands/long-hold-detector';
 export type { AdaptiveTimingConfig } from './morse/adaptive-timing';
 export type { TapRow, TapCol, TapGrid } from './tapcode/tap-alphabet';
 
@@ -41,3 +42,6 @@ export { Composer, MAX_BUFFER_LENGTH } from './composer/composer';
 export { MORSE_ALPHABET, morsePattern } from './morse/morse-alphabet';
 export { TAP_GRID, tapPattern } from './tapcode/tap-alphabet';
 export { COMMAND_TABLE } from './commands/command-table';
+export { LongHoldDetector, effectiveHoldThreshold } from './commands/long-hold-detector';
+export type { VocabEntry } from './prediction/suggestion-engine';
+export { suggest, foldDiacritics, normaliseCedilla } from './prediction/suggestion-engine';
