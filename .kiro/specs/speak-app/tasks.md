@@ -226,8 +226,8 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6_
 
-- [ ] 9. Playwright smoke test with axe
-  - [~] 9.1 Write the keyboard-only smoke test and axe checks
+- [x] 9. Playwright smoke test with axe
+  - [x] 9.1 Write the keyboard-only smoke test and axe checks
     - Create `tests/e2e/smoke.spec.ts`: keyboard-only Spell flow (HELLO then SPEAK with a stubbed `speechSynthesis`), Yes/No, Help open and close, a phrase spoken, tab navigation across the Screens
     - Run `@axe-core/playwright` on the Spell, Yes/No and Phrases Screens, the Settings panel and the Help alarm, and fail on any violation
     - Run `npm run test:e2e` once to confirm it passes; keep the test independent of the real network

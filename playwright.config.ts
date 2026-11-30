@@ -5,7 +5,9 @@ const BASE_URL = `http://localhost:${PORT}/spirit-telegraph/`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  fullyParallel: true,
+  // Real-time key timing: run one test at a time so CPU load cannot distort presses.
+  fullyParallel: false,
+  workers: 1,
   reporter: 'list',
   use: {
     baseURL: BASE_URL,
