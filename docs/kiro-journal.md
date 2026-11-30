@@ -42,6 +42,7 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Hooks | The CI build caught a type error that lint and Vitest do not check, so the post-task hook now also runs tsc. | GitHub Actions run #2 |
 | 2026-11-30 | MCP | Playwright | Task 8.1 manual keyboard-only run, see the section "Manual verification" below. | `speak-app` task 8.1 |
 | 2026-11-30 | IDE | Specs | Added the Playwright keyboard-only smoke test with axe checks on five views, and set Playwright to one worker after parallel runs misread key timings; lint, tests and tsc passed. | `speak-app` task 9.1 |
+| 2026-12-01 | IDE | Specs | Final checkpoint: lint, 395 unit and property tests, build and 9 Playwright tests all passed with no fixes needed. | `speak-app` task 10 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**

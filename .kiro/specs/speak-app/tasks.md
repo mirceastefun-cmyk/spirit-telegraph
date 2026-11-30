@@ -234,7 +234,7 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 13.8, 14.1, 14.2, 14.3, 14.4, 14.5_
 
-- [~] 10. Final checkpoint - Ensure all tests pass
+- [x] 10. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
