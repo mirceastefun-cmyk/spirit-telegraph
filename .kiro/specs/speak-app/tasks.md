@@ -119,15 +119,15 @@ Every task ends with `npm test` and `npm run lint` passing. A task is not done u
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 5.8, 5.9, 9.5, 9.6, 9.14_
 
-- [ ] 4. Store and persistence
-  - [~] 4.1 Implement the storage adapter
+- [x] 4. Store and persistence
+  - [x] 4.1 Implement the storage adapter
     - Create `src/app/storage-adapter.ts`: keys prefixed `spirit-telegraph.`, try/catch on every read and write, per-key shape guards, defaults for corrupt or missing values without touching other keys, a degraded flag when storage throws
     - Clamp out-of-range settings values to their documented ranges on load
     - Unit tests: happy path, throwing `localStorage`, malformed JSON per key, settings serialise-then-parse equality using a fast-check generator for valid settings
     - Finish with `npm test` and `npm run lint` passing
     - _Requirements: 12.1, 12.2, 12.5, 12.6, 12.7_
 
-  - [~] 4.2 Implement the Zustand store
+  - [x] 4.2 Implement the Zustand store
     - Create `src/app/store.ts` with settings, 9 default phrases (English and Romanian), draft, personal vocabulary, message history (cap 50), `persistenceDegraded` flag, and actions (including `resetSettings` that keeps phrases, draft and history, and `restorePhrases`)
     - Load from the storage adapter at start and write changed slices back
     - Unit tests: loading, persistence, 51st history entry drops the oldest, vocabulary count increments, reset keeps phrases/draft/history

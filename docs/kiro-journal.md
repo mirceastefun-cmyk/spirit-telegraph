@@ -1,4 +1,4 @@
-# Kiro build journal
+﻿# Kiro build journal
 
 A running log of how Kiro was used to build Spirit Telegraph, kept for the Kiroween 2026 write-up.
 Add an entry whenever Kiro does something worth remembering, good or bad. Screenshots go in `docs/screenshots/`.
@@ -26,6 +26,8 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | IDE | Specs | Task 3.2 added the speech adapter and the spoken Yes/No lookup, and lint and tests passed with no failures to fix. | `speak-app` task 3.2 |
 | 2026-11-30 | IDE | Specs | Task 3.3 added the sounder, bell and vibration adapters, and lint and tests passed with no failures to fix. | `speak-app` task 3.3 |
 
+| 2026-11-30 | IDE | Specs | Task 4.1 added the storage adapter with per-key guards, clamping and tests, and lint and tests passed with no failures to fix. | `speak-app` task 4.1 |
+| 2026-11-30 | IDE | Specs | Task 4.2 added the Zustand store with persistence, history cap and reset actions, and lint and tests passed with no failures to fix. | `speak-app` task 4.2 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
