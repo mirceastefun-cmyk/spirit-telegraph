@@ -48,6 +48,8 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added HELLO WORLD decoder tests at five dot lengths with an exact 1:3:7 timeline; lint, tests and tsc passed with no fixes needed. | `speak-fixes` task 2.2 |
 | 2026-12-02 | IDE | Specs | Wired typingSpeedMs into the Morse decoder as initialUnitMs so a speed change recreates only the router and decoder; lint, tests and tsc passed with no fixes needed. | `speak-fixes` task 2.1 |
 | 2026-12-02 | IDE | Specs | Added a fast-check property test that decodes HELLO WORLD with 10 percent jitter at any typing speed from 60 to 600 ms; lint, tests and tsc passed with no fixes needed. | `speak-fixes` task 2.3 |
+| 2026-12-02 | IDE | Specs | Checkpoint run: lint, 413 tests and tsc all passed with no fixes needed. | `speak-fixes` task 3 |
+| 2026-12-02 | IDE | Specs | Added the locale strings for the typing speed control in en.json and ro.json; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 4.1 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
