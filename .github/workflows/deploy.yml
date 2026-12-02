@@ -38,6 +38,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check the build has no knock test hook
+        run: node scripts/check-no-test-hook.mjs dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

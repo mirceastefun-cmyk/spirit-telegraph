@@ -2,7 +2,12 @@
 // Used by playwright.config.ts as the webServer command. Works in PowerShell and any other shell.
 import { spawn, spawnSync } from 'node:child_process';
 
-const build = spawnSync('npm run build', { stdio: 'inherit', shell: true });
+const build = spawnSync('npm run build', {
+  stdio: 'inherit',
+  shell: true,
+  // Only the e2e build exposes the knock test hook (knock-input R7.5, R7.6).
+  env: { ...process.env, VITE_KNOCK_TEST_HOOK: '1' },
+});
 if (build.status !== 0) {
   process.exit(build.status ?? 1);
 }
