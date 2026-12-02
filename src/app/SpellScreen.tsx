@@ -1,41 +1,33 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
-import { Composer } from "@/core/composer/composer";
-import type { ComposerEvent } from "@/core/composer/composer";
-import { suggest } from "@/core/prediction/suggestion-engine";
-import type { SignalEvent } from "@/core/signal/signal-event";
-import type { Thresholds, Token } from "@/core/signal/types";
-import { t } from "@/i18n/t";
-import type { Sounder } from "@/output/sounder";
-import type { SpeechAdapter } from "@/output/speech";
-import type { Vibration } from "@/output/vibration";
-import { Candle } from "@/ui/Candle";
-import { LetterAnnouncer } from "@/ui/LetterAnnouncer";
-import { MessageDisplay } from "@/ui/MessageDisplay";
-import { TickerTape } from "@/ui/TickerTape";
-import { CheatSheet } from "./CheatSheet";
-import { ClearDialog } from "./ClearDialog";
-import { MessageHistoryList } from "./MessageHistoryList";
-import type { SpellBus } from "./spell-bus";
-import { useAppStore } from "./store";
-import { SuggestionList } from "./SuggestionList";
-import { useCandle } from "./use-candle";
-import { wordListFor } from "./word-lists";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Composer } from '@/core/composer/composer';
+import type { ComposerEvent } from '@/core/composer/composer';
+import { suggest } from '@/core/prediction/suggestion-engine';
+import type { SignalEvent } from '@/core/signal/signal-event';
+import type { Thresholds, Token } from '@/core/signal/types';
+import { t } from '@/i18n/t';
+import type { Sounder } from '@/output/sounder';
+import type { SpeechAdapter } from '@/output/speech';
+import type { Vibration } from '@/output/vibration';
+import { Candle } from '@/ui/Candle';
+import { LetterAnnouncer } from '@/ui/LetterAnnouncer';
+import { MessageDisplay } from '@/ui/MessageDisplay';
+import { TickerTape } from '@/ui/TickerTape';
+import { CheatSheet } from './CheatSheet';
+import { ClearDialog } from './ClearDialog';
+import { MessageHistoryList } from './MessageHistoryList';
+import type { SpellBus } from './spell-bus';
+import { useAppStore } from './store';
+import { SuggestionList } from './SuggestionList';
+import { useCandle } from './use-candle';
+import { wordListFor } from './word-lists';
 
-export const DOT_MARK = "·";
-export const DASH_MARK = "–";
-export const SEPARATOR_MARK = "/";
+export const DOT_MARK = '·';
+export const DASH_MARK = '–';
+export const SEPARATOR_MARK = '/';
 const MAX_MARKS = 60;
 
 /** The text after the last space. */
-const currentWordOf = (buffer: string): string =>
-  buffer.slice(buffer.lastIndexOf(" ") + 1);
+const currentWordOf = (buffer: string): string => buffer.slice(buffer.lastIndexOf(' ') + 1);
 
 export interface SpellScreenProps {
   readonly bus: SpellBus;
@@ -82,7 +74,7 @@ export function SpellScreen({
   const [marks, setMarks] = useState<string[]>([]);
   const [hint, setHint] = useState(false);
   const [nothing, setNothing] = useState(false);
-  const [announce, setAnnounce] = useState({ letter: "", count: 0 });
+  const [announce, setAnnounce] = useState({ letter: '', count: 0 });
   const { lit, flare } = useCandle();
   const history = useAppStore((s) => s.messageHistory);
 
@@ -123,8 +115,7 @@ export function SpellScreen({
     selected: number;
   } | null>(null);
   const suggestions = useMemo(
-    () =>
-      suggest(currentWordOf(buffer), wordListFor(speechLanguage), vocabulary),
+    () => suggest(currentWordOf(buffer), wordListFor(speechLanguage), vocabulary),
     [buffer, speechLanguage, vocabulary],
   );
 
@@ -143,10 +134,10 @@ export function SpellScreen({
   useEffect(() => {
     if (!caregiver) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !dialogOpenRef.current) setCaregiver(false);
+      if (e.key === 'Escape' && !dialogOpenRef.current) setCaregiver(false);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [caregiver]);
 
   const closeDialog = () => {
@@ -171,20 +162,18 @@ export function SpellScreen({
 
   useEffect(() => {
     let downAt: number | null = null;
-    const addMark = (mark: string) =>
-      setMarks((m) => [...m, mark].slice(-MAX_MARKS));
+    const addMark = (mark: string) => setMarks((m) => [...m, mark].slice(-MAX_MARKS));
 
     const onSignal = (event: SignalEvent, thresholds: Thresholds | null) => {
-      if (event.type === "down") {
+      if (event.type === 'down') {
         downAt = event.t;
         flare();
-        if (sounderOn) sounder.click("down");
+        if (sounderOn) sounder.click('down');
         if (vibrationOn) vibration.pulse();
-      } else if (event.type === "up") {
-        if (sounderOn) sounder.click("up");
+      } else if (event.type === 'up') {
+        if (sounderOn) sounder.click('up');
         if (downAt !== null) {
-          const limit =
-            thresholds?.dotDashThreshold ?? Number.POSITIVE_INFINITY;
+          const limit = thresholds?.dotDashThreshold ?? Number.POSITIVE_INFINITY;
           addMark(event.t - downAt < limit ? DOT_MARK : DASH_MARK);
           downAt = null;
         }
@@ -204,12 +193,12 @@ export function SpellScreen({
 
     const handleEvent = (e: ComposerEvent) => {
       switch (e.type) {
-        case "letter-added":
+        case 'letter-added':
           setAnnounce((a) => ({ letter: e.char, count: a.count + 1 }));
           break;
-        case "speak-requested": {
+        case 'speak-requested': {
           const text = e.text.trim();
-          if (text === "") {
+          if (text === '') {
             setNothing(true);
             break;
           }
@@ -217,18 +206,16 @@ export function SpellScreen({
           useAppStore.getState().addMessage(text, Date.now());
           break;
         }
-        case "clear-requested":
+        case 'clear-requested':
           returnFocusRef.current =
-            document.activeElement instanceof HTMLElement
-              ? document.activeElement
-              : null;
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
           dialogOpenRef.current = true;
           setClearText(e.text);
           break;
-        case "help-requested":
+        case 'help-requested':
           onHelpRequested();
           break;
-        case "word-completed":
+        case 'word-completed':
           // R11.17: a SPACE completes the word.
           useAppStore.getState().recordWord(e.word);
           // Speak-fixes R2.1, R2.2: keep the finished word's suggestions and selection.
@@ -238,29 +225,24 @@ export function SpellScreen({
               wordListFor(speechLanguage),
               useAppStore.getState().personalVocabulary,
             );
-            setKept(
-              words.length > 0
-                ? { words, selected: selectedRef.current }
-                : null,
-            );
+            setKept(words.length > 0 ? { words, selected: selectedRef.current } : null);
           }
           break;
-        case "suggestion-next": {
+        case 'suggestion-next': {
           const list = currentSuggestions();
-          if (list.length > 0)
-            setSelected((selectedRef.current + 1) % list.length);
+          if (list.length > 0) setSelected((selectedRef.current + 1) % list.length);
           break;
         }
-        case "suggestion-accept": {
+        case 'suggestion-accept': {
           // R11.13, R11.16: with no suggestion, nothing changes.
           const word = currentSuggestions()[selectedRef.current];
           if (word === undefined) break;
           const upper = word.toUpperCase();
           composer.replaceCurrentWord(upper);
-          const completed = composer.apply({ kind: "space" });
+          const completed = composer.apply({ kind: 'space' });
           for (const done of completed) handleEvent(done);
           setKept(null);
-          if (!completed.some((x) => x.type === "word-completed")) {
+          if (!completed.some((x) => x.type === 'word-completed')) {
             useAppStore.getState().recordWord(upper);
           }
           break;
@@ -273,7 +255,7 @@ export function SpellScreen({
     const onTokens = (tokens: Token[]) => {
       for (const token of tokens) {
         if (dialogOpenRef.current) break;
-        setHint(token.kind === "unknown");
+        setHint(token.kind === 'unknown');
         setNothing(false);
         addMark(SEPARATOR_MARK);
         for (const e of composer.apply(token)) handleEvent(e);
@@ -311,8 +293,8 @@ export function SpellScreen({
   const messageDisplay = (
     <MessageDisplay
       text={buffer}
-      idleText={t(lang, "screen.spell.placeholder")}
-      label={t(lang, "spell.message")}
+      idleText={t(lang, 'screen.spell.placeholder')}
+      label={t(lang, 'spell.message')}
     />
   );
 
@@ -329,17 +311,12 @@ export function SpellScreen({
             ref={caregiverCloseRef}
             onClick={() => setCaregiver(false)}
           >
-            {t(lang, "caregiver.close")}
+            {t(lang, 'caregiver.close')}
           </button>
         </div>
         <LetterAnnouncer letter={announce.letter} count={announce.count} />
         {clearText !== null && (
-          <ClearDialog
-            lang={lang}
-            text={clearText}
-            onClear={confirmClear}
-            onKeep={closeDialog}
-          />
+          <ClearDialog lang={lang} text={clearText} onClear={confirmClear} onKeep={closeDialog} />
         )}
       </div>
     );
@@ -348,8 +325,8 @@ export function SpellScreen({
   return (
     <div className="spell-screen">
       <div className="spell-feedback-row">
-        <Candle lit={lit} label={t(lang, "spell.candle")} />
-        <TickerTape marks={marks} label={t(lang, "spell.tape")} />
+        <Candle lit={lit} label={t(lang, 'spell.candle')} />
+        <TickerTape marks={marks} label={t(lang, 'spell.tape')} />
       </div>
       {messageDisplay}
       <LetterAnnouncer letter={announce.letter} count={announce.count} />
@@ -365,7 +342,7 @@ export function SpellScreen({
           aria-expanded={cheatOpen}
           onClick={() => setCheatOpen((o) => !o)}
         >
-          {t(lang, "cheat.toggle")}
+          {t(lang, 'cheat.toggle')}
         </button>
         <button
           type="button"
@@ -373,7 +350,7 @@ export function SpellScreen({
           aria-expanded={historyOpen}
           onClick={() => setHistoryOpen((o) => !o)}
         >
-          {t(lang, "history.toggle")}
+          {t(lang, 'history.toggle')}
         </button>
         <button
           type="button"
@@ -381,35 +358,26 @@ export function SpellScreen({
           ref={caregiverToggleRef}
           onClick={() => setCaregiver(true)}
         >
-          {t(lang, "caregiver.open")}
+          {t(lang, 'caregiver.open')}
         </button>
       </div>
       {cheatOpen && <CheatSheet lang={lang} />}
-      {historyOpen && (
-        <MessageHistoryList lang={lang} entries={history} onPutBack={putBack} />
-      )}
+      {historyOpen && <MessageHistoryList lang={lang} entries={history} onPutBack={putBack} />}
       {clearText !== null && (
-        <ClearDialog
-          lang={lang}
-          text={clearText}
-          onClear={confirmClear}
-          onKeep={closeDialog}
-        />
+        <ClearDialog lang={lang} text={clearText} onClear={confirmClear} onKeep={closeDialog} />
       )}
       {hint && (
         <p role="status" className="spell-hint app-notice">
-          {t(lang, "spell.hint.unknown")}
+          {t(lang, 'spell.hint.unknown')}
         </p>
       )}
       {nothing && (
         <p role="status" className="spell-hint">
-          {t(lang, "spell.nothing")}
+          {t(lang, 'spell.nothing')}
         </p>
       )}
-      {noVoice && <p className="app-notice">{t(lang, "notice.voice")}</p>}
-      {!speech.isSupported() && (
-        <p className="app-notice">{t(lang, "notice.noSpeech")}</p>
-      )}
+      {noVoice && <p className="app-notice">{t(lang, 'notice.voice')}</p>}
+      {!speech.isSupported() && <p className="app-notice">{t(lang, 'notice.noSpeech')}</p>}
     </div>
   );
 }
