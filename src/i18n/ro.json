@@ -127,5 +127,11 @@
   "knock.meter.label": "Nivelul microfonului",
   "knock.meter.value": "Nivel {0}, prag {1}",
   "knock.counter": "Bătăi auzite: {0}",
-  "knock.yesnoHint": "O bătaie înseamnă DA. Două bătăi înseamnă NU."
+  "knock.yesnoHint": "O bătaie înseamnă DA. Două bătăi înseamnă NU.",
+  "tap.grid.label": "Grila codului prin bătăi",
+  "tap.row": "Rândul",
+  "tap.column": "Coloana",
+  "tap.current": "curent",
+  "tap.none": "încă nimic",
+  "tap.ck": "C și K folosesc aceeași celulă"
 }

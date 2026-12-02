@@ -127,5 +127,11 @@
   "knock.meter.label": "Microphone level",
   "knock.meter.value": "Level {0}, threshold {1}",
   "knock.counter": "Knocks heard: {0}",
-  "knock.yesnoHint": "Knock once for YES. Knock twice for NO."
+  "knock.yesnoHint": "Knock once for YES. Knock twice for NO.",
+  "tap.grid.label": "Tap-code grid",
+  "tap.row": "Row",
+  "tap.column": "Column",
+  "tap.current": "current",
+  "tap.none": "none yet",
+  "tap.ck": "C and K share one cell"
 }

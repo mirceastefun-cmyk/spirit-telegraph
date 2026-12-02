@@ -328,3 +328,63 @@
     animation: none;
   }
 }
+
+/* Tap_Grid (knock-input R13.3 to R13.5): static, no animation. */
+.tap-grid {
+  background: var(--color-panel);
+  color: var(--message-fg);
+  padding: 1rem;
+  border: 2px solid var(--color-accent);
+}
+.tap-grid .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tap-grid-table {
+  border-collapse: separate;
+  border-spacing: 0.35rem;
+  margin-inline: auto;
+}
+.tap-grid-head {
+  font-family: var(--font-ui);
+  font-size: calc(1.25rem * var(--text-scale));
+  color: var(--color-accent);
+  min-width: 3rem;
+  text-align: center;
+}
+.tap-grid-head[data-current='true'] {
+  color: var(--message-fg);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.tap-grid-cell {
+  font-family: var(--font-message);
+  font-size: calc(2rem * var(--text-scale));
+  min-width: 4.5rem;
+  min-height: 4rem;
+  height: 4rem;
+  text-align: center;
+  color: var(--message-fg);
+  background: var(--message-bg);
+  border: 1px solid var(--color-accent);
+}
+.tap-grid-cell[data-in-row='true'],
+.tap-grid-cell[data-in-col='true'] {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -3px;
+}
+.tap-grid-cell[data-current='true'] {
+  font-weight: bold;
+  text-decoration: underline;
+  border-width: 4px;
+}
+.tap-grid-status {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-ui);
+  text-align: center;
+  margin: 0.75rem 0 0;
+}
