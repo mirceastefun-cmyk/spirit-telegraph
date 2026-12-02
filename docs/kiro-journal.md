@@ -1,4 +1,4 @@
-﻿# Kiro build journal
+# Kiro build journal
 
 A running log of how Kiro was used to build Spirit Telegraph, kept for the Kiroween 2026 write-up.
 Add an entry whenever Kiro does something worth remembering, good or bad. Screenshots go in `docs/screenshots/`.
@@ -47,6 +47,7 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added unit tests for typingSpeedMs defaults, edge inputs and save/load; the disk was full on the first run so verification waited, then lint, tests and tsc all passed. | `speak-fixes` task 1.3 |
 | 2026-12-02 | IDE | Specs | Added HELLO WORLD decoder tests at five dot lengths with an exact 1:3:7 timeline; lint, tests and tsc passed with no fixes needed. | `speak-fixes` task 2.2 |
 | 2026-12-02 | IDE | Specs | Wired typingSpeedMs into the Morse decoder as initialUnitMs so a speed change recreates only the router and decoder; lint, tests and tsc passed with no fixes needed. | `speak-fixes` task 2.1 |
+| 2026-12-02 | IDE | Specs | Added a fast-check property test that decodes HELLO WORLD with 10 percent jitter at any typing speed from 60 to 600 ms; lint, tests and tsc passed with no fixes needed. | `speak-fixes` task 2.3 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**

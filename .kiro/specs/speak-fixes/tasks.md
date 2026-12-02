@@ -46,7 +46,7 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(morse): decode HELLO WORLD at five dot lengths (speak-fixes task 2.2)`
     - _Requirements: 1.26_
 
-  - [ ]* 2.3 Write property test for decoding with timing jitter
+  - [x] 2.3 Write property test for decoding with timing jitter
     - **Property 11: Morse decoding tolerates jitter at any typing speed in range**
     - Extend `src/core/morse/morse-decoder.property.test.ts`, reusing the existing jitter generator (each press and gap within 10 percent of 1:3:7).
     - Commit: `test(morse): property test for 10 percent jitter at any speed (speak-fixes task 2.3)`

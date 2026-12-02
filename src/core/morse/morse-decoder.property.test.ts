@@ -62,6 +62,38 @@ describe('MorseDecoder properties', () => {
   });
 });
 
+describe('MorseDecoder speed-range jitter property', () => {
+  // Feature: speak-fixes, Property 11: Morse decoding tolerates jitter at any typing speed in range
+  it('P11: decodes "HELLO WORLD" at any speed in [60, 600] ms with 10% jitter on every press and gap', () => {
+    // **Validates: Requirements 1.27**
+    const speedArb = fc.integer({ min: 60, max: 600 });
+    const jitterArb = fc.array(fc.double({ min: 0.9, max: 1.1, noNaN: true }), {
+      minLength: 128,
+      maxLength: 128,
+    });
+    fc.assert(
+      fc.property(speedArb, jitterArb, (unitMs, jitters) => {
+        const events = morseEncode('HELLO WORLD', unitMs, 'switch');
+        const descriptors = events.map((e, i) => {
+          const prev = i === 0 ? e.t : events[i - 1]!.t;
+          return {
+            type: e.type,
+            dt: Math.round((e.t - prev) * jitters[i % jitters.length]!),
+            source: e.source,
+            channel: e.channel,
+          };
+        });
+        const tokens = decodeTimeline(
+          new MorseDecoder({ initialUnitMs: unitMs }),
+          buildTimeline(descriptors, 0),
+        );
+        return tokensToString(tokens).trim() === 'HELLO WORLD';
+      }),
+      { numRuns: 150 },
+    );
+  });
+});
+
 describe('MorseDecoder no-phantom-letter property', () => {
   // Feature: signal-core, Property 4: No phantom letters before letter gap
   it('P4: no char or command token is emitted before the letter gap elapses', () => {
