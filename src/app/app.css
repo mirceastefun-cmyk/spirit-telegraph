@@ -52,6 +52,13 @@
   border-radius: 0.5rem;
 }
 
+.listening-prompt {
+  margin: 0.5rem 0;
+  color: var(--color-text);
+  background: var(--color-panel);
+  font-weight: 700;
+}
+
 .settings-panel {
   display: grid;
   gap: 1rem;

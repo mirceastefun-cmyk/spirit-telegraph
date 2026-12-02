@@ -24,6 +24,7 @@ import {
 } from "./calibration-context";
 import { CalibrationView } from "./CalibrationView";
 import { HelpAlarm } from "./HelpAlarm";
+import { ListeningPrompt } from "./ListeningPrompt";
 import { PhraseBoard } from "./PhraseBoard";
 import { Scanner } from "./scanner";
 import { YesNoScreen } from "./YesNoScreen";
@@ -91,6 +92,7 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
   const lang = useAppStore((s) => s.settings.uiLanguage);
   const theme = useAppStore((s) => s.settings.theme);
   const largeText = useAppStore((s) => s.settings.largeText);
+  const knockEnabled = useAppStore((s) => s.settings.knockEnabled);
   const degraded = useAppStore((s) => s.persistenceDegraded);
   const contrastMore = usePrefersContrastMore();
 
@@ -239,6 +241,11 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
             {t(lang, "notice.persistence")}
           </p>
         )}
+
+        <ListeningPrompt
+          lang={lang}
+          visible={knockEnabled && knock.needsGesture}
+        />
 
         <nav className="tab-bar-row">
           <div
