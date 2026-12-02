@@ -1,9 +1,16 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { SAMPLE_SENTENCES } from '@/i18n/spoken-answers';
-import { t, type MessageKey, type UiLanguage } from '@/i18n/t';
-import type { SpeechAdapter } from '@/output/speech';
-import type { Settings } from './storage-adapter';
-import { useAppStore } from './store';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
+import { SAMPLE_SENTENCES } from "@/i18n/spoken-answers";
+import { t, type MessageKey, type UiLanguage } from "@/i18n/t";
+import type { SpeechAdapter } from "@/output/speech";
+import { SPEED_PRESETS, type Settings } from "./storage-adapter";
+import { useAppStore } from "./store";
 
 export interface SettingsPanelProps {
   readonly speech: SpeechAdapter;
@@ -15,7 +22,12 @@ export interface SettingsPanelProps {
 }
 
 /** Clamps `value` to [min, max]; non-finite input becomes `fallback`. Implements speak-app R7.2, R8.2, R10.9 */
-export function clampSetting(value: number, min: number, max: number, fallback: number): number {
+export function clampSetting(
+  value: number,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, value));
 }
@@ -32,7 +44,15 @@ interface NumberFieldProps {
 }
 
 /** Number input that accepts typing freely and clamps to its range on blur or Enter. */
-function NumberField({ label, value, min, max, step, scale = 1, onCommit }: NumberFieldProps) {
+function NumberField({
+  label,
+  value,
+  min,
+  max,
+  step,
+  scale = 1,
+  onCommit,
+}: NumberFieldProps) {
   const id = useId();
   const shown = String(value / scale);
   const [text, setText] = useState(shown);
@@ -43,7 +63,7 @@ function NumberField({ label, value, min, max, step, scale = 1, onCommit }: Numb
   }
 
   const commit = () => {
-    const parsed = Number(text.replace(',', '.'));
+    const parsed = Number(text.replace(",", "."));
     const clamped = clampSetting(parsed, min, max, value / scale);
     const stored = Math.round(clamped * scale * 1000) / 1000;
     onCommit(stored);
@@ -65,7 +85,7 @@ function NumberField({ label, value, min, max, step, scale = 1, onCommit }: Numb
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-          if (e.key === 'Enter') commit();
+          if (e.key === "Enter") commit();
         }}
       />
     </div>
@@ -100,7 +120,12 @@ interface SelectFieldProps<V extends string> {
   readonly onChange: (value: V) => void;
 }
 
-function SelectField<V extends string>({ label, value, options, onChange }: SelectFieldProps<V>) {
+function SelectField<V extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: SelectFieldProps<V>) {
   const id = useId();
   return (
     <div className="settings-field">
@@ -121,7 +146,29 @@ function SelectField<V extends string>({ label, value, options, onChange }: Sele
   );
 }
 
-const DEFAULT_VOICE = '';
+const DEFAULT_VOICE = "";
+
+const TYPING_SPEED_MIN = 60;
+const TYPING_SPEED_MAX = 600;
+
+type PresetName = keyof typeof SPEED_PRESETS;
+const PRESET_NAMES = [
+  "fast",
+  "normal",
+  "slow",
+  "verySlow",
+] as const satisfies readonly PresetName[];
+const PRESET_KEYS = {
+  fast: "settings.speedPreset.fast",
+  normal: "settings.speedPreset.normal",
+  slow: "settings.speedPreset.slow",
+  verySlow: "settings.speedPreset.verySlow",
+} as const satisfies Record<PresetName, MessageKey>;
+
+/** Replaces `{0}` in `template` with `value`. */
+function interpolate(template: string, value: string): string {
+  return template.replace("{0}", value);
+}
 
 /**
  * Settings panel. Moves focus in on open and back to the opening button on close.
@@ -154,11 +201,12 @@ export function SettingsPanel({
 
   // Browsers load voices asynchronously and announce them with `voiceschanged`.
   useEffect(() => {
-    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+    const synth =
+      typeof window !== "undefined" ? window.speechSynthesis : undefined;
     if (!synth?.addEventListener) return;
     const bump = () => setVoicesVersion((v) => v + 1);
-    synth.addEventListener('voiceschanged', bump);
-    return () => synth.removeEventListener('voiceschanged', bump);
+    synth.addEventListener("voiceschanged", bump);
+    return () => synth.removeEventListener("voiceschanged", bump);
   }, []);
 
   const wasConfirming = useRef(false);
@@ -176,8 +224,11 @@ export function SettingsPanel({
     : DEFAULT_VOICE;
 
   const set = (patch: Partial<Settings>) => updateSettings(patch);
+  const currentPreset = PRESET_NAMES.find(
+    (n) => SPEED_PRESETS[n] === settings.typingSpeedMs,
+  );
 
-  const changeSpeechLanguage = (speechLanguage: Settings['speechLanguage']) => {
+  const changeSpeechLanguage = (speechLanguage: Settings["speechLanguage"]) => {
     const first = speech.voicesFor(speechLanguage)[0];
     set({ speechLanguage, voiceURI: first ? first.voiceURI : null });
   };
@@ -192,80 +243,127 @@ export function SettingsPanel({
 
   const cancelReset = () => setConfirmingReset(false);
   const escapeCancels = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') cancelReset();
+    if (e.key === "Escape") cancelReset();
   };
 
   return (
-    <section aria-label={tr('settings.title')} className="app-panel settings-panel">
+    <section
+      aria-label={tr("settings.title")}
+      className="app-panel settings-panel"
+    >
       <h2 ref={headingRef} tabIndex={-1}>
-        {tr('settings.title')}
+        {tr("settings.title")}
       </h2>
 
       <SelectField
-        label={tr('settings.theme')}
+        label={tr("settings.theme")}
         value={settings.theme}
         options={[
-          { value: 'seance', label: tr('settings.theme.seance') },
-          { value: 'daylight', label: tr('settings.theme.daylight') },
-          { value: 'auto', label: tr('settings.theme.auto') },
+          { value: "seance", label: tr("settings.theme.seance") },
+          { value: "daylight", label: tr("settings.theme.daylight") },
+          { value: "auto", label: tr("settings.theme.auto") },
         ]}
         onChange={(theme) => set({ theme })}
       />
       <SelectField
-        label={tr('settings.uiLanguage')}
+        label={tr("settings.uiLanguage")}
         value={settings.uiLanguage}
         options={[
-          { value: 'en', label: tr('settings.lang.en') },
-          { value: 'ro', label: tr('settings.lang.ro') },
+          { value: "en", label: tr("settings.lang.en") },
+          { value: "ro", label: tr("settings.lang.ro") },
         ]}
         onChange={(uiLanguage) => set({ uiLanguage })}
       />
 
       <SelectField
-        label={tr('settings.speechLanguage')}
+        label={tr("settings.speechLanguage")}
         value={settings.speechLanguage}
         options={[
-          { value: 'en', label: tr('settings.lang.en') },
-          { value: 'ro-RO', label: tr('settings.lang.ro') },
+          { value: "en", label: tr("settings.lang.en") },
+          { value: "ro-RO", label: tr("settings.lang.ro") },
         ]}
         onChange={changeSpeechLanguage}
       />
       <SelectField
-        label={tr('settings.voice')}
+        label={tr("settings.voice")}
         value={selectedVoice}
         options={[
-          { value: DEFAULT_VOICE, label: tr('settings.voice.default') },
+          { value: DEFAULT_VOICE, label: tr("settings.voice.default") },
           ...voices.map((v) => ({
             value: v.voiceURI,
             label: `${v.name} (${v.lang})`,
           })),
         ]}
-        onChange={(uri) => set({ voiceURI: uri === DEFAULT_VOICE ? null : uri })}
+        onChange={(uri) =>
+          set({ voiceURI: uri === DEFAULT_VOICE ? null : uri })
+        }
       />
       <NumberField
-        label={tr('settings.rate')}
+        label={tr("settings.rate")}
         value={settings.rate}
         min={0.5}
         max={2}
         step={0.1}
         onCommit={(rate) => set({ rate })}
       />
-      <button type="button" className="app-button" onClick={testVoice} disabled={!supported}>
-        {tr('settings.testVoice')}
+      <button
+        type="button"
+        className="app-button"
+        onClick={testVoice}
+        disabled={!supported}
+      >
+        {tr("settings.testVoice")}
       </button>
       {noVoice && (
         <p role="status" className="app-notice">
-          {tr('notice.voice')}
+          {tr("notice.voice")}
         </p>
       )}
       {!supported && (
         <p role="status" className="app-notice">
-          {tr('notice.noSpeech')}
+          {tr("notice.noSpeech")}
         </p>
       )}
 
+      <div className="settings-field settings-speed">
+        <NumberField
+          label={tr("settings.typingSpeed")}
+          value={settings.typingSpeedMs}
+          min={TYPING_SPEED_MIN}
+          max={TYPING_SPEED_MAX}
+          step={1}
+          onCommit={(ms) => set({ typingSpeedMs: Math.round(ms) })}
+        />
+        <p className="settings-speed-current" role="status">
+          <span>{settings.typingSpeedMs} ms</span>
+          {currentPreset && (
+            <>
+              {" "}
+              <span>
+                {interpolate(
+                  tr("settings.speedPreset.current"),
+                  tr(PRESET_KEYS[currentPreset]),
+                )}
+              </span>
+            </>
+          )}
+        </p>
+        <div className="settings-confirm">
+          {PRESET_NAMES.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="app-button"
+              aria-pressed={name === currentPreset}
+              onClick={() => set({ typingSpeedMs: SPEED_PRESETS[name] })}
+            >
+              {tr(PRESET_KEYS[name])}
+            </button>
+          ))}
+        </div>
+      </div>
       <NumberField
-        label={tr('settings.longHold')}
+        label={tr("settings.longHold")}
         value={settings.longHoldMs}
         min={1500}
         max={10000}
@@ -273,7 +371,7 @@ export function SettingsPanel({
         onCommit={(longHoldMs) => set({ longHoldMs })}
       />
       <NumberField
-        label={tr('settings.settle')}
+        label={tr("settings.settle")}
         value={settings.settleMs}
         min={500}
         max={10000}
@@ -281,7 +379,7 @@ export function SettingsPanel({
         onCommit={(settleMs) => set({ settleMs })}
       />
       <NumberField
-        label={tr('settings.scanInterval')}
+        label={tr("settings.scanInterval")}
         value={settings.scanIntervalMs}
         min={0.5}
         max={10}
@@ -291,17 +389,19 @@ export function SettingsPanel({
       />
 
       <Toggle
-        label={tr('settings.sounder')}
+        label={tr("settings.sounder")}
         checked={settings.sounderOn}
         onChange={(sounderOn) => set({ sounderOn })}
       />
       <Toggle
-        label={tr('settings.vibration')}
+        label={tr("settings.vibration")}
         checked={settings.vibrationOn}
         onChange={(vibrationOn) => set({ vibrationOn })}
       />
       <div className="settings-field">
-        <label htmlFor="settings-alarm-volume">{tr('settings.alarmVolume')}</label>
+        <label htmlFor="settings-alarm-volume">
+          {tr("settings.alarmVolume")}
+        </label>
         <input
           id="settings-alarm-volume"
           type="range"
@@ -313,28 +413,37 @@ export function SettingsPanel({
           aria-valuetext={`${Math.round(settings.alarmVolume * 100)}%`}
           onChange={(e) =>
             set({
-              alarmVolume: clampSetting(Number(e.target.value), 0, 1, settings.alarmVolume),
+              alarmVolume: clampSetting(
+                Number(e.target.value),
+                0,
+                1,
+                settings.alarmVolume,
+              ),
             })
           }
         />
       </div>
       <button type="button" className="app-button" onClick={onTestAlarm}>
-        {tr('settings.testAlarm')}
+        {tr("settings.testAlarm")}
       </button>
       <Toggle
-        label={tr('settings.twoSwitch')}
+        label={tr("settings.twoSwitch")}
         checked={settings.twoSwitchMode}
         onChange={(twoSwitchMode) => set({ twoSwitchMode })}
       />
       <Toggle
-        label={tr('settings.largeText')}
+        label={tr("settings.largeText")}
         checked={settings.largeText}
         onChange={(largeText) => set({ largeText })}
       />
 
       {confirmingReset ? (
-        <div role="group" aria-label={tr('settings.reset')} className="settings-confirm">
-          <p>{tr('settings.reset.confirm')}</p>
+        <div
+          role="group"
+          aria-label={tr("settings.reset")}
+          className="settings-confirm"
+        >
+          <p>{tr("settings.reset.confirm")}</p>
           <button
             type="button"
             className="app-button"
@@ -344,7 +453,7 @@ export function SettingsPanel({
               setConfirmingReset(false);
             }}
           >
-            {tr('settings.reset.yes')}
+            {tr("settings.reset.yes")}
           </button>
           <button
             type="button"
@@ -353,7 +462,7 @@ export function SettingsPanel({
             onKeyDown={escapeCancels}
             onClick={cancelReset}
           >
-            {tr('settings.reset.no')}
+            {tr("settings.reset.no")}
           </button>
         </div>
       ) : (
@@ -363,13 +472,13 @@ export function SettingsPanel({
           ref={resetRef}
           onClick={() => setConfirmingReset(true)}
         >
-          {tr('settings.reset')}
+          {tr("settings.reset")}
         </button>
       )}
 
       <div className="settings-close">
         <button type="button" className="app-button" onClick={onClose}>
-          {tr('settings.close')}
+          {tr("settings.close")}
         </button>
       </div>
     </section>
