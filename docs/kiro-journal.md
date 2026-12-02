@@ -74,6 +74,9 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Wrote unit tests for the kept word suggestions on the Spell screen. | `speak-fixes` task 8.5 |
 | 2026-12-02 | IDE | Specs | Wrote calibration integration tests and fixed the App.tsx calibration wiring that task 6.4 had left missing. | `speak-fixes` task 6.6 |
 | 2026-12-02 | IDE | Specs | Added a test that checks the English and Romanian locale files have the same keys and that the Romanian speed and calibration strings use correct diacritics. | `speak-fixes` task 11.1 |
+| 2026-12-02 | IDE | Specs | Added unit tests that show the voice notice on the Spell, Yes/No and Phrase screens when no voice matches and hide it after voices load; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 9.6 |
+| 2026-12-02 | IDE | Specs | Added Playwright axe and keyboard checks for the Spell screen, Settings panel and Calibration view; I moved the TelegraphKey earlier in the DOM so the tab order is key, Calibrate button, suggestions. | `speak-fixes` task 11.2 |
+| 2026-12-02 | IDE | Specs | Checkpoint run: lint, 481 tests and tsc all passed with no fixes needed. | `speak-fixes` task 7 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
