@@ -4,7 +4,9 @@ import { useRef, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpeakOptions, SpeechAdapter, VoiceInfo } from '@/output/speech';
 import { CalibrationContext } from './calibration-context';
-import { clampSetting, SettingsPanel } from './SettingsPanel';
+import en from '@/i18n/en.json';
+import ro from '@/i18n/ro.json';
+import { clampSetting, SettingsPanel, type KnockPanelState } from './SettingsPanel';
 import { DEFAULT_PHRASES, DEFAULT_SETTINGS } from './storage-adapter';
 import { useAppStore } from './store';
 
@@ -305,5 +307,117 @@ describe('SettingsPanel Calibrate_Button (speak-fixes R1.13, R1.24)', () => {
     await user.click(button);
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(button);
+  });
+});
+
+describe('SettingsPanel knock controls (knock-input R1, R4, R5, R6)', () => {
+  const KNOCK_ON = { knockEnabled: true } as const;
+  const state = (over: Partial<KnockPanelState> = {}): KnockPanelState => ({
+    status: 'listening',
+    level: 0.42,
+    threshold: 0.3,
+    count: 3,
+    needsGesture: false,
+    ...over,
+  });
+  const renderPanel = (knock?: KnockPanelState) =>
+    render(
+      <SettingsPanel
+        speech={fakeSpeech()}
+        returnFocusRef={{ current: null }}
+        onClose={() => undefined}
+        onTestAlarm={() => undefined}
+        knock={knock}
+      />,
+    );
+
+  it('the toggle only updates knockEnabled', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    const toggle = screen.getByRole('checkbox', { name: 'Knock input (microphone)' });
+    expect(settings().knockEnabled).toBe(false);
+    await user.click(toggle);
+    expect(settings().knockEnabled).toBe(true);
+    await user.click(toggle);
+    expect(settings().knockEnabled).toBe(false);
+  });
+
+  it.each([
+    ['denied', 'knock.error.denied'],
+    ['not-found', 'knock.error.notFound'],
+    ['unsupported', 'knock.error.unsupported'],
+    ['ended', 'knock.error.ended'],
+  ] as const)('shows the message for error reason %s', (reason, key) => {
+    act(() => useAppStore.getState().updateSettings(KNOCK_ON));
+    renderPanel(state({ status: 'error', reason }));
+    expect(screen.getByText(en[key])).toBeTruthy();
+  });
+
+  it('shows needs-gesture only while the flag is true', () => {
+    act(() => useAppStore.getState().updateSettings(KNOCK_ON));
+    const { rerender } = renderPanel(state({ needsGesture: true }));
+    expect(screen.getByText(en['knock.needsGesture'])).toBeTruthy();
+    rerender(
+      <SettingsPanel
+        speech={fakeSpeech()}
+        returnFocusRef={{ current: null }}
+        onClose={() => undefined}
+        onTestAlarm={() => undefined}
+        knock={state({ needsGesture: false })}
+      />,
+    );
+    expect(screen.queryByText(en['knock.needsGesture'])).toBeNull();
+  });
+
+  it('shows meter with text value and counter only while on; privacy line always', () => {
+    renderPanel(state());
+    expect(screen.getByText(en['knock.privacy'])).toBeTruthy();
+    expect(screen.queryByRole('meter')).toBeNull();
+    expect(screen.queryByText('Knocks heard: 3')).toBeNull();
+    act(() => useAppStore.getState().updateSettings(KNOCK_ON));
+    expect(screen.getByRole('meter')).toBeTruthy();
+    expect(screen.getByText('Level 0.42, threshold 0.30')).toBeTruthy();
+    expect(screen.getByText('Knocks heard: 3')).toBeTruthy();
+  });
+
+  it('sensitivity defaults to Medium and updates knockSensitivity', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    const select = screen.getByLabelText('Knock sensitivity') as HTMLSelectElement;
+    expect(select.value).toBe('medium');
+    expect(settings().knockSensitivity).toBe('medium');
+    await user.selectOptions(select, 'high');
+    expect(settings().knockSensitivity).toBe('high');
+    await user.selectOptions(select, 'low');
+    expect(settings().knockSensitivity).toBe('low');
+  });
+
+  it('announces status changes in a polite live region', () => {
+    act(() => useAppStore.getState().updateSettings(KNOCK_ON));
+    const { container, rerender } = renderPanel(state({ status: 'starting' }));
+    const region = container.querySelector('.settings-knock-status') as HTMLElement;
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent).toContain(en['knock.status.starting']);
+    rerender(
+      <SettingsPanel
+        speech={fakeSpeech()}
+        returnFocusRef={{ current: null }}
+        onClose={() => undefined}
+        onTestAlarm={() => undefined}
+        knock={state({ status: 'listening' })}
+      />,
+    );
+    expect(region.textContent).toContain(en['knock.status.listening']);
+  });
+
+  it('every knock.* key exists in both languages', () => {
+    const enKeys = Object.keys(en).filter((k) => k.startsWith('knock.'));
+    const roKeys = Object.keys(ro).filter((k) => k.startsWith('knock.'));
+    expect(enKeys.length).toBeGreaterThan(0);
+    expect(roKeys.sort()).toEqual(enKeys.sort());
+    for (const k of enKeys) {
+      expect((en as Record<string, string>)[k]).toBeTruthy();
+      expect((ro as Record<string, string>)[k]).toBeTruthy();
+    }
   });
 });
