@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SignalEvent } from '@/core/signal/signal-event';
 import type { KnockStatus, MicErrorReason } from './microphone';
+import { createSoundActivity } from '@/output/sound-activity';
 import { createKnockSensor, mapMicError } from './knock';
 import { createFakeMicrophone } from './test-fakes/microphone';
 import { installKnockTestHookIfEnabled } from './test-fakes/knock-test-hook';
@@ -240,5 +241,64 @@ describe('knock test hook', () => {
     expect(hook).toBeDefined();
     hook?.injectKnock(1000);
     expect(events.map((e) => e.t)).toEqual([1000]);
+  });
+});
+
+describe('Sound_Guard', () => {
+  async function guarded() {
+    const activity = createSoundActivity();
+    const adapter = createFakeMicrophone('running');
+    const events: SignalEvent[] = [];
+    const onLevel = vi.fn();
+    const sensor = createKnockSensor({
+      adapter,
+      getSensitivity: () => 'medium',
+      isGuarded: (t) => activity.isGuarded(t),
+      onEvent: (e) => events.push(e),
+      onStatus: () => undefined,
+      onLevel,
+    });
+    await sensor.start();
+    return { activity, events, onLevel, sensor };
+  }
+
+  it('discards levels while sound plays and keeps the meter updating', async () => {
+    const { activity, events, onLevel, sensor } = await guarded();
+    activity.markStart();
+    sensor.injectLevel(1, 100);
+    expect(events).toHaveLength(0);
+    expect(sensor.knockCount).toBe(0);
+    expect(onLevel).toHaveBeenCalledWith(1, expect.any(Number));
+  });
+
+  it('discards levels until 300 ms after the sound ends, accepts at exactly 300 ms', async () => {
+    const { activity, events, sensor } = await guarded();
+    activity.markStart();
+    activity.markEnd(1000);
+    sensor.injectLevel(0, 900);
+    sensor.injectLevel(1, 1299);
+    expect(events).toHaveLength(0);
+    sensor.injectLevel(0, 1300);
+    sensor.injectLevel(1, 1400);
+    expect(events).toHaveLength(1);
+    expect(events[0]?.t).toBe(1400);
+  });
+
+  it('does not count a sound still loud when the guard ends as a knock', async () => {
+    const { activity, events, sensor } = await guarded();
+    activity.markBurst(1000, 0);
+    sensor.injectLevel(1, 1100);
+    sensor.injectLevel(1, 1300);
+    sensor.injectLevel(1, 1400);
+    expect(events).toHaveLength(0);
+    sensor.injectLevel(0, 1500);
+    sensor.injectLevel(1, 1700);
+    expect(events).toHaveLength(1);
+  });
+
+  it('knocks normally when no sound has played', async () => {
+    const { events, sensor } = await guarded();
+    sensor.injectLevel(1, 10);
+    expect(events).toHaveLength(1);
   });
 });

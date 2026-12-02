@@ -1,16 +1,18 @@
 import { KnockDetector } from '@/core/knock/knock-detector';
 import type { Sensitivity } from '@/core/knock/knock-detector';
 import type { SignalEvent } from '@/core/signal/signal-event';
+import { appSoundActivity } from '@/output/sound-activity';
 import type { KnockStatus, MicErrorReason, MicrophoneAdapter } from './microphone';
 
 export interface KnockSensorOptions {
   readonly adapter: MicrophoneAdapter;
   readonly getSensitivity: () => Sensitivity;
   /**
-   * True while any App_Sound is playing. Seam for the Sound_Guard (knock-input
-   * task 5.2, R8); not applied by this task.
+   * True while App_Sound plays or fewer than 300 ms have passed since it ended,
+   * at time 	 (ms). Levels captured then are discarded. Defaults to the shared
+   * tracker. Implements knock-input R8.1, R8.2, R8.4
    */
-  readonly isSoundPlaying?: () => boolean;
+  readonly isGuarded?: (t: number) => boolean;
   readonly onEvent: (event: SignalEvent) => void;
   readonly onStatus: (status: KnockStatus, reason?: MicErrorReason) => void;
   /** Level and current Onset_Threshold, for the Level_Meter. */
@@ -70,6 +72,9 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
   let generation = 0;
   let detector = new KnockDetector({ sensitivity: options.getSensitivity() });
   let waitingForGesture = false;
+  const isGuarded = options.isGuarded ?? ((t: number) => appSoundActivity.isGuarded(t));
+  /** Set after a guarded sample; the next accepted knock needs a fresh rising edge (R8.3). */
+  let needsFreshEdge = false;
 
   const setStatus = (next: KnockStatus, reason?: MicErrorReason): void => {
     status = next;
@@ -79,6 +84,19 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
   const handleLevel = (level: number, t: number): void => {
     if (status !== 'listening') return;
     detector.setSensitivity(options.getSensitivity());
+    if (isGuarded(t)) {
+      needsFreshEdge = true;
+      options.onLevel?.(level, detector.threshold);
+      return;
+    }
+    if (needsFreshEdge) {
+      if (level > detector.threshold) {
+        // Still loud after the guard: not a rising edge, so not a knock.
+        options.onLevel?.(level, detector.threshold);
+        return;
+      }
+      needsFreshEdge = false;
+    }
     const event = detector.feed(level, t);
     options.onLevel?.(level, detector.threshold);
     if (event) {
@@ -125,6 +143,7 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
       const gen = ++generation;
       detector = new KnockDetector({ sensitivity: options.getSensitivity() });
       count = 0;
+      needsFreshEdge = false;
       options.onCount?.(0);
       setStatus('starting');
       try {
