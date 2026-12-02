@@ -36,6 +36,37 @@
         "chatSessionId": "sess_90872d49-9c96-4124-b7e2-e42505484165",
         "timestamp": 1796220570520
       }
+    ],
+    "2.1 Pass `typingSpeedMs` to the Morse decoder as `initialUnitMs`": [
+      {
+        "executionId": "4fa219e3-41fc-4a5e-901e-7aca31d88216",
+        "chatSessionId": "sess_9e5563a1-7a92-4cd1-9358-9ea5b36860ec",
+        "timestamp": 1796220675804
+      },
+      {
+        "executionId": "4fa219e3-41fc-4a5e-901e-7aca31d88216",
+        "chatSessionId": "sess_9e5563a1-7a92-4cd1-9358-9ea5b36860ec",
+        "timestamp": 1796220730621
+      }
+    ],
+    "2.2 Add exact-timeline decoder tests for HELLO WORLD": [
+      {
+        "executionId": "4fa219e3-41fc-4a5e-901e-7aca31d88216",
+        "chatSessionId": "sess_9e5563a1-7a92-4cd1-9358-9ea5b36860ec",
+        "timestamp": 1796220675945
+      },
+      {
+        "executionId": "4fa219e3-41fc-4a5e-901e-7aca31d88216",
+        "chatSessionId": "sess_9e5563a1-7a92-4cd1-9358-9ea5b36860ec",
+        "timestamp": 1796220731099
+      }
+    ],
+    "2. Decoder wiring and decoder tests": [
+      {
+        "executionId": "4fa219e3-41fc-4a5e-901e-7aca31d88216",
+        "chatSessionId": "sess_9e5563a1-7a92-4cd1-9358-9ea5b36860ec",
+        "timestamp": 1796220731157
+      }
     ]
   }
 }

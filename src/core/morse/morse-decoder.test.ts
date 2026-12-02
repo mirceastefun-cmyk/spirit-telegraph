@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTimeline, decodeTimeline, type SignalEvent } from '@/core/signal/signal-event';
 import type { Token } from '@/core/signal/types';
 import { MorseDecoder } from './morse-decoder';
+import { morsePattern } from './morse-alphabet';
 
 const down = (t: number): SignalEvent => ({ type: 'down', t, source: 'switch', channel: 0 });
 const up = (t: number): SignalEvent => ({ type: 'up', t, source: 'switch', channel: 0 });
@@ -249,6 +250,37 @@ describe('MorseDecoder regression: P2 jitter envelope', () => {
 });
 
 
+
+describe('MorseDecoder: exact 1:3:7 timeline (speak-fixes R1.26)', () => {
+  /** Builds down/up events for a text using exact 1:3:7 timing at `unit` ms. Injected time only. */
+  function exactTimeline(text: string, unit: number): SignalEvent[] {
+    const events: SignalEvent[] = [];
+    let t = 0;
+    const words = text.split(' ');
+    words.forEach((word, wi) => {
+      if (wi > 0) t += 7 * unit;
+      [...word].forEach((ch, ci) => {
+        if (ci > 0) t += 3 * unit;
+        const pattern = morsePattern(ch);
+        if (pattern === undefined) throw new Error(`no Morse for ${ch}`);
+        [...pattern].forEach((el, ei) => {
+          if (ei > 0) t += unit;
+          events.push(down(t));
+          t += (el === '.' ? 1 : 3) * unit;
+          events.push(up(t));
+        });
+      });
+    });
+    return events;
+  }
+
+  it.each([80, 120, 180, 250, 400])('decodes HELLO WORLD at a %i ms dot', (unit) => {
+    const d = new MorseDecoder({ initialUnitMs: unit });
+    const tokens = decodeTimeline(d, exactTimeline('HELLO WORLD', unit), 3 * unit);
+    const text = tokens.map((x) => (x.kind === 'char' ? x.value : x.kind === 'space' ? ' ' : '?')).join('');
+    expect(text).toBe('HELLO WORLD');
+  });
+});
 
 describe('MorseDecoder: duplicate down and minimum press time', () => {
   it('ignores a repeated down while pressing, so a dash stays a dash (R4.2)', () => {

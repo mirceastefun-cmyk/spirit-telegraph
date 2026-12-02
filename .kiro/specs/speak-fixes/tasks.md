@@ -34,14 +34,14 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(store): property tests for presets and speed persistence (speak-fixes task 1.4)`
     - **Validates: Requirements 1.5, 1.7, 1.8**
 
-- [ ] 2. Decoder wiring and decoder tests
-  - [ ] 2.1 Pass `typingSpeedMs` to the Morse decoder as `initialUnitMs`
+- [x] 2. Decoder wiring and decoder tests
+  - [x] 2.1 Pass `typingSpeedMs` to the Morse decoder as `initialUnitMs`
     - In `src/app/use-signal-input.ts` read `typingSpeedMs` from the store, add it to the router effect dependencies and pass it to `createMorseDecoder` as `initialUnitMs`.
     - Do not touch the Composer: a speed change recreates only the router and decoder.
     - Commit: `feat(speak): create Morse decoder from typingSpeedMs (speak-fixes task 2.1)`
     - _Requirements: 1.10, 1.11, 1.12_
 
-  - [ ] 2.2 Add exact-timeline decoder tests for HELLO WORLD
+  - [x] 2.2 Add exact-timeline decoder tests for HELLO WORLD
     - Extend `src/core/morse/morse-decoder.test.ts`: decode "HELLO WORLD" from an exact 1:3:7 timeline at 80, 120, 180, 250 and 400 ms with `initialUnitMs` equal to the dot length.
     - Commit: `test(morse): decode HELLO WORLD at five dot lengths (speak-fixes task 2.2)`
     - _Requirements: 1.26_

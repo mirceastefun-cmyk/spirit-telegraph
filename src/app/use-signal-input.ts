@@ -40,6 +40,7 @@ export function useSignalInput(options: SignalInputOptions): void {
   const { screen, blocked, keyRef } = options;
   const twoSwitchMode = useAppStore((s) => s.settings.twoSwitchMode);
   const settleMs = useAppStore((s) => s.settings.settleMs);
+  const typingSpeedMs = useAppStore((s) => s.settings.typingSpeedMs);
 
   const latest = useRef(options);
   useEffect(() => {
@@ -53,6 +54,7 @@ export function useSignalInput(options: SignalInputOptions): void {
       createMorseDecoder: () => {
         morse = new MorseDecoder({
           mode: useAppStore.getState().settings.twoSwitchMode ? 'two-switch' : 'one-switch',
+          initialUnitMs: typingSpeedMs,
         });
         return morse;
       },
@@ -85,7 +87,7 @@ export function useSignalInput(options: SignalInputOptions): void {
       detach();
       routerRef.current = null;
     };
-  }, [twoSwitchMode, settleMs, keyRef]);
+  }, [twoSwitchMode, settleMs, typingSpeedMs, keyRef]);
 
   useEffect(() => {
     routerRef.current?.onScreenChange();
