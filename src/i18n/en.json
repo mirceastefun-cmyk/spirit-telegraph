@@ -80,6 +80,8 @@
   "suggest.label": "Word suggestions",
   "suggest.none": "No suggestions",
   "suggest.selected": "selected",
+  "suggest.kept.shown": "Suggestions for the last word are still available",
+  "suggest.kept.cleared": "Suggestions for the last word are no longer available",
   "yesno.question.label": "Question (optional)",
   "yesno.question.hint": "Press Enter to move to the telegraph key.",
   "yesno.hint": "One signal means YES. Two signals mean NO.",

@@ -80,6 +80,8 @@
   "suggest.label": "Sugestii de cuvinte",
   "suggest.none": "Nicio sugestie",
   "suggest.selected": "selectat",
+  "suggest.kept.shown": "Sugestiile pentru ultimul cuvânt sunt încă disponibile",
+  "suggest.kept.cleared": "Sugestiile pentru ultimul cuvânt nu mai sunt disponibile",
   "yesno.question.label": "Întrebare (opțional)",
   "yesno.question.hint": "Apasă Enter pentru a trece la cheia telegrafului.",
   "yesno.hint": "Un semnal înseamnă DA. Două semnale înseamnă NU.",
