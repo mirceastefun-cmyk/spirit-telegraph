@@ -104,6 +104,12 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Wired the knock sensor into the app and removed a switch-only filter that made Yes/No drop knocks; a second pass added the listening prompt on every screen, and lint, 588 tests and tsc then passed. | `knock-input` task 7.3 |
 | 2026-12-02 | IDE | Specs | Set VITE_KNOCK_TEST_HOOK=1 only for the e2e build and added a CI check that the GitHub Pages build does not contain the knock test hook; lint, tests and tsc passed with no failures to fix. | `knock-input` task 7.7 |
 | 2026-12-02 | IDE | Specs | Checkpoint run: lint, 588 tests and tsc all passed with no fixes needed. | `knock-input` task 3 |
+| 2026-12-02 | IDE | Specs | Added the tapSpellingEnabled setting, off by default, with a Settings toggle and en and ro strings; lint, tests and tsc passed with no failures to fix. | `knock-input` task 9.1 |
+| 2026-12-02 | IDE | Specs | Routed knocks to the TapDecoder on the Spell screen when tap spelling is on, using its own 8-knock HELP instead of the 600 ms rule so T, Y, Z and SPEAK never raise the alarm; lint, 596 tests and tsc passed with no failures to fix. | `knock-input` task 9.2 |
+| 2026-12-02 | IDE | Specs | Added the 5x5 TapGrid component with numbered rows and columns and current row and column marked by outline and text; lint, tests and tsc passed with no failures to fix. | `knock-input` task 9.3 |
+| 2026-12-02 | IDE | Specs | Showed the tap grid on the Spell screen when knock input and tap spelling are on, with row and column highlights driven through a new spell-bus progress channel; lint, 598 tests and tsc passed with no failures to fix. | `knock-input` task 9.4 |
+| 2026-12-02 | IDE | Specs | Added tap spelling tests, including T, Y, Z and SPEAK with a 500 ms row-column pause never raising Help and an e2e letter test; the e2e run showed the Chromium fake mic beeps counted as knocks, so the spec now uses a silent WAV, and lint, 611 tests and tsc passed. | `knock-input` task 9.5 |
+| 2026-12-02 | IDE | Specs | Added a fast-check property test showing that with tap spelling on, Help is raised only by a group of 8 or more knocks; it passed 150 runs, and lint, tests and tsc passed with no failures to fix. | `knock-input` task 9.6 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**

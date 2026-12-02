@@ -188,7 +188,7 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
     - Commit: `test(e2e): enable knock test hook for e2e build only (knock-input task 7.7)`
     - _Requirements: 7.5, 7.6_
 
-  - [-] 7.6 Add an end-to-end smoke test using the test hook
+  - [ ] 7.6 Add an end-to-end smoke test using the test hook
     - File: `tests/e2e/knock-input.spec.ts`. Depends on 7.7, which builds the e2e bundle with the hook. Inject knocks through `window.__spiritTelegraphKnockTestHook`: one knock shows YES, two show NO, 8 quick knocks raise the Help alarm. Run axe on the Settings panel with knock on.
     - Commit: `test(e2e): knock yes/no and help smoke test (knock-input task 7.6)`
     - _Requirements: 7.5, 9.1, 9.2, 11.3_
@@ -196,31 +196,39 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
 - [~] 8. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Optional: tap-code spelling with the 5×5 grid (skip this whole group if time runs out)
-  - [ ]* 9.1 Add the Tap_Spelling setting and toggle
+- [x] 9. Optional: tap-code spelling with the 5×5 grid (skip this whole group if time runs out)
+  - [x]* 9.1 Add the Tap_Spelling setting and toggle
     - Add `tapSpellingEnabled` (default `false`, invalid values fall back to `false`) to `Settings`, sanitising, store, `SettingsPanel` toggle, and en/ro strings.
     - Commit: `feat(settings): tap spelling toggle (knock-input task 9.1)`
     - _Requirements: 13.1, 13.8_
 
-  - [ ]* 9.2 Route knock events to `TapDecoder` on the Spell screen
+  - [x]* 9.2 Route knock events to `TapDecoder` on the Spell screen
     - In `src/app/signal-router.ts` create a `TapDecoder` next to the Morse decoder. When `tapSpellingEnabled` and the screen is `spell`, feed knock events to it, call its `tick` with the clock time, and publish returned characters and commands on the Spell_Bus. When off, keep ignoring knocks (except for Help).
+    - Help rule: on the Spell screen with `tapSpellingEnabled`, do NOT feed `helpKnockDetector` (its 600 ms rule would fire on T = 4+4, Y = 5+4, Z = 5+5, SPEAK = 6+3). Instead, when the `TapDecoder` returns `{ kind: 'command', name: 'HELP' }` (8 or more knocks in one group), call the same `onHelpKnockRule` (wired to `openHelp`) and do not publish that token on the Spell_Bus. On all other screens, and on the Spell screen with tap spelling off, keep the 600 ms `helpKnockDetector` as is.
     - Commit: `feat(app): route knocks to tap decoder when enabled (knock-input task 9.2)`
-    - _Requirements: 13.1, 13.2, 13.7_
+    - _Requirements: 11.3, 11.7, 13.1, 13.2, 13.7, 13.9, 13.10, 13.11, 13.12_
 
-  - [ ]* 9.3 Build the `TapGrid` component
+  - [x]* 9.3 Build the `TapGrid` component
     - Create `src/app/TapGrid.tsx` (and CSS in `app.css` using theme tokens): 5×5 grid with row numbers 1 to 5 and column numbers 1 to 5 as text, current row and column marked with an outline and a text marker as well as colour, accessible name, readable from across the room, no flashing.
     - Commit: `feat(spell): tap grid component (knock-input task 9.3)`
     - _Requirements: 13.3, 13.4, 13.5_
 
-  - [ ]* 9.4 Show the grid on `SpellScreen` and feed the composer
+  - [x]* 9.4 Show the grid on `SpellScreen` and feed the composer
     - In `src/app/SpellScreen.tsx` render `TapGrid` when `tapSpellingEnabled`, drive its row and column highlight from decoder progress, and append returned characters to the Composer and update the Suggestion_List through the existing Spell_Bus path.
     - Commit: `feat(spell): tap grid on spell screen with composer wiring (knock-input task 9.4)`
     - _Requirements: 13.2, 13.3, 13.4, 13.5, 13.6_
 
-  - [ ]* 9.5 Write tests for tap-code spelling
+  - [x]* 9.5 Write tests for tap-code spelling
     - Files: `src/app/TapGrid.test.tsx`, additions to `src/app/signal-router.test.ts` and `src/app/SpellScreen.test.tsx`, and a case in `tests/e2e/knock-input.spec.ts`. Cover the setting default and persistence, row and column highlight with text markers, a letter appended after row and column knocks, and no grid when the setting is off.
+    - Help routing test in `src/app/signal-router.test.ts`: with tap spelling on, T (4+4), Y (5+4), Z (5+5) and SPEAK (6+3), knocked with 200 ms between knocks in a group and a 500 ms pause between row and column (the default TapDecoder separates groups at 400 ms, so 500 ms works), never raise Help. 8 knocks in one group at 200 ms raise Help exactly once. With tap spelling off, 8 quick knocks still raise Help through the 600 ms rule.
     - Commit: `test(spell): tap spelling and grid tests (knock-input task 9.5)`
-    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8_
+    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 13.12_
+
+  - [x]* 9.6 Write property test for Help with tap spelling on
+    - **Property 12: With Tap_Spelling on, Help is raised only by a group of 8 or more knocks**
+    - File: `src/app/signal-router.tap-help.property.test.ts`
+    - Commit: `test(spell): property tap spelling raises help only on 8+ knocks (knock-input task 9.6)`
+    - **Validates: Requirements 13.9, 13.10, 13.11**
 
 - [~] 10. Final checkpoint - Ensure all tests pass
   - Run `npm test`, `npm run lint` and `npm run build`. Ensure all pass, ask the user if questions arise.
@@ -248,7 +256,7 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
     { "id": 7, "tasks": ["9.1"] },
     { "id": 8, "tasks": ["9.2", "9.3"] },
     { "id": 9, "tasks": ["9.4"] },
-    { "id": 10, "tasks": ["9.5"] }
+    { "id": 10, "tasks": ["9.5", "9.6"] }
   ]
 }
 ```

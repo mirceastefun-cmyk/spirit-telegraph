@@ -26,7 +26,10 @@ MicrophoneAdapter (real: getUserMedia+AnalyserNode, fake: test hook)
                                                      (spell screen, Tap_Spelling on)
                                                            ▼
                                                      TapDecoder (reused) → Spell_Bus
+                                                     (HELP token → openHelp, not the Spell_Bus)
 ```
+
+On the Spell screen with Tap_Spelling on, the `HelpKnockDetector` is bypassed (see "Help on the Spell screen" below).
 
 `KnockDetector` and `HelpKnockDetector` live in `src/core` (pure, no DOM, no timers) so they are unit- and property-tested the same way as `MorseDecoder` and `LongHoldDetector`. `KnockSensor` and `MicrophoneAdapter` live in `src/sensors`, mirroring `switch.ts` and `clock.ts`. The Settings_Panel, Store and Storage_Adapter changes follow the exact pattern already used for `twoSwitchMode`/`sounderOn`.
 
@@ -183,6 +186,16 @@ Add `helpKnockDetector: { feed(t: number): boolean }` and `knockSource` handling
 - `feed(event)`: when `event.source === 'knock'`, call `deps.helpKnockDetector.feed(event.t)` first (every screen, even if blocked — mirrors how `longHoldDetector.feed` runs before the blocked check) and call `deps.onHelpKnockRule()` if it returns true; then, unless blocked, continue to the existing per-screen switch: on `yesno` feed `this.yesNo` (already source-agnostic — `YesNoDecoder` optionally filters by `source`, so the existing instance stays unfiltered to accept both switch and knock, satisfying R9.1 without a second decoder instance); on `phrases` feed `this.scanner` (it only checks `event.type === 'down'`, but knock events are `type: 'pulse'` — the router normalizes: a knock pulse routed to the scanner is fed as a synthetic `down`+`up` pair, or more simply `Scanner.feed` gains a one-line check `event.type === 'down' || event.type === 'pulse'`, which is a tiny, low-risk change isolated to the Scanner's existing `feed` guard); on `spell`, if `tapSpellingEnabled`, feed `this.tapDecoder` (new instance alongside `this.morse`), else ignore (R10.2).
 - Switch events are unaffected; this is strictly additive.
 
+**Help on the Spell screen (Tap_Spelling on).** The 600 ms `HelpKnockDetector` rule must not run here. A tap-code letter is a row group, a pause, then a column group, and the knocks inside each group are quick. T = 4+4, Y = 5+4, Z = 5+5 and SPEAK = 6+3 add up to 8 or more knocks, and with a pause under 600 ms between the groups the detector would see one run of 8 and raise the alarm by mistake. So the router chooses the Help source per event:
+- `source === 'knock'` and screen is `spell` and `tapSpellingEnabled`: do not call `helpKnockDetector.feed`. Feed `this.tapDecoder`. If it returns `{ kind: 'command', name: 'HELP' }`, call the same `deps.onHelpKnockRule()` (wired to `openHelp()`) and do not publish that token on the Spell_Bus. Other tokens go to the Spell_Bus as before.
+- Every other knock case (any other screen, or `spell` with Tap_Spelling off): `helpKnockDetector.feed` as described above, unchanged.
+- The `tick` on the Spell screen with Tap_Spelling on also routes a returned HELP token the same way (the decoder returns HELP from `feed`, but the router handles the token wherever it appears).
+
+**TapDecoder facts (read from `src/core/tapcode/tap-decoder.ts` and its tests).**
+- HELP: the decoder counts pulses per group. When a pulse arrives with a gap under the inter-group threshold and the group count reaches 8 (`HELP_PULSE_COUNT`), `feed` returns exactly `[{ kind: 'command', name: 'HELP' }]` on that 8th pulse, resets the character and enters a cooldown. Further pulses in the burst are swallowed, and the next letter decodes normally after the burst ends. So 8 or more knocks in one group means HELP, and a row of 6 (commands) is the largest valid row.
+- Default timings (constructor defaults, which adapt by EMA): knock interval 200 ms, group pause 600 ms, letter pause 1800 ms. Derived thresholds: inter-group = (200 + 600) / 2 = 400 ms, inter-letter = (600 + 1800) / 2 = 1200 ms. A gap under 400 ms continues the current group, a gap from 400 ms up to under 1200 ms separates row from column, and a gap of 1200 ms or more ends the letter.
+- A 500 ms pause between row and column is at or above 400 ms and below 1200 ms, so with the default timings it does separate the groups. Intra-group gaps of 200 ms are under 400 ms and under 600 ms, so they are both one group for the decoder and "quick" for the old Help rule. No discrepancy with the 500 ms test pause.
+
 This keeps `YesNoDecoder`/`Scanner` untouched in their own test suites and adds one conditional branch each.
 
 ### 7. `SpellScreen` / Tap_Grid (R13)
@@ -284,10 +297,16 @@ For any sequence of Knock_Events delivered to the `SignalRouter` while the activ
 
 **Validates: Requirements 10.2**
 
+### Property 12: With Tap_Spelling on, Help is raised only by a group of 8 or more knocks
+
+For any sequence of tap-code letters and row-6 commands, each knocked as a row group and a column group with intra-group gaps of 200 ms (under 400 ms, so also under 600 ms), a pause of 500 ms between the groups and a letter pause of at least 1200 ms between symbols, the `SignalRouter` on the Spell screen with Tap_Spelling on SHALL NOT raise Help. A group of 8 or more knocks with the same intra-group gaps SHALL raise Help exactly once.
+
+**Validates: Requirements 13.9, 13.10, 13.11**
+
 ## Testing Strategy
 
 **Unit tests** (example-based, next to each new file): Settings defaults (1.2, 4.2), toggle on/off → status transitions (1.3–1.6, 2.1–2.4), i18n key presence for every new string in both `en.json`/`ro.json` (6.1), error-reason → message mapping (6.2–6.4), `MicrophoneAdapter` call shape with AEC/NS/AGC false via a mocked `getUserMedia` (7.2), rAF-driven read cadence (7.3), track cleanup on stop/unmount (1.5, 1.6, 7.4), suspended-context handling with the fake adapter (resume succeeds at once; stays suspended, message shown, first `keydown` or `pointerdown` resumes, listeners removed and message cleared; `stop()` while waiting removes listeners), en and ro `knock.needsGesture` strings present, RMS Level computed over a 2048-sample buffer, Test_Hook installed only when `VITE_KNOCK_TEST_HOOK=1` and absent from the deploy bundle (7.5, 7.6), router wiring for yesno/phrases/spell screens (9.1–9.4, 10.1, 13.1, 13.2, 13.6, 13.7), Tap_Spelling and knock settings persistence round trip (1.7, 4.5, 13.8), Help_Alarm raised from the detector across screens (11.3).
 
-**Property tests** (fast-check, `src/core/knock/knock-detector.property.test.ts` and `src/core/commands/help-knock-detector.property.test.ts`, 100–200 runs, under 2 s each, seed printed on failure, clock values passed as plain numbers — no real timers): Properties 1–10 above. Property 11 is tested as a `SignalRouter` unit/property test in `src/app/signal-router.test.ts` using the router's existing fake decoders.
+**Property tests** (fast-check, `src/core/knock/knock-detector.property.test.ts` and `src/core/commands/help-knock-detector.property.test.ts`, 100–200 runs, under 2 s each, seed printed on failure, clock values passed as plain numbers — no real timers): Properties 1–10 above. Property 11 is tested as a `SignalRouter` unit/property test in `src/app/signal-router.test.ts` using the router's existing fake decoders. Property 12 (optional, group 9) uses the real `TapDecoder` and the router's help callback in `src/app/signal-router.tap-help.property.test.ts`.
 
 All new pure logic stays in `src/core`, consistent with the "pure core" architecture rule; `src/sensors/knock.ts` and `src/sensors/microphone.ts` are the only places touching the microphone, both behind interfaces fakeable in tests, matching `switch.ts`'s pattern. No new dependencies: Web Audio `AnalyserNode` is a platform API, reusing the existing `AudioContextLike` abstraction from `src/output/audio-types.ts`.

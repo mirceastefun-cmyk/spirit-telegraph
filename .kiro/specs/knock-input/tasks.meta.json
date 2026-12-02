@@ -372,6 +372,11 @@
         "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
         "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
         "timestamp": 1796229920174
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234689168
       }
     ],
     "7.7 Enable the test hook for e2e builds only": [
@@ -523,6 +528,115 @@
         "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
         "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
         "timestamp": 1796229010595
+      }
+    ],
+    "9.1 Add the Tap_Spelling setting and toggle": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234679491
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234689234
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234837527
+      }
+    ],
+    "9.2 Route knock events to `TapDecoder` on the Spell screen": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234680714
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234875877
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235150328
+      }
+    ],
+    "9.3 Build the `TapGrid` component": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234681490
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234888938
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235151316
+      }
+    ],
+    "9.4 Show the grid on `SpellScreen` and feed the composer": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234682496
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235185537
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235400100
+      }
+    ],
+    "9.5 Write tests for tap-code spelling": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234683503
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235431147
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235930597
+      }
+    ],
+    "9.6 Write property test for Help with tap spelling on": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234683753
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235433062
+      },
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796235930695
+      }
+    ],
+    "9. Optional: tap-code spelling with the 5×5 grid (skip this whole group if time runs out)": [
+      {
+        "executionId": "71408bdf-aa1a-4c40-b9ac-001199414e9d",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796234837579
       }
     ]
   }

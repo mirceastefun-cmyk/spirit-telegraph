@@ -2,7 +2,7 @@
 
 ## Introduction
 
-`knock-input` adds the Knock channel to the Spirit Telegraph App. The microphone listens for knocks on a table or a bed rail, and each knock becomes one `pulse` SignalEvent with `source: 'knock'` and `channel: 0`. The existing Signal_Router sends those events to the existing `YesNoDecoder` (1 knock = YES, 2 knocks = NO), to the Phrase_Board (a knock acts like a switch press), to a new pure Help_Knock_Detector (8 or more quick knocks raise the Help_Alarm on every Screen) and, in the final optional requirement, to the existing `TapDecoder` for tap-code spelling.
+`knock-input` adds the Knock channel to the Spirit Telegraph App. The microphone listens for knocks on a table or a bed rail, and each knock becomes one `pulse` SignalEvent with `source: 'knock'` and `channel: 0`. The existing Signal_Router sends those events to the existing `YesNoDecoder` (1 knock = YES, 2 knocks = NO), to the Phrase_Board (a knock acts like a switch press), to a new pure Help_Knock_Detector (8 or more quick knocks raise the Help_Alarm on every Screen, except the Spell_Screen with Tap_Spelling on, where the TapDecoder's HELP command does it) and, in the final optional requirement, to the existing `TapDecoder` for tap-code spelling.
 
 The feature reuses the `signal-core` types and the `speak-app` Signal_Router, Answer_Bus, Spell_Bus, Store, Settings_Panel, Storage_Adapter, Help_Alarm and the English and Romanian i18n files. It does not redefine them. Audio is analysed on the device and is never recorded, stored or sent anywhere.
 
@@ -184,10 +184,11 @@ Out of scope: Blink input, recording or playback of microphone audio, and end-to
 
 1. WHEN the Help_Knock_Detector receives 8 or more consecutive Knock_Events with each gap between consecutive knocks under 600 ms, THE Help_Knock_Detector SHALL report the Help_Knock_Rule as met.
 2. WHEN a gap between consecutive Knock_Events is 600 ms or more, THE Help_Knock_Detector SHALL restart the count at 1 with the later Knock_Event.
-3. WHEN the Help_Knock_Detector reports the Help_Knock_Rule as met, THE Signal_Router SHALL raise the Help_Alarm on every Screen.
+3. WHEN the Help_Knock_Detector reports the Help_Knock_Rule as met, THE Signal_Router SHALL raise the Help_Alarm on every Screen, except on the Spell_Screen while Tap_Spelling is on (see Requirement 13).
 4. WHEN the Help_Alarm is raised from Knock_Events, THE Help_Alarm SHALL use the same audible and visual alarm, with at most 3 flashes per second, as for a switch.
 5. THE Help_Knock_Detector SHALL be a pure function of the Knock_Events and their timestamps, with no timers and no `Date.now()`.
 6. WHEN the user answers Yes or No with 1 or 2 knocks, THE Signal_Router SHALL leave the Help_Alarm off.
+7. WHILE the Spell_Screen is active and Tap_Spelling is off, THE Signal_Router SHALL keep applying the Help_Knock_Rule to Knock_Events as on every other Screen.
 
 ### Requirement 12: Core property tests
 
@@ -216,3 +217,7 @@ Out of scope: Blink input, recording or playback of microphone audio, and end-to
 6. WHEN the TapDecoder returns a character, THE Spell_Screen SHALL append the character to the Composer buffer and update the Suggestion_List.
 7. WHILE the Spell_Screen is active and Tap_Spelling is enabled, THE Signal_Router SHALL deliver the TapDecoder `tick` with the clock time.
 8. WHERE Tap_Spelling is enabled, THE Storage_Adapter SHALL persist the Tap_Spelling setting.
+9. WHILE the Spell_Screen is active and Tap_Spelling is enabled, THE Signal_Router SHALL NOT apply the Help_Knock_Rule to Knock_Events, because a row group and a column group separated by a short pause (for example T = 4+4, Y = 5+4, Z = 5+5, SPEAK = 6+3) add up to 8 or more knocks with gaps under 600 ms.
+10. WHILE the Spell_Screen is active and Tap_Spelling is enabled, WHEN the TapDecoder returns the HELP command (8 or more knocks in one group), THE Signal_Router SHALL raise the Help_Alarm through the same `openHelp` action as the Help_Knock_Rule.
+11. WHILE the Spell_Screen is active and Tap_Spelling is enabled, THE Signal_Router SHALL NOT publish the HELP command on the Spell_Bus as a spelled character or command.
+12. WHEN the active Screen is not the Spell_Screen, or the Spell_Screen is active with Tap_Spelling off, THE Signal_Router SHALL keep using the Help_Knock_Rule of Requirement 11 unchanged.
