@@ -55,6 +55,10 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added 7 unit tests for calibrationResult covering equal, unsorted, even-length, clamping and .5 rounding; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.3 |
 | 2026-12-02 | IDE | Specs | Added setCalibrating to the signal router so calibration presses bypass the decoder, long-hold detector and scanner; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.4 |
 | 2026-12-02 | IDE | Specs | Added three unit tests for router calibrating mode, covering bypass at any press length and resumed decoding; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.5 |
+| 2026-12-02 | IDE | Specs | Added subscribeVoicesChanged to the speech adapter and its fakes. | `speak-fixes` task 9.1 |
+| 2026-12-02 | IDE | Specs | Added the candle favicon and linked it in index.html. | `speak-fixes` task 10.1 |
+| 2026-12-02 | IDE | Specs | Implemented the useVoices hook. | `speak-fixes` task 9.2 |
+| 2026-12-02 | IDE | Specs | Wrote unit tests for the favicon and index.html; tsc rejected the node:fs, node:path and process imports because there are no node types, so the test now uses raw imports. | `speak-fixes` task 10.2 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
