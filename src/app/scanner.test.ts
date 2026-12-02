@@ -35,13 +35,23 @@ describe('Scanner', () => {
     expect(s.getIndex()).toBe(1);
   });
 
-  it('ignores up and pulse events', () => {
+  it('ignores up events', () => {
     const s = new Scanner({ count: 2, intervalMs: 1000 });
     const selected = vi.fn();
     s.onSelect(selected);
     s.feed(up(0));
-    s.feed({ type: 'pulse', t: 0, source: 'switch', channel: 0 });
     expect(selected).not.toHaveBeenCalled();
+  });
+
+  it('a knock pulse selects the highlighted item and restarts the scan', () => {
+    const s = new Scanner({ count: 3, intervalMs: 1000 });
+    const selected = vi.fn();
+    s.onSelect(selected);
+    s.tick(0);
+    s.tick(1000);
+    s.feed({ type: 'pulse', t: 1100, source: 'knock', channel: 0 });
+    expect(selected).toHaveBeenCalledWith(1);
+    expect(s.getIndex()).toBe(0);
   });
 
   it('pause stops the highlight and resume restarts the interval', () => {

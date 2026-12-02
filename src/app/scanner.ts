@@ -132,7 +132,12 @@ export class Scanner {
    * listeners. Other events are ignored. Implements speak-app R10.4, R10.5, R10.14
    */
   feed(event: SignalEvent): void {
-    if (event.type !== 'down' || this.blocked || this.count === 0) return;
+    if (
+      (event.type !== 'down' && event.type !== 'pulse') ||
+      this.blocked ||
+      this.count === 0
+    )
+      return;
     const selected = this.index;
     this.restart();
     this.selectListeners.forEach((l) => l(selected));
