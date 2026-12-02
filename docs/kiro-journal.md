@@ -77,6 +77,7 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added unit tests that show the voice notice on the Spell, Yes/No and Phrase screens when no voice matches and hide it after voices load; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 9.6 |
 | 2026-12-02 | IDE | Specs | Added Playwright axe and keyboard checks for the Spell screen, Settings panel and Calibration view; I moved the TelegraphKey earlier in the DOM so the tab order is key, Calibrate button, suggestions. | `speak-fixes` task 11.2 |
 | 2026-12-02 | IDE | Specs | Checkpoint run: lint, 481 tests and tsc all passed with no fixes needed. | `speak-fixes` task 7 |
+| 2026-12-02 | IDE | Specs | Final checkpoint: 481 unit tests, lint, tsc, build and 16 Playwright tests all passed with no failures to fix. | `speak-fixes` task 12 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
