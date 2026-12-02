@@ -43,6 +43,8 @@ const settingsArb: fc.Arbitrary<Settings> = fc.record({
   alarmVolume: fc.double({ min: 0, max: 1, noNaN: true }),
   twoSwitchMode: fc.boolean(),
   largeText: fc.boolean(),
+  knockEnabled: fc.boolean(),
+  knockSensitivity: fc.constantFrom('low', 'medium', 'high'),
 }) as fc.Arbitrary<Settings>;
 
 describe('storage adapter', () => {

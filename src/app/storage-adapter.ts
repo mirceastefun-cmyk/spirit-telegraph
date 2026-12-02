@@ -6,6 +6,12 @@ import type { VocabEntry } from '@/core/prediction/suggestion-engine';
 
 export const STORAGE_PREFIX = 'spirit-telegraph.';
 
+/**
+ * Knock sensitivity. Defined locally until src/core/knock/knock-detector.ts exists;
+ * then replace with `import type { Sensitivity } from '@/core/knock/knock-detector'`.
+ */
+export type KnockSensitivity = 'low' | 'medium' | 'high';
+
 export interface Settings {
   theme: 'seance' | 'daylight' | 'auto';
   uiLanguage: 'en' | 'ro';
@@ -21,6 +27,10 @@ export interface Settings {
   alarmVolume: number;
   twoSwitchMode: boolean;
   largeText: boolean;
+  /** Implements knock-input R1.2 */
+  knockEnabled: boolean;
+  /** Implements knock-input R4.2 */
+  knockSensitivity: KnockSensitivity;
 }
 
 export interface Phrase {
@@ -54,6 +64,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   alarmVolume: 0.7,
   twoSwitchMode: false,
   largeText: false,
+  knockEnabled: false,
+  knockSensitivity: 'medium',
 };
 
 export const DEFAULT_PHRASES: readonly Phrase[] = [
@@ -131,6 +143,8 @@ export function sanitiseSettings(raw: unknown): Settings | null {
     alarmVolume: range('alarmVolume'),
     twoSwitchMode: bool(raw.twoSwitchMode, d.twoSwitchMode),
     largeText: bool(raw.largeText, d.largeText),
+    knockEnabled: bool(raw.knockEnabled, d.knockEnabled),
+    knockSensitivity: pick(raw.knockSensitivity, ['low', 'medium', 'high'], d.knockSensitivity),
   };
 }
 
