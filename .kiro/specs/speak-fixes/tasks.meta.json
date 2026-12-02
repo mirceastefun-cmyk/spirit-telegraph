@@ -194,6 +194,432 @@
         "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
         "timestamp": 1796221642251
       }
+    ],
+    "6.1 Add calibration strings to both locale files": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030067
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222447308
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222559241
+      }
+    ],
+    "6.2 Create the `CalibrationView` component": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030140
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222566011
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222663869
+      }
+    ],
+    "6.3 Write unit tests for `CalibrationView`": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030195
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222670091
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222881861
+      }
+    ],
+    "6.4 Wire calibration state through `useSignalInput` and `App`": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030242
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222670159
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222882392
+      }
+    ],
+    "6.5 Add the Calibrate_Button to the Settings panel and Spell screen": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030314
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223017659
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223122301
+      }
+    ],
+    "6.6 Write integration tests for the calibration flow": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030361
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223340551
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223635961
+      }
+    ],
+    "7. Checkpoint - Calibration": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030417
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224038996
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224250353
+      }
+    ],
+    "8.1 Add kept-suggestion strings to both locale files": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030469
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222566477
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222663389
+      }
+    ],
+    "8.2 Capture Kept_Suggestions on Auto_Space": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030517
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222670217
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222882961
+      }
+    ],
+    "8.3 Handle accept, next and clear for Kept_Suggestions": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030562
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222892295
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223013150
+      }
+    ],
+    "8.4 Announce Kept_Suggestions changes": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030608
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223129263
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223202952
+      }
+    ],
+    "8.5 Write unit tests for kept suggestions": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030656
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223340651
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223635825
+      }
+    ],
+    "9.1 Add `subscribeVoicesChanged` to the speech adapter and fakes": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030702
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222038580
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222121589
+      }
+    ],
+    "9.2 Implement `useVoices`": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030753
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222135420
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222356469
+      }
+    ],
+    "9.3 Write unit tests for `useVoices`": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030798
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222361745
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222439585
+      }
+    ],
+    "9.5 Use `useVoices` in all screens and the Settings panel": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030843
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223207064
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223335237
+      }
+    ],
+    "9.6 Write unit tests for the Voice_Notice on each screen": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030890
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223642543
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224028879
+      }
+    ],
+    "10.1 Add the candle favicon and link it in `index.html`": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030936
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222038720
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222122084
+      }
+    ],
+    "10.2 Write unit tests for the favicon and `index.html`": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222030989
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222135530
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222356920
+      }
+    ],
+    "10.3 Write the favicon e2e test for the base path": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222031038
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222361818
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222440042
+      }
+    ],
+    "11.1 Write the locale key-set and diacritics test": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222031085
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223642603
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224028106
+      }
+    ],
+    "11.2 Write Playwright axe and keyboard checks": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222031130
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223642657
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224029497
+      }
+    ],
+    "12. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222031176
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224253827
+      },
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224364029
+      }
+    ],
+    "10. Favicon": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796222440098
+      }
+    ],
+    "8. Kept suggestions": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223635905
+      }
+    ],
+    "6. Calibration UI": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796223636009
+      }
+    ],
+    "9. Voices hook": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224028926
+      }
+    ],
+    "11. i18n and accessibility checks": [
+      {
+        "executionId": "0e13127a-f8fe-48e1-9a2f-8d6f893da2da",
+        "chatSessionId": "sess_cc5c72a8-0731-4aff-8483-c65908e8863f",
+        "timestamp": 1796224029542
+      }
     ]
   }
 }

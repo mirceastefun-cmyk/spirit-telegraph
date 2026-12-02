@@ -113,38 +113,38 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(speak): property test for calibration bypass (speak-fixes task 5.6)`
     - **Validates: Requirements 1.16**
 
-- [ ] 6. Calibration UI
-  - [ ] 6.1 Add calibration strings to both locale files
+- [x] 6. Calibration UI
+  - [x] 6.1 Add calibration strings to both locale files
     - Add `calibration.open`, `calibration.instruction`, `calibration.progressPrefix`, `calibration.result` (with `{0}`) and `calibration.cancel` to `en.json` and `ro.json`.
     - Commit: `feat(i18n): calibration strings in en and ro (speak-fixes task 6.1)`
     - _Requirements: 1.15, 1.20, 6.1, 6.2, 6.3, 6.4, 6.6_
 
-  - [ ] 6.2 Create the `CalibrationView` component
+  - [x] 6.2 Create the `CalibrationView` component
     - Create `src/app/CalibrationView.tsx`: instruction, text progress "n / 5", `aria-live="polite"` announcer, Cancel button (at least 96 px tall), Escape to cancel, no time limit, no animation.
     - It records `up.t - down.t` for every press from `onSignal`, announces progress after each press, and on the 5th calls `onComplete(durations)`.
     - Add a local `interpolate(template, value)` helper that replaces `{0}`. Do not change `t()`.
     - Commit: `feat(calibration): CalibrationView component (speak-fixes task 6.2)`
     - _Requirements: 1.15, 1.16, 1.17, 1.18, 1.20, 1.21, 1.22, 1.23, 5.3, 5.6, 5.7, 5.8, 6.4_
 
-  - [ ] 6.3 Write unit tests for `CalibrationView`
+  - [x] 6.3 Write unit tests for `CalibrationView`
     - File: `src/app/CalibrationView.test.tsx`: instruction text and 0 / 5 count; each press updates count and announcer; any duration counts; fifth press calls `onComplete` with 5 durations; Escape and Cancel call `onCancel`; no timeout; Romanian result text contains N.
     - Commit: `test(calibration): CalibrationView behaviour (speak-fixes task 6.3)`
     - _Requirements: 1.15, 1.16, 1.17, 1.20, 1.21, 1.22, 1.23, 6.4_
 
-  - [ ] 6.4 Wire calibration state through `useSignalInput` and `App`
+  - [x] 6.4 Wire calibration state through `useSignalInput` and `App`
     - In `use-signal-input.ts` expose `startCalibration` and `endCalibration`, which call `router.setCalibrating`.
     - In `src/app/App.tsx` own the `CalibrationState`, compute `blocked` so key events still flow during calibration, mount `CalibrationView`, and on completion call `updateSettings({ typingSpeedMs: calibrationResult(presses) })`.
     - On completion or cancel, call `endCalibration` and return focus to the Calibrate_Button that started it.
     - Commit: `feat(calibration): App-level calibration flow (speak-fixes task 6.4)`
     - _Requirements: 1.16, 1.19, 1.21, 1.22, 1.24_
 
-  - [ ] 6.5 Add the Calibrate_Button to the Settings panel and Spell screen
+  - [x] 6.5 Add the Calibrate_Button to the Settings panel and Spell screen
     - Settings: button next to the Speed_Control. Spell screen: 96 px tall button placed in tab order after the Telegraph_Key and before the Suggestion_List.
     - Both capture a focus-return ref and request calibration from `App`.
     - Commit: `feat(calibration): Calibrate buttons on Settings and Spell screens (speak-fixes task 6.5)`
     - _Requirements: 1.13, 1.14, 1.24, 5.1, 5.2, 5.3, 5.4, 5.10_
 
-  - [ ] 6.6 Write integration tests for the calibration flow
+  - [x] 6.6 Write integration tests for the calibration flow
     - `src/app/SettingsPanel.test.tsx` and `src/app/App.test.tsx`: Calibrate_Button opens the view; five presses set `typingSpeedMs` to the median and announce "Your dot is N ms"; presses are not decoded; Escape and Cancel leave the speed unchanged; focus returns to the starting button; Settings entry point works.
     - Commit: `test(calibration): end-to-end calibration flow in jsdom (speak-fixes task 6.6)`
     - _Requirements: 1.13, 1.14, 1.15, 1.16, 1.19, 1.20, 1.21, 1.22, 1.24_
@@ -156,34 +156,34 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(calibration): property tests for result and announcement (speak-fixes task 6.7)`
     - **Validates: Requirements 1.19, 1.20**
 
-- [ ] 7. Checkpoint - Calibration
+- [x] 7. Checkpoint - Calibration
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Kept suggestions
-  - [ ] 8.1 Add kept-suggestion strings to both locale files
+- [x] 8. Kept suggestions
+  - [x] 8.1 Add kept-suggestion strings to both locale files
     - Add `suggest.kept.shown` and `suggest.kept.cleared` to `en.json` and `ro.json`.
     - Commit: `feat(i18n): kept suggestion announcements in en and ro (speak-fixes task 8.1)`
     - _Requirements: 2.9, 6.1, 6.2, 6.3, 6.6_
 
-  - [ ] 8.2 Capture Kept_Suggestions on Auto_Space
+  - [x] 8.2 Capture Kept_Suggestions on Auto_Space
     - In `src/app/SpellScreen.tsx` add `kept` state `{ words, selected }`. On the `word-completed` event, compute `suggest(e.word, ...)` and store it with the current selected index.
     - Pass `kept ? kept.words : suggestions` and the matching selected index to `SuggestionList`. No time limit.
     - Commit: `feat(spell): keep finished word suggestions after auto-space (speak-fixes task 8.2)`
     - _Requirements: 2.1, 2.2, 2.7_
 
-  - [ ] 8.3 Handle accept, next and clear for Kept_Suggestions
+  - [x] 8.3 Handle accept, next and clear for Kept_Suggestions
     - ACCEPT_SUGGESTION with `kept`: remove the trailing space, `replaceCurrentWord(kept.words[kept.selected])`, re-apply a space, record in Personal_Vocabulary, clear `kept`. With nothing to accept, leave the draft unchanged.
     - NEXT_SUGGESTION with `kept`: `selected = (selected + 1) % words.length`.
     - Any other Decoded_Symbol clears `kept`.
     - Commit: `feat(spell): accept, cycle and clear kept suggestions (speak-fixes task 8.3)`
     - _Requirements: 2.3, 2.4, 2.5, 2.6, 2.8_
 
-  - [ ] 8.4 Announce Kept_Suggestions changes
+  - [x] 8.4 Announce Kept_Suggestions changes
     - Add a visually hidden `aria-live="polite"` paragraph in `SpellScreen.tsx`. Announce `suggest.kept.shown` on null to present and `suggest.kept.cleared` on present to null.
     - Commit: `feat(spell): announce kept suggestions state (speak-fixes task 8.4)`
     - _Requirements: 2.9_
 
-  - [ ] 8.5 Write unit tests for kept suggestions
+  - [x] 8.5 Write unit tests for kept suggestions
     - Extend `src/app/SpellScreen.test.tsx`: "HI" + Auto_Space + ACCEPT_SUGGESTION gives the suggestion plus one space; NEXT_SUGGESTION moves and wraps; BACKSPACE clears; ACCEPT with nothing leaves the draft; announcer text in English and Romanian.
     - Commit: `test(spell): kept suggestions behaviour (speak-fixes task 8.5)`
     - _Requirements: 2.3, 2.4, 2.5, 2.6, 2.8, 2.9, 2.10, 2.11_
@@ -198,19 +198,19 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(spell): property tests for kept suggestions (speak-fixes task 8.6)`
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.8**
 
-- [ ] 9. Voices hook
-  - [ ] 9.1 Add `subscribeVoicesChanged` to the speech adapter and fakes
+- [x] 9. Voices hook
+  - [x] 9.1 Add `subscribeVoicesChanged` to the speech adapter and fakes
     - In `src/output/speech.ts` add `subscribeVoicesChanged(listener): () => void` to `SpeechAdapter`, the browser adapter (no-op unsubscribe when unsupported) and any generic adapter.
     - Create `src/app/test-fakes/speech.ts` with `createFakeSpeechAdapter` (`setVoices`, `fireVoicesChanged`, listener set). Add the method to the existing local fakes so they still type-check.
     - Commit: `feat(speech): subscribeVoicesChanged on SpeechAdapter and fakes (speak-fixes task 9.1)`
     - _Requirements: 3.2, 3.3, 3.10_
 
-  - [ ] 9.2 Implement `useVoices`
+  - [x] 9.2 Implement `useVoices`
     - Create `src/app/use-voices.ts`: subscribe in an effect keyed on `speech`, re-render on change, read `voicesFor(lang)` on each render, return `{ voices, noVoice }`. Unsubscribe on unmount.
     - Commit: `feat(speak): useVoices hook (speak-fixes task 9.2)`
     - _Requirements: 3.1, 3.2, 3.3, 3.8_
 
-  - [ ] 9.3 Write unit tests for `useVoices`
+  - [x] 9.3 Write unit tests for `useVoices`
     - File: `src/app/use-voices.test.tsx` with the fake adapter: empty list gives `noVoice`; `fireVoicesChanged` after adding a voice clears it; unmount leaves 0 listeners; language change recomputes.
     - Commit: `test(speak): useVoices hook behaviour (speak-fixes task 9.3)`
     - _Requirements: 3.2, 3.3, 3.8, 3.10_
@@ -221,47 +221,47 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(speak): property test for useVoices (speak-fixes task 9.4)`
     - **Validates: Requirements 3.1, 3.2, 3.8**
 
-  - [ ] 9.5 Use `useVoices` in all screens and the Settings panel
+  - [x] 9.5 Use `useVoices` in all screens and the Settings panel
     - Replace the `isSupported() && !hasVoiceFor(...)` checks in `SpellScreen.tsx`, `YesNoScreen.tsx` and `PhraseBoard.tsx` with `useVoices`. Each shows the Voice_Notice with `role="status"` and text.
     - Replace the private `voiceschanged` effect in `SettingsPanel.tsx` with `useVoices`.
     - Commit: `fix(speak): shared voice notice via useVoices on all screens (speak-fixes task 9.5)`
     - _Requirements: 3.4, 3.5, 3.6, 3.7, 3.9_
 
-  - [ ] 9.6 Write unit tests for the Voice_Notice on each screen
+  - [x] 9.6 Write unit tests for the Voice_Notice on each screen
     - Extend `SpellScreen.test.tsx`, `YesNoScreen.test.tsx` and `PhraseBoard.test.tsx`: notice shows with no matching voice and disappears after `fireVoicesChanged` adds one.
     - Commit: `test(speak): voice notice on Spell, Yes/No and Phrase screens (speak-fixes task 9.6)`
     - _Requirements: 3.5, 3.6, 3.7, 3.11_
 
-- [ ] 10. Favicon
-  - [ ] 10.1 Add the candle favicon and link it in `index.html`
+- [x] 10. Favicon
+  - [x] 10.1 Add the candle favicon and link it in `index.html`
     - Create `public/favicon.svg` (`viewBox="0 0 16 16"`, candle body and distinct flame, only Seance_Palette hex values, no script, external reference, image or animation).
     - Add `<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />` to `index.html`.
     - Commit: `feat(pwa): candle favicon (speak-fixes task 10.1)`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.8, 4.9_
 
-  - [ ] 10.2 Write unit tests for the favicon and `index.html`
+  - [x] 10.2 Write unit tests for the favicon and `index.html`
     - File: `src/app/favicon.test.ts`. It must live under `src/` because `vitest.config.ts` only includes `src/**/*.test.ts(x)` and `data/**/*.test.ts`, so a test in `public/` would never run (it would also be copied into `dist/`). Read `public/favicon.svg` and `index.html` with `node:fs` relative to the repo root (`process.cwd()`). Assert `viewBox`; no `<script`, `<image`, `<animate`, `http` hrefs; all colours in the Seance_Palette; `index.html` has the icon link.
     - Commit: `test(pwa): favicon file and link checks (speak-fixes task 10.2)`
     - _Requirements: 4.2, 4.3, 4.5, 4.8, 4.9_
 
-  - [ ] 10.3 Write the favicon e2e test for the base path
+  - [x] 10.3 Write the favicon e2e test for the base path
     - File: `tests/e2e/favicon.spec.ts`: built `dist/index.html` references `/spirit-telegraph/favicon.svg` and the preview server returns 200 for it.
     - Commit: `test(e2e): favicon resolves under base path (speak-fixes task 10.3)`
     - _Requirements: 4.6, 4.7_
 
-- [ ] 11. i18n and accessibility checks
-  - [ ] 11.1 Write the locale key-set and diacritics test
+- [x] 11. i18n and accessibility checks
+  - [x] 11.1 Write the locale key-set and diacritics test
     - Add or extend a Vitest file in `src/i18n/`: key set of `en.json` equals key set of `ro.json`; every new speak-fixes key has a non-empty value in both; the Romanian calibration and speed strings use ă, â, î, ș, ț where required (examples).
     - Commit: `test(i18n): en and ro key parity for speak-fixes (speak-fixes task 11.1)`
     - **Property 18: The key set of the English and Romanian locale files is identical**
     - **Validates: Requirements 6.2, 6.5, 6.6**
 
-  - [ ] 11.2 Write Playwright axe and keyboard checks
+  - [x] 11.2 Write Playwright axe and keyboard checks
     - File: `tests/e2e/speak-fixes.a11y.spec.ts`: axe has no violations on the Spell screen, Settings panel and Calibration view; Tab order is Telegraph_Key, Calibrate_Button, Suggestion_List; a keyboard-only calibration with Space completes.
     - Commit: `test(e2e): axe and keyboard checks for speak-fixes (speak-fixes task 11.2)`
     - _Requirements: 5.1, 5.4, 5.8, 5.9, 5.10_
 
-- [ ] 12. Final checkpoint - Ensure all tests pass
+- [x] 12. Final checkpoint - Ensure all tests pass
   - Run `npm test`, `npm run lint`, `npm run build` and `npm run test:e2e`. Ensure all pass, ask the user if questions arise.
 
 ## Notes
