@@ -139,13 +139,14 @@ describe("App shell", () => {
 });
 
 describe("Caregiver view keeps the switch live (R6.10)", () => {
-  it("keeps focus on the Telegraph_Key; close stays reachable by Shift+Tab, Escape and pointer", async () => {
+  it("keeps focus on the Telegraph_Key; close stays reachable by Tab, Escape and pointer", async () => {
     const user = userEvent.setup();
     render(<App />);
     const key = screen.getByRole("button", { name: en["key.label"] });
     await user.click(screen.getByRole("button", { name: "Caregiver view" }));
     expect(document.activeElement).toBe(key);
-    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    // The Telegraph_Key precedes the screen content in the DOM (speak-fixes R5.10).
+    await user.keyboard("{Tab}");
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Close caregiver view" }),
     );

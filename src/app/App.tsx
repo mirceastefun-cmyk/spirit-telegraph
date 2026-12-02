@@ -317,6 +317,11 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
             className="app-panel"
           >
             <h2>{current ? t(lang, current.title) : ""}</h2>
+            {/* Before the screen content so Tab reaches the key first (speak-fixes R5.10). */}
+            <TelegraphKey
+              keyRef={telegraphKeyRef}
+              label={t(lang, "key.label")}
+            />
             {active === "spell" ? (
               <SpellScreen
                 bus={spellBus}
@@ -340,10 +345,6 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
                 onEditingChange={setEditingPhrases}
               />
             )}
-            <TelegraphKey
-              keyRef={telegraphKeyRef}
-              label={t(lang, "key.label")}
-            />
           </section>
         </main>
       </div>

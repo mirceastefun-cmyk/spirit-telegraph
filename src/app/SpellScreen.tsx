@@ -139,7 +139,7 @@ export function SpellScreen({
 
   // R6.10: in Caregiver_View focus stays on the Telegraph_Key (kept mounted under the
   // overlay) so the switch sensor still sees Space and Enter. The close control stays
-  // reachable with Shift+Tab, Escape and the pointer.
+  // reachable with Tab, Escape and the pointer.
   useEffect(() => {
     if (caregiver) {
       const key = keyRef?.current;
