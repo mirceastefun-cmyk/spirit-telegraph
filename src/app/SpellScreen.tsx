@@ -122,6 +122,15 @@ export function SpellScreen({
     keptRef.current = value;
     setKeptState(value);
   }, []);
+  // Speak-fixes R2.9: announce when Kept_Suggestions appear or go away.
+  const [keptNote, setKeptNote] = useState<'shown' | 'cleared' | null>(null);
+  const keptPresent = kept !== null;
+  const wasKeptPresent = useRef(keptPresent);
+  useEffect(() => {
+    if (wasKeptPresent.current === keptPresent) return;
+    wasKeptPresent.current = keptPresent;
+    setKeptNote(keptPresent ? 'shown' : 'cleared');
+  }, [keptPresent]);
   const suggestions = useMemo(
     () => suggest(currentWordOf(buffer), wordListFor(speechLanguage), vocabulary),
     [buffer, speechLanguage, vocabulary],
@@ -368,6 +377,9 @@ export function SpellScreen({
         suggestions={kept ? kept.words : suggestions}
         selected={kept ? kept.selected : selected}
       />
+      <p className="visually-hidden" aria-live="polite" data-testid="kept-announcer">
+        {keptNote === null ? '' : t(lang, `suggest.kept.${keptNote}`)}
+      </p>
       <div className="spell-tools">
         <button
           type="button"
