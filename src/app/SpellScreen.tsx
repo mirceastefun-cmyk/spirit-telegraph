@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Composer } from '@/core/composer/composer';
 import type { ComposerEvent } from '@/core/composer/composer';
-import { suggest } from '@/core/prediction/suggestion-engine';
+import { foldDiacritics, suggest } from '@/core/prediction/suggestion-engine';
 import type { SignalEvent } from '@/core/signal/signal-event';
 import type { Thresholds, Token } from '@/core/signal/types';
 import { t } from '@/i18n/t';
@@ -117,6 +117,8 @@ export function SpellScreen({
   const [kept, setKeptState] = useState<{
     words: string[];
     selected: number;
+    /** The finished word; recorded in the vocabulary only when another symbol clears the list. */
+    finished: string;
   } | null>(null);
   const keptRef = useRef(kept);
   const setKept = useCallback((value: typeof kept) => {
@@ -235,22 +237,32 @@ export function SpellScreen({
           break;
         case 'word-completed':
           // R11.17: a SPACE completes the word.
-          useAppStore.getState().recordWord(e.word);
-          // Speak-fixes R2.1, R2.2: keep the finished word's suggestions and selection.
+          // Speak-fixes R2.1, R2.2: keep the finished word's suggestions and selection,
+          // without the finished word itself. With a kept list the finished word is recorded
+          // only when another symbol clears it; accepting records the accepted word instead.
           {
-            const words = suggest(
+            const all = suggest(
               e.word,
               wordListFor(speechLanguage),
               useAppStore.getState().personalVocabulary,
-            );
-            setKept(words.length > 0 ? { words, selected: selectedRef.current } : null);
+              4,
+            ).slice(0, 3);
+            const own = foldDiacritics(e.word);
+            const words = all.filter((w) => foldDiacritics(w) !== own);
+            if (words.length > 0) {
+              const index = words.indexOf(all[selectedRef.current] ?? '');
+              setKept({ words, selected: Math.max(0, index), finished: e.word });
+            } else {
+              useAppStore.getState().recordWord(e.word);
+              setKept(null);
+            }
           }
           break;
         case 'suggestion-next': {
           const k = keptRef.current;
           if (k) {
             // Speak-fixes R2.5: cycle the kept suggestions, wrapping after the last.
-            setKept({ words: k.words, selected: (k.selected + 1) % k.words.length });
+            setKept({ ...k, selected: (k.selected + 1) % k.words.length });
             break;
           }
           const list = currentSuggestions();
@@ -268,12 +280,10 @@ export function SpellScreen({
             composer.apply({ kind: 'command', name: 'BACKSPACE' });
           }
           composer.replaceCurrentWord(upper);
-          const completed = composer.apply({ kind: 'space' });
-          for (const done of completed) handleEvent(done);
+          composer.apply({ kind: 'space' });
           setKept(null);
-          if (!completed.some((x) => x.type === 'word-completed')) {
-            useAppStore.getState().recordWord(upper);
-          }
+          // Only the accepted word is recorded.
+          useAppStore.getState().recordWord(upper);
           break;
         }
         default:
@@ -284,11 +294,19 @@ export function SpellScreen({
     const onTokens = (tokens: Token[]) => {
       for (const token of tokens) {
         if (dialogOpenRef.current) break;
-        // Speak-fixes R2.6: any other Decoded_Symbol clears the kept suggestions.
+        // Speak-fixes R2.6: letters, digits, punctuation and other commands clear the kept
+        // suggestions; a space token and the two suggestion commands do not.
         const keepsList =
-          token.kind === 'command' &&
-          (token.name === 'ACCEPT_SUGGESTION' || token.name === 'NEXT_SUGGESTION');
-        if (keptRef.current && !keepsList) setKept(null);
+          token.kind === 'space' ||
+          (token.kind === 'command' &&
+            (token.name === 'ACCEPT_SUGGESTION' ||
+              token.name === 'NEXT_SUGGESTION' ||
+              token.name === 'SPACE'));
+        const pending = keptRef.current;
+        if (pending && !keepsList) {
+          useAppStore.getState().recordWord(pending.finished);
+          setKept(null);
+        }
         setHint(token.kind === 'unknown');
         setNothing(false);
         addMark(SEPARATOR_MARK);
@@ -369,7 +387,7 @@ export function SpellScreen({
         type="button"
         className="app-button spell-calibrate"
         ref={calibrateRef}
-        onClick={() => requestCalibration(calibrateRef.current)}
+        onClick={() => requestCalibration(keyRef?.current ?? calibrateRef.current)}
       >
         {t(lang, 'calibration.open')}
       </button>

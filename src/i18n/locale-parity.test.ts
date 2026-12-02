@@ -38,7 +38,6 @@ describe('locale files (speak-fixes)', () => {
     expect(roMap['calibration.open']).toContain('ă');
     expect(roMap['calibration.instruction']).toContain('ă');
     expect(roMap['calibration.instruction']).toContain('î');
-    expect(roMap['calibration.instruction']).toContain('ș');
     expect(roMap['calibration.progressPrefix']).toContain('ă');
     expect(roMap['calibration.result']).toContain('ă');
     expect(roMap['calibration.cancel']).toContain('ă');

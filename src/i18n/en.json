@@ -48,7 +48,7 @@
   "settings.speedPreset.verySlow": "Very slow (400 ms)",
   "settings.speedPreset.current": "Current preset: {0}",
   "calibration.open": "Calibrate my speed",
-  "calibration.instruction": "Press the key 5 times at the speed you want to use",
+  "calibration.instruction": "Press the key 5 times with short presses, like dots, at a speed that feels comfortable.",
   "calibration.progressPrefix": "Presses received",
   "calibration.result": "Your dot is {0} ms",
   "calibration.cancel": "Cancel calibration",

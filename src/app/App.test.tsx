@@ -201,10 +201,13 @@ describe("Calibration flow (speak-fixes R1.13-R1.16, R1.19-R1.22, R1.24)", () =>
     );
     expect(useAppStore.getState().settings.typingSpeedMs).toBe(180);
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    await waitFor(() => expect(document.activeElement).toBe(opener), {
-      timeout: 4000,
-    });
-    expect(screen.queryByText(en["calibration.instruction"])).toBeNull();
+    const key = screen.getByRole("button", { name: en["key.label"] });
+    await waitFor(
+      () => expect(screen.queryByText(en["calibration.instruction"])).toBeNull(),
+      { timeout: 4000 },
+    );
+    expect(document.activeElement).toBe(key);
+    expect(document.activeElement).not.toBe(opener);
   });
 
   it('announces "Your dot is N ms" on the fifth press', async () => {
@@ -233,7 +236,7 @@ describe("Calibration flow (speak-fixes R1.13-R1.16, R1.19-R1.22, R1.24)", () =>
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
-  it("Escape leaves the speed unchanged and returns focus to the Calibrate_Button", async () => {
+  it("Escape leaves the speed unchanged and returns focus to the Telegraph_Key", async () => {
     const user = userEvent.setup();
     render(<App />);
     const opener = screen.getByRole("button", { name: en["calibration.open"] });
@@ -244,10 +247,15 @@ describe("Calibration flow (speak-fixes R1.13-R1.16, R1.19-R1.22, R1.24)", () =>
       DEFAULT_SETTINGS.typingSpeedMs,
     );
     expect(screen.queryByText(en["calibration.instruction"])).toBeNull();
-    await waitFor(() => expect(document.activeElement).toBe(opener));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: en["key.label"] }),
+      ),
+    );
+    expect(document.activeElement).not.toBe(opener);
   });
 
-  it("Cancel leaves the speed unchanged and returns focus to the Calibrate_Button", async () => {
+  it("Cancel leaves the speed unchanged and returns focus to the Telegraph_Key", async () => {
     const user = userEvent.setup();
     render(<App />);
     const opener = screen.getByRole("button", { name: en["calibration.open"] });
@@ -258,7 +266,21 @@ describe("Calibration flow (speak-fixes R1.13-R1.16, R1.19-R1.22, R1.24)", () =>
     expect(useAppStore.getState().settings.typingSpeedMs).toBe(
       DEFAULT_SETTINGS.typingSpeedMs,
     );
-    await waitFor(() => expect(document.activeElement).toBe(opener));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: en["key.label"] }),
+      ),
+    );
+    expect(document.activeElement).not.toBe(opener);
+  });
+
+  it("shows the plain calibration instruction in English and Romanian", () => {
+    expect(en["calibration.instruction"]).toBe(
+      "Press the key 5 times with short presses, like dots, at a speed that feels comfortable.",
+    );
+    expect(ro["calibration.instruction"]).toBe(
+      "Apas\u0103 cheia de 5 ori, scurt, ca pentru puncte, \u00eentr-un ritm comod.",
+    );
   });
 
   it("works from the Settings panel and focus returns to its Calibrate_Button", async () => {

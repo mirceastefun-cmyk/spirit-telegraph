@@ -31,7 +31,7 @@ afterEach(() => {
 describe('CalibrationView', () => {
   it('shows the instruction and a 0 / 5 count', () => {
     setup();
-    expect(screen.getByText('Press the key 5 times at the speed you want to use')).toBeTruthy();
+    expect(screen.getByText('Press the key 5 times with short presses, like dots, at a speed that feels comfortable.')).toBeTruthy();
     expect(screen.getByText(/Presses received: 0 \/ 5/)).toBeTruthy();
   });
 

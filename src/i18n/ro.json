@@ -48,7 +48,7 @@
   "settings.speedPreset.verySlow": "Foarte lent (400 ms)",
   "settings.speedPreset.current": "Presetare curentă: {0}",
   "calibration.open": "Calibrează-mi viteza",
-  "calibration.instruction": "Apasă tasta de 5 ori în ritmul pe care vrei să-l folosești",
+  "calibration.instruction": "Apasă cheia de 5 ori, scurt, ca pentru puncte, într-un ritm comod.",
   "calibration.progressPrefix": "Apăsări primite",
   "calibration.result": "Punctul tău este de {0} ms",
   "calibration.cancel": "Anulează calibrarea",

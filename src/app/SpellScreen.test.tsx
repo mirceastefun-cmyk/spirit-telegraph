@@ -421,10 +421,10 @@ describe('SpellScreen suggestions', () => {
 
   it('a SPACE token records the completed word and increments its count', () => {
     const s = setup();
-    s.tokens(char('H'), char('I'), { kind: 'space' });
-    expect(vocab()).toEqual([{ word: 'hi', useCount: 1 }]);
-    s.tokens(char('H'), char('I'), command('SPACE'));
-    expect(vocab()).toEqual([{ word: 'hi', useCount: 2 }]);
+    s.tokens(char('Q'), char('Q'), { kind: 'space' });
+    expect(vocab()).toEqual([{ word: 'qq', useCount: 1 }]);
+    s.tokens(char('Q'), char('Q'), command('SPACE'));
+    expect(vocab()).toEqual([{ word: 'qq', useCount: 2 }]);
   });
 });
 
@@ -497,6 +497,47 @@ describe('SpellScreen kept suggestions', () => {
     s.tokens(command('ACCEPT_SUGGESTION'));
     expect(useAppStore.getState().draft).toBe('');
     expect(announcer()).toBe('');
+  });
+
+  it('a second space token keeps the kept suggestions so ACCEPT_SUGGESTION still works', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space, command('NEXT_SUGGESTION'), space);
+    expect(listed()).toEqual(['ZEBRA', 'ZEPHYR', 'ZEAL']);
+    expect(selectedWord()).toContain('ZEPHYR');
+    s.tokens(command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('ZEPHYR ');
+  });
+
+  it('excludes the finished word itself from the kept list', () => {
+    useAppStore.setState({ personalVocabulary: [{ word: 'zeb', useCount: 9 }, { word: 'zebra', useCount: 5 }] });
+    const s = setup();
+    s.tokens(char('Z'), char('E'), char('B'), space);
+    expect(listed()).toEqual(['ZEBRA']);
+  });
+
+  it('records the finished word only when another symbol clears the kept list', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space);
+    expect(useAppStore.getState().personalVocabulary.some((v) => v.word === 'ze')).toBe(false);
+    s.tokens(char('Q'));
+    expect(useAppStore.getState().personalVocabulary.find((v) => v.word === 'ze')?.useCount).toBe(1);
+  });
+
+  it('records only the accepted word when a kept suggestion is accepted', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space, command('ACCEPT_SUGGESTION'));
+    const vocab = useAppStore.getState().personalVocabulary;
+    expect(vocab.some((v) => v.word === 'ze')).toBe(false);
+    expect(vocab.find((v) => v.word === 'zebra')?.useCount).toBe(6);
+  });
+
+  it('records the finished word right away when the kept list is empty', () => {
+    const s = setup();
+    s.tokens(char('Q'), char('Q'), space);
+    expect(useAppStore.getState().personalVocabulary).toEqual([{ word: 'qq', useCount: 1 }]);
   });
 
   it('announces in English and Romanian', () => {
