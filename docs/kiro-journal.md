@@ -62,6 +62,8 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added 5 unit tests for useVoices covering the empty list, voice changes, unmount cleanup and language changes; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 9.3 |
 | 2026-12-02 | IDE | Specs | Added the favicon e2e test that checks the built index.html and the preview server under the base path. | `speak-fixes` task 10.3 |
 | 2026-12-02 | IDE | Specs | Added the calibration strings to en.json and ro.json with Romanian diacritics; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 6.1 |
+| 2026-12-02 | IDE | Specs | Added the kept-suggestion announcement strings to en.json and ro.json; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 8.1 |
+| 2026-12-02 | IDE | Specs | Added the CalibrationView component for calibrating the typing speed. | `speak-fixes` task 6.2 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
