@@ -59,22 +59,22 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(speak): property tests for decoder replacement on speed change (speak-fixes task 2.4)`
     - **Validates: Requirements 1.10, 1.11, 1.12**
 
-- [ ] 3. Checkpoint - Typing speed and decoder
+- [x] 3. Checkpoint - Typing speed and decoder
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Speed control UI
-  - [ ] 4.1 Add speed control strings to both locale files
+- [x] 4. Speed control UI
+  - [x] 4.1 Add speed control strings to both locale files
     - Add `settings.typingSpeed`, `settings.speedPreset.fast`, `.normal`, `.slow`, `.verySlow` and `settings.speedPreset.current` to `src/i18n/en.json` and `src/i18n/ro.json`, with Romanian diacritics.
     - Commit: `feat(i18n): speed control strings in en and ro (speak-fixes task 4.1)`
     - _Requirements: 5.2, 5.5, 6.1, 6.2, 6.3, 6.6_
 
-  - [ ] 4.2 Add the Speed_Control and four preset buttons to the Settings panel
+  - [x] 4.2 Add the Speed_Control and four preset buttons to the Settings panel
     - In `src/app/SettingsPanel.tsx` reuse `NumberField` for 60 to 600 with a visible label and the "ms" unit.
     - Add four preset buttons (at least 48 px, 3 px focus ring). Show the current value in ms and the matching preset name as text.
     - Commit: `feat(settings-ui): speed control with presets (speak-fixes task 4.2)`
     - _Requirements: 1.2, 1.4, 1.5, 1.6, 5.1, 5.2, 5.4, 5.5_
 
-  - [ ] 4.3 Write unit tests for the Speed_Control
+  - [x] 4.3 Write unit tests for the Speed_Control
     - Extend `src/app/SettingsPanel.test.tsx`: shows current value and matching preset text; each preset sets its value; custom value shows no preset; out-of-range entry is clamped.
     - Commit: `test(settings-ui): speed control and presets (speak-fixes task 4.3)`
     - _Requirements: 1.2, 1.3, 1.5, 1.6, 5.2_

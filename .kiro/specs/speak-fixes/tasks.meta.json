@@ -84,6 +84,61 @@
         "chatSessionId": "sess_3cd97307-4c02-44d2-abdc-baa6609ebdce",
         "timestamp": 1796220848538
       }
+    ],
+    "3. Checkpoint - Typing speed and decoder": [
+      {
+        "executionId": "6c862db3-c147-4c8c-a2ee-2e73e874cc4c",
+        "chatSessionId": "sess_faf4fe45-2b11-412c-a4ad-3980ff99bec9",
+        "timestamp": 1796220922825
+      },
+      {
+        "executionId": "6c862db3-c147-4c8c-a2ee-2e73e874cc4c",
+        "chatSessionId": "sess_faf4fe45-2b11-412c-a4ad-3980ff99bec9",
+        "timestamp": 1796220953409
+      }
+    ],
+    "4.1 Add speed control strings to both locale files": [
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221005060
+      },
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221039335
+      }
+    ],
+    "4.2 Add the Speed_Control and four preset buttons to the Settings panel": [
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221039758
+      },
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221185458
+      }
+    ],
+    "4.3 Write unit tests for the Speed_Control": [
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221187835
+      },
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221263099
+      }
+    ],
+    "4. Speed control UI": [
+      {
+        "executionId": "6cf340ec-24cc-4afa-b3dd-3b16a3151377",
+        "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
+        "timestamp": 1796221263144
+      }
     ]
   }
 }
