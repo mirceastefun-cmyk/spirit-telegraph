@@ -44,6 +44,7 @@ function fakeSpeech(voices: VoiceInfo[] = VOICES, supported = true): FakeSpeech 
     isSupported: () => supported,
     voicesFor,
     hasVoiceFor: (lang) => voicesFor(lang).length > 0,
+    subscribeVoicesChanged: () => () => undefined,
   };
 }
 

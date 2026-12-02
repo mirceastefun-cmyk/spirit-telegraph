@@ -36,6 +36,7 @@ function setup(opts: { hasVoice?: boolean } = {}) {
     isSupported: () => true,
     hasVoiceFor: () => opts.hasVoice ?? true,
     voicesFor: () => [],
+    subscribeVoicesChanged: () => () => undefined,
   };
   const bus = createAnswerBus();
   const keyRef = createRef<HTMLButtonElement>();

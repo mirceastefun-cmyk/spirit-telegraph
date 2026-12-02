@@ -31,6 +31,7 @@ function fakeSpeech() {
     isSupported: () => true,
     hasVoiceFor: () => true,
     voicesFor: () => [],
+    subscribeVoicesChanged: () => () => undefined,
   };
   return { speech, spoken };
 }

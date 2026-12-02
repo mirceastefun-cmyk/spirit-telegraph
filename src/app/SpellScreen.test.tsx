@@ -52,6 +52,7 @@ function setup(opts: { supported?: boolean; hasVoice?: boolean } = {}) {
     isSupported: () => opts.supported ?? true,
     hasVoiceFor: () => opts.hasVoice ?? true,
     voicesFor: () => [],
+    subscribeVoicesChanged: () => () => undefined,
   };
   const clicks: string[] = [];
   const sounder: Sounder = { click: (edge) => void clicks.push(edge) };

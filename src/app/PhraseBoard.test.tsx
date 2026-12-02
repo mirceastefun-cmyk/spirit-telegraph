@@ -46,6 +46,7 @@ function setup(opts: { hasVoice?: boolean } = {}) {
     isSupported: () => true,
     hasVoiceFor: () => opts.hasVoice ?? true,
     voicesFor: () => [],
+    subscribeVoicesChanged: () => () => undefined,
   };
   const scanner = new Scanner({ count: 9, intervalMs: 1000 });
   render(<Harness scanner={scanner} speech={speech} />);

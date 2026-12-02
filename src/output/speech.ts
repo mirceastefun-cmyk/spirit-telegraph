@@ -31,6 +31,12 @@ export interface SpeechAdapter {
   isSupported(): boolean;
   hasVoiceFor(lang: string): boolean;
   voicesFor(lang: string): readonly VoiceInfo[];
+  /**
+   * Calls `listener` whenever the browser's voice list changes. Returns an unsubscribe
+   * function; it is a no-op when speech is unsupported.
+   * Implements speak-fixes R3.2, R3.3, R3.10
+   */
+  subscribeVoicesChanged(listener: () => void): () => void;
 }
 
 /** The parts of an utterance the adapter sets. */
@@ -47,6 +53,8 @@ export interface SynthLike {
   speak(utterance: never): void;
   cancel(): void;
   getVoices(): readonly VoiceInfo[];
+  addEventListener?(type: 'voiceschanged', listener: () => void): void;
+  removeEventListener?(type: 'voiceschanged', listener: () => void): void;
 }
 
 export interface SpeechDeps {
@@ -81,6 +89,13 @@ export function createSpeechAdapter(deps: SpeechDeps): SpeechAdapter {
     isSupported: () => synth !== null,
     voicesFor,
     hasVoiceFor: (lang) => voicesFor(lang).length > 0,
+    subscribeVoicesChanged: (listener) => {
+      if (!synth?.addEventListener) return () => {};
+      synth.addEventListener('voiceschanged', listener);
+      return () => {
+        synth.removeEventListener?.('voiceschanged', listener);
+      };
+    },
     cancel: () => {
       synth?.cancel();
     },
