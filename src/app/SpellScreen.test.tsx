@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+﻿import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SignalEvent } from '@/core/signal/signal-event';
@@ -415,5 +415,91 @@ describe('SpellScreen suggestions', () => {
     expect(vocab()).toEqual([{ word: 'hi', useCount: 1 }]);
     s.tokens(char('H'), char('I'), command('SPACE'));
     expect(vocab()).toEqual([{ word: 'hi', useCount: 2 }]);
+  });
+});
+
+describe('SpellScreen kept suggestions', () => {
+  const seed = () =>
+    useAppStore.setState({
+      personalVocabulary: [
+        { word: 'zebra', useCount: 5 },
+        { word: 'zephyr', useCount: 3 },
+        { word: 'zeal', useCount: 1 },
+      ],
+    });
+  const listed = () =>
+    screen.queryAllByRole('listitem').map((li) => li.textContent?.replace(/[▶\s]|\(selected\)/g, ''));
+  const selectedWord = () =>
+    screen.getAllByRole('listitem').find((li) => li.getAttribute('aria-current') === 'true')
+      ?.textContent;
+  const announcer = () => screen.getByTestId('kept-announcer').textContent;
+  const space: Token = { kind: 'space' };
+
+  it('keeps the finished word suggestions after Auto_Space', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space);
+    expect(listed()).toEqual(['ZEBRA', 'ZEPHYR', 'ZEAL']);
+  });
+
+  it('ACCEPT_SUGGESTION replaces the finished word and leaves exactly one trailing space', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('H'), char('I'), space, char('Z'), char('E'), space);
+    s.tokens(command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('HI ZEBRA ');
+    expect(screen.getByText('No suggestions')).toBeTruthy();
+  });
+
+  it('NEXT_SUGGESTION moves the kept selection and wraps', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space);
+    s.tokens(command('NEXT_SUGGESTION'));
+    expect(selectedWord()).toContain('ZEPHYR');
+    s.tokens(command('NEXT_SUGGESTION'), command('NEXT_SUGGESTION'));
+    expect(selectedWord()).toContain('ZEBRA');
+    s.tokens(command('NEXT_SUGGESTION'), command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('ZEPHYR ');
+  });
+
+  it('BACKSPACE clears the kept suggestions and removes only the space', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space);
+    expect(announcer()).toBe('Suggestions for the last word are still available');
+    s.tokens(command('BACKSPACE'));
+    expect(useAppStore.getState().draft).toBe('ZE');
+    expect(announcer()).toBe('Suggestions for the last word are no longer available');
+  });
+
+  it('another letter clears the kept suggestions', () => {
+    seed();
+    const s = setup();
+    s.tokens(char('Z'), char('E'), space);
+    s.tokens(char('Q'));
+    expect(listed()).not.toContain('ZEBRA');
+    expect(announcer()).toBe('Suggestions for the last word are no longer available');
+  });
+
+  it('ACCEPT_SUGGESTION with nothing to accept leaves the draft unchanged', () => {
+    const s = setup();
+    s.tokens(command('ACCEPT_SUGGESTION'));
+    expect(useAppStore.getState().draft).toBe('');
+    expect(announcer()).toBe('');
+  });
+
+  it('announces in English and Romanian', () => {
+    seed();
+    const s = setup();
+    expect(announcer()).toBe('');
+    s.tokens(char('Z'), char('E'), space);
+    expect(announcer()).toBe('Suggestions for the last word are still available');
+    s.tokens(char('Q'));
+    expect(announcer()).toBe('Suggestions for the last word are no longer available');
+    act(() => useAppStore.getState().updateSettings({ uiLanguage: 'ro' }));
+    expect(announcer()).toBe('Sugestiile pentru ultimul cuvânt nu mai sunt disponibile');
+    s.tokens(command('BACKSPACE'), char('E'), space);
+    expect(announcer()).toBe('Sugestiile pentru ultimul cuvânt sunt încă disponibile');
   });
 });
