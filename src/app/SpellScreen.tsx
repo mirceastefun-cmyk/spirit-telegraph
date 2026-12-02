@@ -110,10 +110,15 @@ export function SpellScreen({
   );
   // Speak-fixes R2.1, R2.2, R2.7: suggestions of the Finished_Word, shown after Auto_Space
   // with no time limit.
-  const [kept, setKept] = useState<{
+  const [kept, setKeptState] = useState<{
     words: string[];
     selected: number;
   } | null>(null);
+  const keptRef = useRef(kept);
+  const setKept = useCallback((value: typeof kept) => {
+    keptRef.current = value;
+    setKeptState(value);
+  }, []);
   const suggestions = useMemo(
     () => suggest(currentWordOf(buffer), wordListFor(speechLanguage), vocabulary),
     [buffer, speechLanguage, vocabulary],
@@ -229,15 +234,26 @@ export function SpellScreen({
           }
           break;
         case 'suggestion-next': {
+          const k = keptRef.current;
+          if (k) {
+            // Speak-fixes R2.5: cycle the kept suggestions, wrapping after the last.
+            setKept({ words: k.words, selected: (k.selected + 1) % k.words.length });
+            break;
+          }
           const list = currentSuggestions();
           if (list.length > 0) setSelected((selectedRef.current + 1) % list.length);
           break;
         }
         case 'suggestion-accept': {
           // R11.13, R11.16: with no suggestion, nothing changes.
-          const word = currentSuggestions()[selectedRef.current];
+          const k = keptRef.current;
+          // Speak-fixes R2.3, R2.8: the kept list replaces the Finished_Word.
+          const word = k ? k.words[k.selected] : currentSuggestions()[selectedRef.current];
           if (word === undefined) break;
           const upper = word.toUpperCase();
+          if (k && composer.buffer.endsWith(' ')) {
+            composer.apply({ kind: 'command', name: 'BACKSPACE' });
+          }
           composer.replaceCurrentWord(upper);
           const completed = composer.apply({ kind: 'space' });
           for (const done of completed) handleEvent(done);
@@ -255,6 +271,11 @@ export function SpellScreen({
     const onTokens = (tokens: Token[]) => {
       for (const token of tokens) {
         if (dialogOpenRef.current) break;
+        // Speak-fixes R2.6: any other Decoded_Symbol clears the kept suggestions.
+        const keepsList =
+          token.kind === 'command' &&
+          (token.name === 'ACCEPT_SUGGESTION' || token.name === 'NEXT_SUGGESTION');
+        if (keptRef.current && !keepsList) setKept(null);
         setHint(token.kind === 'unknown');
         setNothing(false);
         addMark(SEPARATOR_MARK);
@@ -280,6 +301,7 @@ export function SpellScreen({
     onHelpRequested,
     flare,
     setSelected,
+    setKept,
     syncWord,
     sounderOn,
     vibrationOn,

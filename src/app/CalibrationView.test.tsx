@@ -16,8 +16,8 @@ function setup(lang: 'en' | 'ro' = 'en') {
   render(<CalibrationView lang={lang} onSignal={onSignal} onComplete={onComplete} onCancel={onCancel} />);
   const press = (downAt: number, durationMs: number) => {
     act(() => {
-      listener?.({ type: 'down', t: downAt, source: 'switch' });
-      listener?.({ type: 'up', t: downAt + durationMs, source: 'switch' });
+      listener?.({ type: 'down', t: downAt, source: 'switch', channel: 0 });
+      listener?.({ type: 'up', t: downAt + durationMs, source: 'switch', channel: 0 });
     });
   };
   return { press, onComplete, onCancel, unsubscribe };
