@@ -64,6 +64,10 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added the calibration strings to en.json and ro.json with Romanian diacritics; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 6.1 |
 | 2026-12-02 | IDE | Specs | Added the kept-suggestion announcement strings to en.json and ro.json; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 8.1 |
 | 2026-12-02 | IDE | Specs | Added the CalibrationView component for calibrating the typing speed. | `speak-fixes` task 6.2 |
+| 2026-12-02 | IDE | Specs | Kept the suggestions of a finished word on the Spell screen after the automatic space. | `speak-fixes` task 8.2 |
+| 2026-12-02 | IDE | Specs | Added unit tests for CalibrationView; tsc later failed because the test events lacked the channel field, and adding channel 0 fixed it. | `speak-fixes` task 6.3 |
+| 2026-12-02 | IDE | Specs | Wired the calibration flow into the App. | `speak-fixes` task 6.4 |
+| 2026-12-02 | IDE | Specs | Accept, cycle and clear the kept suggestions on the Spell screen. | `speak-fixes` task 8.3 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
