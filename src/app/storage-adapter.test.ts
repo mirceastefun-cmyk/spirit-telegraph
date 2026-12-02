@@ -86,7 +86,10 @@ describe('storage adapter', () => {
   });
 
   it('sets degraded when only writes throw', () => {
-    const a = createStorageAdapter({ getItem: () => null, setItem: throwing.setItem });
+    const a = createStorageAdapter({
+      getItem: () => null,
+      setItem: throwing.setItem,
+    });
     expect(a.isDegraded()).toBe(false);
     a.saveDraft('x');
     expect(a.isDegraded()).toBe(true);
@@ -104,22 +107,25 @@ describe('storage adapter', () => {
     ['draft', 'loadDraft', ''],
     ['personalVocabulary', 'loadPersonalVocabulary', []],
     ['messageHistory', 'loadMessageHistory', []],
-  ] as const)('falls back to default for malformed %s without touching other keys', (key, method, def) => {
-    for (const bad of ['{not json', '42', 'null', '[1,2]', '"str"', '{"a":1}']) {
-      const s = memoryStorage();
-      s.setItem(STORAGE_PREFIX + 'draft', JSON.stringify('keep me'));
-      s.setItem(STORAGE_PREFIX + key, bad);
-      const a = createStorageAdapter(s);
-      const result = a[method]();
-      if (key === 'settings' && bad === '{"a":1}') {
-        expect(result).toEqual(DEFAULT_SETTINGS);
-      } else if (!(key === 'draft' && bad === '"str"')) {
-        expect(result).toEqual(def);
+  ] as const)(
+    'falls back to default for malformed %s without touching other keys',
+    (key, method, def) => {
+      for (const bad of ['{not json', '42', 'null', '[1,2]', '"str"', '{"a":1}']) {
+        const s = memoryStorage();
+        s.setItem(STORAGE_PREFIX + 'draft', JSON.stringify('keep me'));
+        s.setItem(STORAGE_PREFIX + key, bad);
+        const a = createStorageAdapter(s);
+        const result = a[method]();
+        if (key === 'settings' && bad === '{"a":1}') {
+          expect(result).toEqual(DEFAULT_SETTINGS);
+        } else if (!(key === 'draft' && bad === '"str"')) {
+          expect(result).toEqual(def);
+        }
+        if (key !== 'draft') expect(a.loadDraft()).toBe('keep me');
+        expect(a.isDegraded()).toBe(false);
       }
-      if (key !== 'draft') expect(a.loadDraft()).toBe('keep me');
-      expect(a.isDegraded()).toBe(false);
-    }
-  });
+    },
+  );
 
   it('rejects phrases with the wrong count or shape', () => {
     const s = memoryStorage();
@@ -149,7 +155,11 @@ describe('storage adapter', () => {
   });
 
   it('replaces wrong-typed settings fields with their defaults', () => {
-    const r = sanitiseSettings({ rate: 'fast', theme: 'neon', sounderOn: 'yes' });
+    const r = sanitiseSettings({
+      rate: 'fast',
+      theme: 'neon',
+      sounderOn: 'yes',
+    });
     expect(r).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -180,8 +190,58 @@ describe('storage adapter', () => {
 
     it('keeps the value after save then load', () => {
       const s = memoryStorage();
-      createStorageAdapter(s).saveSettings({ ...DEFAULT_SETTINGS, typingSpeedMs: 240 });
+      createStorageAdapter(s).saveSettings({
+        ...DEFAULT_SETTINGS,
+        typingSpeedMs: 240,
+      });
       expect(createStorageAdapter(s).loadSettings().typingSpeedMs).toBe(240);
+    });
+  });
+
+  describe('knock settings (knock-input R1.2, R1.7, R1.8, R4.2, R4.5, R4.6)', () => {
+    it('defaults to off and medium', () => {
+      expect(DEFAULT_SETTINGS.knockEnabled).toBe(false);
+      expect(DEFAULT_SETTINGS.knockSensitivity).toBe('medium');
+      const l = createStorageAdapter(memoryStorage()).loadSettings();
+      expect(l.knockEnabled).toBe(false);
+      expect(l.knockSensitivity).toBe('medium');
+    });
+
+    it('keeps both values after save then load', () => {
+      const s = memoryStorage();
+      createStorageAdapter(s).saveSettings({
+        ...DEFAULT_SETTINGS,
+        knockEnabled: true,
+        knockSensitivity: 'high',
+      });
+      const l = createStorageAdapter(s).loadSettings();
+      expect(l.knockEnabled).toBe(true);
+      expect(l.knockSensitivity).toBe('high');
+    });
+
+    it('falls back to defaults for invalid values', () => {
+      for (const [enabled, sens] of [
+        ['yes', 'loud'],
+        [1, 3],
+        [null, null],
+        [{}, ''],
+      ]) {
+        const l = sanitiseSettings({
+          knockEnabled: enabled,
+          knockSensitivity: sens,
+        });
+        expect(l?.knockEnabled).toBe(false);
+        expect(l?.knockSensitivity).toBe('medium');
+      }
+    });
+
+    it('falls back to defaults when the fields are missing from older saved settings', () => {
+      const s = memoryStorage();
+      s.setItem(STORAGE_PREFIX + 'settings', JSON.stringify({ rate: 1.5 }));
+      const l = createStorageAdapter(s).loadSettings();
+      expect(l.rate).toBe(1.5);
+      expect(l.knockEnabled).toBe(false);
+      expect(l.knockSensitivity).toBe('medium');
     });
   });
 

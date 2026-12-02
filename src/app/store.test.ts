@@ -39,7 +39,10 @@ describe('app store', () => {
   it('loads saved slices at start', () => {
     const storage = fakeStorage({
       [`${STORAGE_PREFIX}draft`]: JSON.stringify('HELLO'),
-      [`${STORAGE_PREFIX}settings`]: JSON.stringify({ ...DEFAULT_SETTINGS, rate: 1.5 }),
+      [`${STORAGE_PREFIX}settings`]: JSON.stringify({
+        ...DEFAULT_SETTINGS,
+        rate: 1.5,
+      }),
       [`${STORAGE_PREFIX}personalVocabulary`]: JSON.stringify([{ word: 'tea', useCount: 2 }]),
       [`${STORAGE_PREFIX}messageHistory`]: JSON.stringify([{ text: 'hi', atMs: 1 }]),
     });
@@ -97,6 +100,34 @@ describe('app store', () => {
     expect(s.phrases[1]).toEqual({ en: 'Tea', ro: 'Ceai' });
     expect(s.draft).toBe('KEEP');
     expect(s.messageHistory).toEqual([{ text: 'said', atMs: 5 }]);
+  });
+
+  it('knock settings default to off and medium (knock-input R1.7, R4.5)', () => {
+    const { settings } = make().store.getState();
+    expect(settings.knockEnabled).toBe(false);
+    expect(settings.knockSensitivity).toBe('medium');
+  });
+
+  it('updateSettings changes and persists knock settings (knock-input R1.2, R4.2)', () => {
+    const { storage, store } = make();
+    store.getState().updateSettings({ knockEnabled: true, knockSensitivity: 'low' });
+    expect(store.getState().settings.knockEnabled).toBe(true);
+    expect(store.getState().settings.knockSensitivity).toBe('low');
+    const again = createAppStore(createStorageAdapter(storage)).getState();
+    expect(again.settings.knockEnabled).toBe(true);
+    expect(again.settings.knockSensitivity).toBe('low');
+  });
+
+  it('invalid saved knock values load as defaults (knock-input R1.8, R4.6)', () => {
+    const storage = fakeStorage({
+      [`${STORAGE_PREFIX}settings`]: JSON.stringify({
+        knockEnabled: 'on',
+        knockSensitivity: 'max',
+      }),
+    });
+    const { settings } = createAppStore(createStorageAdapter(storage)).getState();
+    expect(settings.knockEnabled).toBe(false);
+    expect(settings.knockSensitivity).toBe('medium');
   });
 
   it('restorePhrases brings back the defaults', () => {
