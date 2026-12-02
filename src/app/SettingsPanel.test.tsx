@@ -232,3 +232,59 @@ describe('SettingsPanel options', () => {
     expect(screen.getByLabelText('Volumul alarmei')).toBeTruthy();
   });
 });
+
+describe('SettingsPanel speed control', () => {
+  const SPEED_LABEL = 'Dot length (ms)';
+  const openPanel = async () => {
+    const user = userEvent.setup();
+    render(<Harness speech={fakeSpeech()} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    return user;
+  };
+
+  it('shows the current value and the matching preset text', async () => {
+    act(() => useAppStore.getState().updateSettings({ typingSpeedMs: 250 }));
+    await openPanel();
+    expect((screen.getByLabelText(SPEED_LABEL) as HTMLInputElement).value).toBe('250');
+    expect(screen.getByText('250 ms')).toBeTruthy();
+    expect(screen.getByText('Current preset: Slow (250 ms)')).toBeTruthy();
+  });
+
+  it.each([
+    ['Fast (100 ms)', 100],
+    ['Normal (150 ms)', 150],
+    ['Slow (250 ms)', 250],
+    ['Very slow (400 ms)', 400],
+  ] as const)('the %s preset sets typingSpeedMs to %s', async (name, ms) => {
+    // Start from a custom value so every preset is a real change.
+    act(() => useAppStore.getState().updateSettings({ typingSpeedMs: 123 }));
+    const user = await openPanel();
+    await user.click(screen.getByRole('button', { name }));
+    expect(settings().typingSpeedMs).toBe(ms);
+    expect((screen.getByLabelText(SPEED_LABEL) as HTMLInputElement).value).toBe(String(ms));
+    expect(screen.getByText(`Current preset: ${name}`)).toBeTruthy();
+  });
+
+  it('shows no preset text for a custom value', async () => {
+    const user = await openPanel();
+    const input = screen.getByLabelText(SPEED_LABEL);
+    await user.clear(input);
+    await user.type(input, '123{Enter}');
+    expect(settings().typingSpeedMs).toBe(123);
+    expect(screen.getByText('123 ms')).toBeTruthy();
+    expect(screen.queryByText(/Current preset/)).toBeNull();
+  });
+
+  it.each([
+    ['1000', 600],
+    ['10', 60],
+  ] as const)('clamps a typed %s to %s', async (typed, expected) => {
+    const user = await openPanel();
+    const input = screen.getByLabelText(SPEED_LABEL) as HTMLInputElement;
+    await user.clear(input);
+    await user.type(input, typed);
+    await user.tab();
+    expect(settings().typingSpeedMs).toBe(expected);
+    expect(input.value).toBe(String(expected));
+  });
+});
