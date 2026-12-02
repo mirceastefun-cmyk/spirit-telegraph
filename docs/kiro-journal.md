@@ -59,6 +59,8 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added the candle favicon and linked it in index.html. | `speak-fixes` task 10.1 |
 | 2026-12-02 | IDE | Specs | Implemented the useVoices hook. | `speak-fixes` task 9.2 |
 | 2026-12-02 | IDE | Specs | Wrote unit tests for the favicon and index.html; tsc rejected the node:fs, node:path and process imports because there are no node types, so the test now uses raw imports. | `speak-fixes` task 10.2 |
+| 2026-12-02 | IDE | Specs | Added 5 unit tests for useVoices covering the empty list, voice changes, unmount cleanup and language changes; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 9.3 |
+| 2026-12-02 | IDE | Specs | Added the favicon e2e test that checks the built index.html and the preview server under the base path. | `speak-fixes` task 10.3 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
