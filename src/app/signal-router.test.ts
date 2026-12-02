@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { HelpKnockDetector } from '@/core/commands/help-knock-detector';
 import type { SignalEvent } from '@/core/signal/signal-event';
 import type { AnswerToken, Token } from '@/core/signal/types';
+import { TapDecoder } from '@/core/tapcode/tap-decoder';
+import type { TapProgress } from '@/core/tapcode/tap-decoder';
 import { YesNoDecoder } from '@/core/yesno/yesno-decoder';
 import { Scanner } from './scanner';
 import {
@@ -294,5 +296,120 @@ describe('SignalRouter', () => {
       h.router.feed(ev('down', 5));
       expect(h.times).toEqual([]);
     });
+  });
+});
+
+describe('SignalRouter tap spelling (knock-input 9.2)', () => {
+  const knock = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock', channel: 0 });
+  const burst = (start: number, n: number): number[] => Array.from({ length: n }, (_, i) => start + i * 200);
+
+  function rig(screen: ScreenId = 'spell', tapOn = true) {
+    const s = setup(screen);
+    const state = { tapOn, blocked: false };
+    const tokens: Token[][] = [];
+    const progress: TapProgress[] = [];
+    let helps = 0;
+    const router = new SignalRouter({
+      ...s.deps,
+      isBlocked: () => state.blocked,
+      createTapDecoder: () => new TapDecoder(),
+      getTapSpellingEnabled: () => state.tapOn,
+      onTapProgress: (p) => progress.push(p),
+      onMorseTokens: (t) => tokens.push(t),
+      helpKnockDetector: new HelpKnockDetector(),
+      onHelpKnockRule: () => helps++,
+    });
+    /** Knocks `row` then `col` with a 500 ms pause between groups; returns the end time. */
+    const letter = (start: number, row: number, col: number): number => {
+      const a = burst(start, row);
+      const b = burst(a[a.length - 1]! + 500, col);
+      for (const t of [...a, ...b]) router.feed(knock(t));
+      return b[b.length - 1]!;
+    };
+    return { router, state, tokens, progress, helps: () => helps, letter };
+  }
+
+  it('decodes a letter and publishes it on the spell bus path', () => {
+    const r = rig();
+    const end = r.letter(1000, 2, 3); // H
+    r.router.tick(end + 1300);
+    expect(r.tokens).toEqual([[{ kind: 'char', value: 'H' }]]);
+    expect(r.helps()).toBe(0);
+  });
+
+  it('T, Y, Z and SPEAK never raise Help through the 600 ms rule', () => {
+    const r = rig();
+    let t = 1000;
+    for (const [row, col] of [[4, 4], [5, 4], [5, 5], [6, 3]] as const) {
+      t = r.letter(t, row, col) + 1500;
+      r.router.tick(t);
+      t += 100;
+    }
+    expect(r.helps()).toBe(0);
+    expect(r.tokens.flat().map((k) => (k.kind === 'char' ? k.value : k.kind === 'command' ? k.name : k.kind))).toEqual([
+      'T',
+      'Y',
+      'Z',
+      'SPEAK',
+    ]);
+  });
+
+  it('8 knocks in one group raise Help once and publish nothing', () => {
+    const r = rig();
+    for (const t of burst(1000, 8)) r.router.feed(knock(t));
+    r.router.tick(5000);
+    expect(r.helps()).toBe(1);
+    expect(r.tokens).toEqual([]);
+  });
+
+  it('still raises Help while blocked, without publishing tokens', () => {
+    const r = rig();
+    r.state.blocked = true;
+    for (const t of burst(1000, 8)) r.router.feed(knock(t));
+    expect(r.helps()).toBe(1);
+    r.letter(10000, 2, 3);
+    r.router.tick(20000);
+    expect(r.tokens).toEqual([]);
+  });
+
+  it('with tap spelling off, spell ignores knocks and the 600 ms rule raises Help', () => {
+    const r = rig('spell', false);
+    for (const t of burst(1000, 8)) r.router.feed(knock(t));
+    expect(r.helps()).toBe(1);
+    expect(r.tokens).toEqual([]);
+  });
+
+  it('on other screens the 600 ms rule is kept even when tap spelling is on', () => {
+    const r = rig('yesno', true);
+    for (const t of burst(1000, 8)) r.router.feed(knock(t));
+    expect(r.helps()).toBe(1);
+  });
+
+  it('does not carry the Help run over when leaving the spell screen', () => {
+    const s = setup('phrases');
+    let helps = 0;
+    const router = new SignalRouter({
+      ...s.deps,
+      createTapDecoder: () => new TapDecoder(),
+      getTapSpellingEnabled: () => true,
+      helpKnockDetector: new HelpKnockDetector(),
+      onHelpKnockRule: () => helps++,
+    });
+    for (const t of burst(1000, 7)) router.feed(knock(t)); // 7 quick knocks on phrases
+    router.onScreenChange();
+    router.feed(knock(2500)); // 300 ms after the last knock: would be the 8th of the run without the reset
+    expect(helps).toBe(0);
+  });
+
+  it('reports row and column progress', () => {
+    const r = rig();
+    for (const t of burst(1000, 2)) r.router.feed(knock(t));
+    expect(r.progress.at(-1)).toEqual({ phase: 'row', row: 2, column: 0 });
+    r.router.tick(1200 + 500);
+    expect(r.progress.at(-1)).toEqual({ phase: 'column', row: 2, column: 0 });
+    for (const t of burst(1700, 3)) r.router.feed(knock(t));
+    expect(r.progress.at(-1)).toEqual({ phase: 'column', row: 2, column: 3 });
+    r.router.tick(1700 + 400 + 1300);
+    expect(r.progress.at(-1)).toEqual({ phase: 'idle', row: 0, column: 0 });
   });
 });

@@ -13,7 +13,9 @@ import { installKnockTestHookIfEnabled } from "@/sensors/test-fakes/knock-test-h
 import { LongHoldDetector } from "@/core/commands/long-hold-detector";
 import { MorseDecoder } from "@/core/morse/morse-decoder";
 import type { SignalEvent } from "@/core/signal/signal-event";
+import type { TapProgress } from "@/core/tapcode/tap-decoder";
 import type { AnswerToken, Thresholds, Token } from "@/core/signal/types";
+import { TapDecoder } from "@/core/tapcode/tap-decoder";
 import { YesNoDecoder } from "@/core/yesno/yesno-decoder";
 import { attachSwitchInput } from "@/sensors/switch";
 import { nowMs } from "@/sensors/clock";
@@ -45,6 +47,8 @@ export interface SignalInputOptions {
   readonly onAnswer?: (answer: AnswerToken) => void;
   /** Called when 8 quick knocks are heard (knock-input R11.3). */
   readonly onHelpKnockRule?: () => void;
+  /** Row/column progress of the tap decoder, for the tap grid (knock-input R13.3). */
+  readonly onTapProgress?: (progress: TapProgress) => void;
 }
 
 const NO_SCANNER: ScannerLike = { feed: () => undefined };
@@ -109,6 +113,9 @@ export function useSignalInput(
         new YesNoDecoder({
           settleMs: useAppStore.getState().settings.settleMs,
         }),
+      createTapDecoder: () => new TapDecoder(),
+      getTapSpellingEnabled: () => useAppStore.getState().settings.tapSpellingEnabled,
+      onTapProgress: (p) => latest.current.onTapProgress?.(p),
       longHoldDetector: new LongHoldDetector({
         longHoldMs: useAppStore.getState().settings.longHoldMs,
       }),

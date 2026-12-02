@@ -13,6 +13,12 @@ export class HelpKnockDetector {
   private count = 0;
   private lastT: number | null = null;
 
+  /** Forgets the current run. Implements knock-input R13.9 */
+  reset(): void {
+    this.count = 0;
+    this.lastT = null;
+  }
+
   /**
    * Records a knock at `t` (ms). A gap of 600 ms or more restarts the count at 1.
    * Returns true while the current run has reached 8 knocks.

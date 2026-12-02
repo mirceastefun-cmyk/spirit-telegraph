@@ -12,6 +12,13 @@ export interface TapDecoderConfig {
   readonly letterPauseMs?: number;
 }
 
+/** Where the decoder is within the current character. Implements knock-input R13.3 */
+export interface TapProgress {
+  readonly phase: 'idle' | 'row' | 'column';
+  readonly row: number;
+  readonly column: number;
+}
+
 type TapState = 'IDLE' | 'IN_GROUP_1' | 'BETWEEN_GROUPS' | 'IN_GROUP_2' | 'AFTER_CHAR';
 
 const ALPHA = 0.2;
@@ -169,6 +176,25 @@ export class TapDecoder {
     }
     this.maybeSpace(elapsed >= this.wordGapThreshold, tokens);
     return tokens;
+  }
+
+  /**
+   * Read-only progress of the character being knocked, for the tap grid.
+   * `row` counts the first group, `column` the second. Phase `idle` means no character is in progress;
+   * `row` means the first group is open; `column` means the row group is closed and the column group is
+   * open or awaited (a closed row group is only noticed by `tick`).
+   *
+   * Implements knock-input R13.3, R13.4
+   */
+  get progress(): TapProgress {
+    switch (this.state) {
+      case 'IDLE':
+        return { phase: 'idle', row: 0, column: 0 };
+      case 'IN_GROUP_1':
+        return { phase: 'row', row: this.group1Count, column: 0 };
+      default:
+        return { phase: 'column', row: this.group1Count, column: this.group2Count };
+    }
   }
 
   private maybeSpace(isWord: boolean, tokens: Token[]): void {

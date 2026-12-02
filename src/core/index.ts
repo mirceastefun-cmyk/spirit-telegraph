@@ -18,7 +18,7 @@ export type {
 } from './signal/types';
 export type { SignalSource, SignalEvent, TimelineDescriptor } from './signal/signal-event';
 export type { MorseDecoderConfig } from './morse/morse-decoder';
-export type { TapDecoderConfig } from './tapcode/tap-decoder';
+export type { TapDecoderConfig, TapProgress } from './tapcode/tap-decoder';
 export type { YesNoDecoderConfig } from './yesno/yesno-decoder';
 export type { LongHoldDetectorConfig } from './commands/long-hold-detector';
 export type { AdaptiveTimingConfig } from './morse/adaptive-timing';
