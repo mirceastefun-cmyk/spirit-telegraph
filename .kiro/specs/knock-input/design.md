@@ -89,16 +89,27 @@ Internal: `count`, `lastT: number | null`. On `feed(t)`: if `lastT !== null && t
 export type KnockStatus = 'off' | 'starting' | 'listening' | 'error';
 export type MicErrorReason = 'denied' | 'not-found' | 'unsupported' | 'ended';
 
+export type AudioContextState = 'running' | 'suspended';
+
 export interface MicrophoneAdapter {
   /** Implements knock-input R7.2, R7.3 */
   start(onLevel: (level: number, t: number) => void, onEnded: () => void): Promise<void>;
   stop(): void;
+  /**
+   * State of the underlying AudioContext after start(). 'suspended' means the
+   * browser blocked audio because no user gesture has happened yet.
+   */
+  readonly contextState: AudioContextState;
+  /** Calls AudioContext.resume(); resolves with the resulting state. */
+  resume(): Promise<AudioContextState>;
 }
 
 export function createMicrophoneAdapter(): MicrophoneAdapter; // real: getUserMedia + AnalyserNode via rAF
 ```
 
-Real implementation: `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })`, builds an `AnalyserNode` (reusing `AudioContextLike` from `src/output/audio-types.ts`), reads `getFloatTimeDomainData` once per `requestAnimationFrame`, computes RMS → Level in [0, 1], calls `onLevel(level, nowMs())`. `stop()` stops every `MediaStreamTrack` and cancels the rAF loop. Rejections from `getUserMedia` are mapped to `MicErrorReason` by `DOMException.name` (`NotAllowedError` → `denied`, `NotFoundError` → `not-found`) by the caller (`KnockSensor`), keeping the adapter a thin wrapper per R7.1.
+Real implementation: `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })`, builds an `AnalyserNode` (reusing `AudioContextLike` from `src/output/audio-types.ts`) with `fftSize = 2048`, reads `getFloatTimeDomainData` once per `requestAnimationFrame` into a 2048-sample buffer, computes the RMS of the whole buffer → Level in [0, 1], calls `onLevel(level, nowMs())`. At 48 kHz, 2048 samples span about 43 ms, which is longer than one animation frame (about 16.7 ms at 60 Hz). Consecutive reads therefore overlap, and a short knock that falls between two reads is still inside the buffer of the next read. Peak or RMS over the whole buffer both work; RMS is used. The 150 ms Refractory_Period in `KnockDetector` prevents the overlap from counting one knock twice.
+
+**Autoplay policy.** An `AudioContext` created without a user gesture starts in the `suspended` state and would listen to nothing. After creating the context, `start()` calls `resume()` and records `contextState`. `KnockSensor` handles the result (see section 4). `contextState` and `resume()` are part of the adapter interface so the fake can simulate a suspended context: the fake's `start()` sets `contextState` to a configurable initial value (default `'running'`), and its `resume()` returns `'running'` only after the test calls `fake.allowResume()` (before that it stays `'suspended'`). `stop()` stops every `MediaStreamTrack` and cancels the rAF loop. Rejections from `getUserMedia` are mapped to `MicErrorReason` by `DOMException.name` (`NotAllowedError` → `denied`, `NotFoundError` → `not-found`) by the caller (`KnockSensor`), keeping the adapter a thin wrapper per R7.1.
 
 A fake implementation (`src/sensors/test-fakes/microphone.ts`, mirrors `src/app/test-fakes/speech.ts`) lets tests inject levels directly.
 
@@ -113,6 +124,10 @@ export interface KnockSensorOptions {
   readonly onEvent: (event: SignalEvent) => void;
   readonly onStatus: (status: KnockStatus, reason?: MicErrorReason) => void;
   readonly onLevel?: (level: number, threshold: number) => void; // for the Level_Meter
+  /** Shows or clears the "Press any key or tap the screen to start listening" message. */
+  readonly onNeedsGesture?: (needsGesture: boolean) => void;
+  /** Where to attach the gesture listeners; defaults to `window`. Injectable for tests. */
+  readonly gestureTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 }
 
 export interface KnockSensorControls {
@@ -125,7 +140,32 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
 
 Owns one `KnockDetector` instance (recreated on `start()`), applies the Sound_Guard: Levels are fed to the detector only when `!isSoundPlaying()` and at least 300 ms have passed since sound last stopped; guarded samples are dropped entirely (not fed to `feed`), so the detector's rising-edge state sees a genuine gap and requires a fresh rising edge afterward (R8.3) without special-casing. Tracks `knockCount` for the counter (R5.3) by counting emitted events, not samples.
 
-A `src/sensors/test-fakes/knock-test-hook.ts`, exposed only when `import.meta.env.MODE !== 'production'` (mirrors Vite's existing dev/test mode flag; no new dependency), attaches `window.__spiritTelegraphKnockTestHook = { injectLevel(level, t), injectKnock(t) }` for Playwright (R7.5, R7.6).
+**Suspended context on automatic restart.** When Knock_Input was on at the last visit, the app restarts it on load without a user gesture, so the browser leaves the `AudioContext` suspended. After `adapter.start()` resolves, `KnockSensor` checks `adapter.contextState`:
+- `'running'`: status becomes `listening`.
+- `'suspended'`: the sensor awaits `adapter.resume()`. If the result is `'running'`, status becomes `listening`. If it is still `'suspended'`, the sensor calls `onNeedsGesture(true)` and adds one-shot `keydown` and `pointerdown` listeners on `gestureTarget`. On the first of those events it calls `adapter.resume()`. When the state becomes `'running'`, it removes both listeners, calls `onNeedsGesture(false)` and sets status `listening`. If the state is still `'suspended'`, the listeners stay in place for the next interaction.
+- `stop()` removes the listeners and clears the message, so no listener outlives the sensor.
+
+The Settings_Panel and the Spell, Yes/No and Phrases screens show the message from the i18n key `knock.needsGesture` while `needsGesture` is true (polite live region). Strings: en "Press any key or tap the screen to start listening"; ro "Apasă orice tastă sau atinge ecranul pentru a începe ascultarea". The suspended state is not an error: no retry is needed and the R2.3 rule is unchanged.
+
+A `src/sensors/test-fakes/knock-test-hook.ts` attaches `window.__spiritTelegraphKnockTestHook = { injectLevel(level, t), injectKnock(t) }` for Playwright (R7.5, R7.6). It is installed only when `import.meta.env.VITE_KNOCK_TEST_HOOK === '1'`:
+
+```ts
+if (import.meta.env.VITE_KNOCK_TEST_HOOK === '1') {
+  installKnockTestHook(sensor);
+}
+```
+
+`scripts/e2e-server.mjs` runs `npm run build`, which is a production build, so a check on `MODE` would remove the hook from the e2e run. Instead the script passes the flag through the environment of the spawned build process, which works in PowerShell (no bash-style `VAR=1 cmd` prefix):
+
+```js
+const build = spawnSync('npm run build', {
+  stdio: 'inherit',
+  shell: true,
+  env: { ...process.env, VITE_KNOCK_TEST_HOOK: '1' },
+});
+```
+
+The GitHub Pages deploy workflow does not set the flag. Vite replaces `import.meta.env.VITE_KNOCK_TEST_HOOK` with a literal at build time, so the condition is statically false in the deploy build and the hook code is dead-code eliminated from the bundle. A build test greps the deploy bundle for `__spiritTelegraphKnockTestHook` and expects no match. No new dependency is needed.
 
 ### 5. Store / Storage_Adapter changes
 
@@ -246,7 +286,7 @@ For any sequence of Knock_Events delivered to the `SignalRouter` while the activ
 
 ## Testing Strategy
 
-**Unit tests** (example-based, next to each new file): Settings defaults (1.2, 4.2), toggle on/off → status transitions (1.3–1.6, 2.1–2.4), i18n key presence for every new string in both `en.json`/`ro.json` (6.1), error-reason → message mapping (6.2–6.4), `MicrophoneAdapter` call shape with AEC/NS/AGC false via a mocked `getUserMedia` (7.2), rAF-driven read cadence (7.3), track cleanup on stop/unmount (1.5, 1.6, 7.4), Test_Hook present only outside production mode (7.5, 7.6), router wiring for yesno/phrases/spell screens (9.1–9.4, 10.1, 13.1, 13.2, 13.6, 13.7), Tap_Spelling and knock settings persistence round trip (1.7, 4.5, 13.8), Help_Alarm raised from the detector across screens (11.3).
+**Unit tests** (example-based, next to each new file): Settings defaults (1.2, 4.2), toggle on/off → status transitions (1.3–1.6, 2.1–2.4), i18n key presence for every new string in both `en.json`/`ro.json` (6.1), error-reason → message mapping (6.2–6.4), `MicrophoneAdapter` call shape with AEC/NS/AGC false via a mocked `getUserMedia` (7.2), rAF-driven read cadence (7.3), track cleanup on stop/unmount (1.5, 1.6, 7.4), suspended-context handling with the fake adapter (resume succeeds at once; stays suspended, message shown, first `keydown` or `pointerdown` resumes, listeners removed and message cleared; `stop()` while waiting removes listeners), en and ro `knock.needsGesture` strings present, RMS Level computed over a 2048-sample buffer, Test_Hook installed only when `VITE_KNOCK_TEST_HOOK=1` and absent from the deploy bundle (7.5, 7.6), router wiring for yesno/phrases/spell screens (9.1–9.4, 10.1, 13.1, 13.2, 13.6, 13.7), Tap_Spelling and knock settings persistence round trip (1.7, 4.5, 13.8), Help_Alarm raised from the detector across screens (11.3).
 
 **Property tests** (fast-check, `src/core/knock/knock-detector.property.test.ts` and `src/core/commands/help-knock-detector.property.test.ts`, 100–200 runs, under 2 s each, seed printed on failure, clock values passed as plain numbers — no real timers): Properties 1–10 above. Property 11 is tested as a `SignalRouter` unit/property test in `src/app/signal-router.test.ts` using the router's existing fake decoders.
 

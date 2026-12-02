@@ -78,19 +78,23 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
 
 - [ ] 4. Microphone adapter and knock sensor (`src/sensors`)
   - [ ] 4.1 Add `MicrophoneAdapter`, real implementation and fake
-    - Create `src/sensors/microphone.ts` with `KnockStatus`, `MicErrorReason`, `MicrophoneAdapter`, `createMicrophoneAdapter()` (`getUserMedia` with echoCancellation, noiseSuppression, autoGainControl all `false`; `AnalyserNode` read once per animation frame; RMS to Level 0..1; `stop()` stops every track and cancels the loop; `ended` calls `onEnded`). Reuse `AudioContextLike` from `src/output/audio-types.ts`.
-    - Create `src/sensors/test-fakes/microphone.ts` with a fake that lets tests inject levels.
+    - Create `src/sensors/microphone.ts` with `KnockStatus`, `MicErrorReason`, `MicrophoneAdapter`, `createMicrophoneAdapter()` (`getUserMedia` with echoCancellation, noiseSuppression, autoGainControl all `false`; `AnalyserNode` with `fftSize` 2048, one `getFloatTimeDomainData` read per animation frame; Level is the RMS over the whole 2048-sample time-domain buffer, range 0..1; `stop()` stops every track and cancels the loop; `ended` calls `onEnded`). Reuse `AudioContextLike` from `src/output/audio-types.ts`.
+    - Add `contextState` (`'running' | 'suspended'`) and `resume(): Promise<AudioContextState>` to `MicrophoneAdapter`. The real `start()` calls `resume()` after creating the context and records the state.
+    - Create `src/sensors/test-fakes/microphone.ts` with a fake that lets tests inject levels, has a configurable initial `contextState` (default `'running'`), and whose `resume()` returns `'running'` only after the test calls `allowResume()`.
     - Commit: `feat(sensors): microphone adapter with fake (knock-input task 4.1)`
     - _Requirements: 5.5, 5.6, 7.1, 7.2, 7.3, 7.4_
 
   - [ ] 4.2 Implement `KnockSensor` and the test hook
     - Create `src/sensors/knock.ts`: `createKnockSensor` with `start()` / `stop()`, status transitions `off` → `starting` → `listening` / `error`, `DOMException` name to `MicErrorReason` mapping, `unsupported` check before `getUserMedia`, no automatic retry from `error`, emits `{ type: 'pulse', source: 'knock', channel: 0, t }`, `onLevel` for the meter, event count for the counter.
-    - Create `src/sensors/test-fakes/knock-test-hook.ts` exposing `window.__spiritTelegraphKnockTestHook` with `injectLevel` and `injectKnock` only when `import.meta.env.MODE !== 'production'`.
-    - Commit: `feat(sensors): knock sensor and test hook (knock-input task 4.2)`
+    - Autoplay handling: add optional `onNeedsGesture` and `gestureTarget` (default `window`) options. After `adapter.start()` resolves, if `contextState` is `'suspended'` the sensor calls `adapter.resume()`. If still suspended it calls `onNeedsGesture(true)` and adds one-shot `keydown` and `pointerdown` listeners. On the first such event it calls `resume()`. Once running it removes both listeners, calls `onNeedsGesture(false)` and sets status `listening`. If still suspended the listeners stay for the next interaction. `stop()` removes the listeners and clears the message. Suspended is not an error and needs no retry.
+    - Create `src/sensors/test-fakes/knock-test-hook.ts` exposing `window.__spiritTelegraphKnockTestHook` with `injectLevel` and `injectKnock`. Install it only when `import.meta.env.VITE_KNOCK_TEST_HOOK === '1'` (not by `MODE`), so the deploy build drops it as dead code.
+    - Commit: `feat(sensors): knock sensor, autoplay resume and test hook (knock-input task 4.2)`
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.2, 2.3, 2.4, 5.3, 6.4, 7.5, 7.6_
 
   - [ ] 4.3 Write unit tests for the microphone adapter and sensor
-    - Files: `src/sensors/microphone.test.ts`, `src/sensors/knock.test.ts`. Cover the `getUserMedia` constraints, one read per frame, track cleanup on stop and unmount, status transitions, error reasons, no retry until the user restarts, and the hook being absent in production mode.
+    - Files: `src/sensors/microphone.test.ts`, `src/sensors/knock.test.ts`. Cover the `getUserMedia` constraints, `fftSize` 2048, one read per frame, Level equal to the RMS of the whole buffer, track cleanup on stop and unmount, status transitions, error reasons, and no retry until the user restarts.
+    - Autoplay cases with the fake: a context that resumes at once goes straight to `listening`; a suspended context calls `onNeedsGesture(true)`, then the first `keydown` or `pointerdown` (after `allowResume()`) resumes it, sets `listening` and calls `onNeedsGesture(false)`; a gesture before `allowResume()` keeps the listeners; both listeners are removed after resume; `stop()` while waiting removes both listeners and clears the message.
+    - Test hook cases: `__spiritTelegraphKnockTestHook` is absent when `VITE_KNOCK_TEST_HOOK` is unset and present when it is `'1'` (use `vi.stubEnv`).
     - Commit: `test(sensors): unit tests for microphone adapter and knock sensor (knock-input task 4.3)`
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.2, 2.3, 2.4, 6.4, 7.2, 7.3, 7.4, 7.5, 7.6_
 
@@ -136,16 +140,17 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
 
   - [ ] 6.4 Add English and Romanian strings
     - Add keys to `src/i18n/en.json` and `src/i18n/ro.json` for the toggle label, privacy line, each status, error messages (denied with how to allow, not found, unsupported, ended), sensitivity options, level meter, knocks counter, and the Yes/No knock hint.
+    - Add `knock.needsGesture`: en "Press any key or tap the screen to start listening", ro "Apasă orice tastă sau atinge ecranul pentru a începe ascultarea".
     - Commit: `feat(i18n): knock input strings in en and ro (knock-input task 6.4)`
     - _Requirements: 5.4, 6.1, 6.2, 6.3, 6.4, 9.5_
 
   - [ ] 6.5 Add knock controls to `SettingsPanel`
-    - In `src/app/SettingsPanel.tsx` add the Knock_Input toggle with Knock_Message (text, 7:1 contrast), privacy line, Sensitivity `SelectField`, Level_Meter with numeric Level and threshold, Knocks_Counter, and an `aria-live="polite"` status region. Targets at least 48×48 px. All text from i18n.
+    - In `src/app/SettingsPanel.tsx` add the Knock_Input toggle with Knock_Message (text, 7:1 contrast), privacy line, Sensitivity `SelectField`, Level_Meter with numeric Level and threshold, Knocks_Counter, and an `aria-live="polite"` status region. Show the `knock.needsGesture` message in the status area while a `needsGesture` prop or store flag is true. Targets at least 48×48 px. All text from i18n.
     - Commit: `feat(settings): knock controls in settings panel (knock-input task 6.5)`
     - _Requirements: 1.1, 1.9, 1.10, 4.1, 5.1, 5.2, 5.4, 6.2, 6.3, 6.4, 6.5_
 
   - [ ] 6.6 Write component tests for the knock controls
-    - Extend `src/app/SettingsPanel.test.tsx`: toggle calls start and stop, message shown for each error reason, meter and counter visible only while on, live region announces status changes, every new i18n key exists in both languages.
+    - Extend `src/app/SettingsPanel.test.tsx`: toggle calls start and stop, message shown for each error reason, `knock.needsGesture` shown while the flag is true and cleared when it is false, meter and counter visible only while on, live region announces status changes, every new i18n key exists in both languages.
     - Commit: `test(settings): component tests for knock controls (knock-input task 6.6)`
     - _Requirements: 1.1, 1.9, 4.1, 5.1, 5.2, 6.1, 6.2, 6.3, 6.4_
 
@@ -161,7 +166,7 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
     - _Requirements: 9.1, 9.2, 9.4, 10.1, 10.2, 11.3, 11.6_
 
   - [ ] 7.3 Wire the sensor into the app
-    - In `src/app/use-signal-input.ts` (and `App.tsx` as needed) create the `KnockSensor` from `knockEnabled` and `knockSensitivity`, feed its events to the router, start on load when `knockEnabled` is true, turn the toggle off on `error`, stop on unmount. Pass `onHelpKnockRule` to `openHelp()`. Use the shared sound tracker for `isSoundPlaying`.
+    - In `src/app/use-signal-input.ts` (and `App.tsx` as needed) create the `KnockSensor` from `knockEnabled` and `knockSensitivity`, feed its events to the router, start on load when `knockEnabled` is true, turn the toggle off on `error`, stop on unmount. Pass `onHelpKnockRule` to `openHelp()`. Use the shared sound tracker for `isSoundPlaying`. Wire `onNeedsGesture` to the flag that shows `knock.needsGesture` in the Settings_Panel status area (and on the Spell, Yes/No and Phrases screens).
     - Commit: `feat(app): wire knock sensor into signal pipeline (knock-input task 7.3)`
     - _Requirements: 1.3, 1.5, 1.6, 2.1, 2.2, 8.1, 9.1, 11.3, 11.4_
 
@@ -176,8 +181,15 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
     - Commit: `test(app): router and screen tests for knock input (knock-input task 7.5)`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 10.1, 10.2, 11.3, 11.4, 11.6_
 
+  - [ ] 7.7 Enable the test hook for e2e builds only
+    - In `scripts/e2e-server.mjs` pass `env: { ...process.env, VITE_KNOCK_TEST_HOOK: '1' }` to the spawned `npm run build` (`spawnSync` or equivalent). No bash-style `VAR=1 cmd` prefix, so it works in PowerShell.
+    - Add `VITE_KNOCK_TEST_HOOK?: string` to `ImportMetaEnv` in `src/vite-env.d.ts` (create or extend it) if not already typed.
+    - Add a build check (for example `scripts/check-no-test-hook.mjs` run by a Vitest test, or a Vitest test that runs a normal build into a temp `outDir` without the flag) asserting that no file in the normal GitHub Pages build output contains `__spiritTelegraphKnockTestHook`. Confirm `.github/workflows/deploy.yml` does not set the flag.
+    - Commit: `test(e2e): enable knock test hook for e2e build only (knock-input task 7.7)`
+    - _Requirements: 7.5, 7.6_
+
   - [ ] 7.6 Add an end-to-end smoke test using the test hook
-    - File: `tests/e2e/knock-input.spec.ts`. Inject knocks through `window.__spiritTelegraphKnockTestHook`: one knock shows YES, two show NO, 8 quick knocks raise the Help alarm. Run axe on the Settings panel with knock on.
+    - File: `tests/e2e/knock-input.spec.ts`. Depends on 7.7, which builds the e2e bundle with the hook. Inject knocks through `window.__spiritTelegraphKnockTestHook`: one knock shows YES, two show NO, 8 quick knocks raise the Help alarm. Run axe on the Settings panel with knock on.
     - Commit: `test(e2e): knock yes/no and help smoke test (knock-input task 7.6)`
     - _Requirements: 7.5, 9.1, 9.2, 11.3_
 
@@ -218,6 +230,7 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
 - Tasks marked with `*` are optional. Group 9 is entirely optional and independent of groups 1 to 8.
 - Property tests validate the numbered properties in `design.md`. Each one lives in its own file so they can run in parallel.
 - No new dependencies are added.
+- Task 7.7 is numbered after 7.6 but runs before it (the e2e spec needs the hook build).
 - Sub-tasks 4.3 and 5.x depend on `src/sensors/knock.ts`, so they run after it exists.
 
 ## Task Dependency Graph
@@ -230,11 +243,12 @@ Each leaf task is one commit. The suggested Conventional Commit message is on th
     { "id": 2, "tasks": ["4.3", "5.1", "6.5", "7.1"] },
     { "id": 3, "tasks": ["5.2", "6.6", "7.2", "7.4"] },
     { "id": 4, "tasks": ["5.3", "5.4", "7.3", "7.5"] },
-    { "id": 5, "tasks": ["7.6"] },
-    { "id": 6, "tasks": ["9.1"] },
-    { "id": 7, "tasks": ["9.2", "9.3"] },
-    { "id": 8, "tasks": ["9.4"] },
-    { "id": 9, "tasks": ["9.5"] }
+    { "id": 5, "tasks": ["7.7"] },
+    { "id": 6, "tasks": ["7.6"] },
+    { "id": 7, "tasks": ["9.1"] },
+    { "id": 8, "tasks": ["9.2", "9.3"] },
+    { "id": 9, "tasks": ["9.4"] },
+    { "id": 10, "tasks": ["9.5"] }
   ]
 }
 ```

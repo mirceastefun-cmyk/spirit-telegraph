@@ -44,7 +44,7 @@ Out of scope: Blink input, recording or playback of microphone audio, and end-to
 - **Knock_Message**: The text next to the Knock_Input toggle that names the Knock_Status or the error reason.
 - **Level_Meter**: The Settings_Panel indicator that shows the current Level with a numeric text value and the Onset_Threshold.
 - **Knocks_Counter**: The Settings_Panel text "Knocks heard: N" that counts the Knock_Events since Knock_Input was turned on.
-- **Test_Hook**: A function exposed only in test and e2e builds that injects Knock_Events or Levels without a microphone.
+- **Test_Hook**: A function exposed only in builds made with `VITE_KNOCK_TEST_HOOK=1` (the e2e build) that injects Knock_Events or Levels without a microphone.
 - **Tap_Spelling**: Spelling text on the Spell_Screen with the TapDecoder.
 - **Tap_Grid**: The on-screen 5×5 letter grid used by Tap_Spelling.
 
@@ -141,8 +141,8 @@ Out of scope: Blink input, recording or playback of microphone audio, and end-to
 2. THE real Microphone_Adapter SHALL call `getUserMedia` with `echoCancellation`, `noiseSuppression` and `autoGainControl` all set to `false`.
 3. THE real Microphone_Adapter SHALL read the AnalyserNode once per animation frame.
 4. WHEN Knock_Input is turned off or the Knock_Sensor unmounts, THE real Microphone_Adapter SHALL stop every microphone track.
-5. WHERE the build is a test or e2e build, THE App SHALL expose a Test_Hook that injects Knock_Events and feeds Levels at given timestamps.
-6. WHERE the build is a production build, THE App SHALL omit the Test_Hook.
+5. WHERE the build is made with the environment flag `VITE_KNOCK_TEST_HOOK=1` (set only by the e2e build script), THE App SHALL expose a Test_Hook that injects Knock_Events and feeds Levels at given timestamps.
+6. WHERE the build is made without `VITE_KNOCK_TEST_HOOK=1` (including the GitHub Pages deploy build), THE App SHALL omit the Test_Hook from the built output.
 
 ### Requirement 8: Feedback-loop guard
 
