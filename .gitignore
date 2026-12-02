@@ -26,3 +26,4 @@ desktop.ini
 
 # IMPORTANT: the .kiro folder must NEVER be ignored (Kiroween rule).
 !.kiro/
+.playwright-mcp/

@@ -8,8 +8,8 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
 
 ## Tasks
 
-- [ ] 1. Typing speed setting (data layer)
-  - [ ] 1.1 Add `typingSpeedMs` to Settings, defaults and sanitising
+- [x] 1. Typing speed setting (data layer)
+  - [x] 1.1 Add `typingSpeedMs` to Settings, defaults and sanitising
     - In `src/app/storage-adapter.ts` add `typingSpeedMs` to `Settings`, `DEFAULT_SETTINGS` (150) and `RANGES` ([60, 600]).
     - Export `SPEED_PRESETS` (fast 100, normal 150, slow 250, verySlow 400).
     - In `sanitiseSettings`, round the clamped value with `Math.round`. Missing or non-numeric input falls back to 150.
@@ -22,7 +22,7 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(settings): property test for typingSpeedMs sanitising (speak-fixes task 1.2)`
     - **Validates: Requirements 1.3, 1.9**
 
-  - [ ] 1.3 Write unit tests for typing speed defaults and edge inputs
+  - [x] 1.3 Write unit tests for typing speed defaults and edge inputs
     - Extend `src/app/storage-adapter.test.ts`: default is 150; `-5`, `1000`, `"150"`, `NaN`, `undefined`, `120.6` sanitise to documented values; save then load keeps the value.
     - Commit: `test(settings): unit tests for typingSpeedMs defaults and edges (speak-fixes task 1.3)`
     - _Requirements: 1.1, 1.3, 1.7, 1.8, 1.9_

@@ -14,6 +14,7 @@ export interface Settings {
   rate: number;
   longHoldMs: number;
   settleMs: number;
+  typingSpeedMs: number;
   scanIntervalMs: number;
   sounderOn: boolean;
   vibrationOn: boolean;
@@ -46,6 +47,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   rate: 1,
   longHoldMs: 3000,
   settleMs: 1500,
+  typingSpeedMs: 150,
   scanIntervalMs: 2000,
   sounderOn: true,
   vibrationOn: true,
@@ -68,12 +70,21 @@ export const DEFAULT_PHRASES: readonly Phrase[] = [
 
 export const PHRASE_COUNT = 9;
 
+/** Named typing-speed presets in ms per Morse unit. Implements speak-fixes R1.4 */
+export const SPEED_PRESETS = {
+  fast: 100,
+  normal: 150,
+  slow: 250,
+  verySlow: 400,
+} as const satisfies Record<string, number>;
+
 type Key = 'settings' | 'phrases' | 'draft' | 'personalVocabulary' | 'messageHistory';
 
 const RANGES = {
   rate: [0.5, 2],
   longHoldMs: [1500, 10000],
   settleMs: [500, 10000],
+  typingSpeedMs: [60, 600],
   scanIntervalMs: [500, 10000],
   alarmVolume: [0, 1],
 } as const;
@@ -113,6 +124,7 @@ export function sanitiseSettings(raw: unknown): Settings | null {
     rate: range('rate'),
     longHoldMs: range('longHoldMs'),
     settleMs: range('settleMs'),
+    typingSpeedMs: Math.round(range('typingSpeedMs')),
     scanIntervalMs: range('scanIntervalMs'),
     sounderOn: bool(raw.sounderOn, d.sounderOn),
     vibrationOn: bool(raw.vibrationOn, d.vibrationOn),

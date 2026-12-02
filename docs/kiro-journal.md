@@ -43,6 +43,8 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-11-30 | MCP | Playwright | Task 8.1 manual keyboard-only run, see the section "Manual verification" below. | `speak-app` task 8.1 |
 | 2026-11-30 | IDE | Specs | Added the Playwright keyboard-only smoke test with axe checks on five views, and set Playwright to one worker after parallel runs misread key timings; lint, tests and tsc passed. | `speak-app` task 9.1 |
 | 2026-12-01 | IDE | Specs | Final checkpoint: lint, 395 unit and property tests, build and 9 Playwright tests all passed with no fixes needed. | `speak-app` task 10 |
+| 2026-12-02 | IDE | Specs | Added the typingSpeedMs setting with defaults, range clamping and presets; I updated one test generator that the new field broke, and lint, tests and tsc then passed. | `speak-fixes` task 1.1 |
+| 2026-12-02 | IDE | Specs | Added unit tests for typingSpeedMs defaults, edge inputs and save/load; the disk was full on the first run so verification waited, then lint, tests and tsc all passed. | `speak-fixes` task 1.3 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**

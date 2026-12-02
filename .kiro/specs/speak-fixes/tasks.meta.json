@@ -1,0 +1,41 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `typingSpeedMs` to Settings, defaults and sanitising": [
+      {
+        "executionId": "2be513bc-6510-424b-a3b0-c7032dcb8ea9",
+        "chatSessionId": "sess_4c42c0b7-a53c-479e-987d-1934728bbc3a",
+        "timestamp": 1796218941617
+      },
+      {
+        "executionId": "2be513bc-6510-424b-a3b0-c7032dcb8ea9",
+        "chatSessionId": "sess_4c42c0b7-a53c-479e-987d-1934728bbc3a",
+        "timestamp": 1796219031447
+      }
+    ],
+    "1.3 Write unit tests for typing speed defaults and edge inputs": [
+      {
+        "executionId": "f6ab5da6-9de1-43d2-a2f0-e76bbe978b80",
+        "chatSessionId": "sess_588daac5-a27a-4c24-9893-49a4303e0368",
+        "timestamp": 1796219173251
+      },
+      {
+        "executionId": "4b422247-9d36-45c9-81ca-fd4360e02f54",
+        "chatSessionId": "sess_90872d49-9c96-4124-b7e2-e42505484165",
+        "timestamp": 1796219626690
+      },
+      {
+        "executionId": "11270b69-5d3a-4ed3-abc2-70a5a61fdb5b",
+        "chatSessionId": "sess_90872d49-9c96-4124-b7e2-e42505484165",
+        "timestamp": 1796220570438
+      }
+    ],
+    "1. Typing speed setting (data layer)": [
+      {
+        "executionId": "11270b69-5d3a-4ed3-abc2-70a5a61fdb5b",
+        "chatSessionId": "sess_90872d49-9c96-4124-b7e2-e42505484165",
+        "timestamp": 1796220570520
+      }
+    ]
+  }
+}
