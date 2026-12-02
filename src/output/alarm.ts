@@ -1,3 +1,4 @@
+import { appSoundActivity, browserNow, type SoundActivity } from './sound-activity';
 import {
   defaultAudioContextFactory,
   defaultScheduler,
@@ -37,6 +38,8 @@ const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.ma
 export function createAlarm(
   factory: AudioContextFactory = defaultAudioContextFactory,
   scheduler: Scheduler = defaultScheduler,
+  activity: SoundActivity = appSoundActivity,
+  now: () => number = browserNow,
 ): Alarm {
   let ctx: AudioContextLike | null = null;
   let active = false;
@@ -72,6 +75,7 @@ export function createAlarm(
         return;
       }
       playTone(ctx);
+      activity.markBurst(now(), RING_SECONDS * 1000);
       blocked = false;
     } catch {
       if (mine === generation) blocked = true;

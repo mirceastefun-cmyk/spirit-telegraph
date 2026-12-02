@@ -1,4 +1,9 @@
-import { defaultAudioContextFactory, type AudioContextFactory, type AudioContextLike } from './audio-types';
+import { appSoundActivity, browserNow, type SoundActivity } from './sound-activity';
+import {
+  defaultAudioContextFactory,
+  type AudioContextFactory,
+  type AudioContextLike,
+} from './audio-types';
 
 export type SounderEdge = 'down' | 'up';
 
@@ -12,7 +17,11 @@ const CLICK_SECONDS = 0.025;
 const CLICK_GAIN = 0.25;
 
 /** Implements speak-app R5.8: a Web Audio click for each down and up event. */
-export function createSounder(factory: AudioContextFactory = defaultAudioContextFactory): Sounder {
+export function createSounder(
+  factory: AudioContextFactory = defaultAudioContextFactory,
+  activity: SoundActivity = appSoundActivity,
+  now: () => number = browserNow,
+): Sounder {
   let ctx: AudioContextLike | null = null;
   let failed = false;
 
@@ -33,6 +42,7 @@ export function createSounder(factory: AudioContextFactory = defaultAudioContext
         gain.connect(ctx.destination);
         osc.start(t);
         osc.stop(t + CLICK_SECONDS);
+        activity.markBurst(now(), CLICK_SECONDS * 1000);
       } catch {
         failed = ctx === null;
       }

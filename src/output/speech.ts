@@ -1,3 +1,5 @@
+import { appSoundActivity, browserNow, type SoundActivity } from './sound-activity';
+
 /** Minimal view of a SpeechSynthesisVoice used by the adapter. */
 export interface VoiceInfo {
   readonly voiceURI: string;
@@ -46,6 +48,9 @@ export interface UtteranceLike {
   rate: number;
   pitch: number;
   voice: unknown;
+  onstart?: (() => void) | null;
+  onend?: (() => void) | null;
+  onerror?: (() => void) | null;
 }
 
 /** The parts of `speechSynthesis` the adapter uses. */
@@ -60,6 +65,10 @@ export interface SynthLike {
 export interface SpeechDeps {
   readonly synth: SynthLike | null;
   readonly createUtterance: (text: string) => UtteranceLike;
+  /** Receives App_Sound start and end marks. Defaults to the shared tracker. */
+  readonly activity?: SoundActivity;
+  /** Clock in ms. Defaults to performance.now. */
+  readonly now?: () => number;
 }
 
 function primarySubtag(lang: string): string {
@@ -79,6 +88,9 @@ export function matchesLanguage(voiceLang: string, lang: string): boolean {
 /** Implements speak-app R7.1, R7.3, R7.4, R7.5, R7.7 */
 export function createSpeechAdapter(deps: SpeechDeps): SpeechAdapter {
   const { synth, createUtterance } = deps;
+  const activity = deps.activity ?? appSoundActivity;
+  const now = deps.now ?? browserNow;
+  let endCurrent: (() => void) | null = null;
 
   const voicesFor = (lang: string): readonly VoiceInfo[] => {
     if (!synth) return [];
@@ -98,6 +110,7 @@ export function createSpeechAdapter(deps: SpeechDeps): SpeechAdapter {
     },
     cancel: () => {
       synth?.cancel();
+      endCurrent?.();
     },
     speak: (text, options) => {
       if (!synth) return { spoken: false, usedDefaultVoice: false };
@@ -107,7 +120,26 @@ export function createSpeechAdapter(deps: SpeechDeps): SpeechAdapter {
 
       // R7.7: a new utterance cancels any utterance still being spoken.
       synth.cancel();
+      endCurrent?.();
       const utterance = createUtterance(text);
+      let open = false;
+      const end = (): void => {
+        if (!open) return;
+        open = false;
+        if (endCurrent === end) endCurrent = null;
+        activity.markEnd(now());
+      };
+      const begin = (): void => {
+        if (open) return;
+        open = true;
+        endCurrent = end;
+        activity.markStart();
+      };
+      utterance.onstart = begin;
+      utterance.onend = end;
+      utterance.onerror = end;
+      // Count as App_Sound from the call, since start can arrive late.
+      begin();
       utterance.lang = voice ? voice.lang : options.lang;
       if (voice) utterance.voice = voice;
       if (options.rate !== undefined) utterance.rate = options.rate;
@@ -126,7 +158,6 @@ export function createBrowserSpeechAdapter(): SpeechAdapter {
     typeof SpeechSynthesisUtterance !== 'undefined';
   return createSpeechAdapter({
     synth: hasSynth ? (window.speechSynthesis as unknown as SynthLike) : null,
-    createUtterance: (text) =>
-      new SpeechSynthesisUtterance(text) as unknown as UtteranceLike,
+    createUtterance: (text) => new SpeechSynthesisUtterance(text) as unknown as UtteranceLike,
   });
 }
