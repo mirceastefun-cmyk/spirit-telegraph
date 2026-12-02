@@ -16,7 +16,13 @@ import { createSounder } from "@/output/sounder";
 import { createVibration } from "@/output/vibration";
 import { applyTheme } from "@/ui/theme/apply-theme";
 import { TelegraphKey, useFocusTelegraphKey } from "@/ui/TelegraphKey";
+import { calibrationResult } from "@/core/morse/calibration";
 import { createAnswerBus } from "./answer-bus";
+import {
+  CalibrationContext,
+  type RequestCalibration,
+} from "./calibration-context";
+import { CalibrationView } from "./CalibrationView";
 import { HelpAlarm } from "./HelpAlarm";
 import { PhraseBoard } from "./PhraseBoard";
 import { Scanner } from "./scanner";
@@ -27,6 +33,9 @@ import { createSpellBus } from "./spell-bus";
 import { useAppStore } from "./store";
 import { useSignalInput } from "./use-signal-input";
 import "./app.css";
+
+/** How long the calibration result stays on screen so it can be announced. */
+const CALIBRATION_RESULT_MS = 2500;
 
 type ScreenId = "spell" | "yesno" | "phrases";
 
@@ -116,8 +125,15 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
       intervalMs: state.settings.scanIntervalMs,
     });
   });
+  const [calibration, setCalibration] = useState<{
+    opener: HTMLElement | null;
+  } | null>(null);
+  const calibrating = calibration !== null;
   const blocked =
-    settingsOpen || help !== null || (active === "phrases" && editingPhrases);
+    settingsOpen ||
+    calibrating ||
+    help !== null ||
+    (active === "phrases" && editingPhrases);
 
   useEffect(() => {
     scanner.setIntervalMs(scanIntervalMs);
@@ -129,17 +145,65 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
     scanner.setBlocked(blocked);
   }, [scanner, blocked]);
 
-  useSignalInput({
-    screen: active,
-    blocked,
-    scanner,
-    keyRef: telegraphKeyRef,
-    onLongHold: () => openHelp(false),
-    onMorseTokens: spellBus.emitTokens,
-    onSignal: spellBus.emitSignal,
-    onAnswer: answerBus.emitAnswer,
-  });
+  const { startCalibration, endCalibration, subscribeSignals } = useSignalInput(
+    {
+      screen: active,
+      blocked,
+      scanner,
+      keyRef: telegraphKeyRef,
+      onLongHold: () => openHelp(false),
+      onMorseTokens: spellBus.emitTokens,
+      onSignal: spellBus.emitSignal,
+      onAnswer: answerBus.emitAnswer,
+    },
+  );
   useFocusTelegraphKey(telegraphKeyRef, active);
+
+  const requestCalibration = useCallback<RequestCalibration>(
+    (opener) => {
+      startCalibration();
+      setCalibration({ opener });
+    },
+    [startCalibration],
+  );
+  const closeTimerRef = useRef<number | null>(null);
+  const closeCalibration = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    endCalibration();
+    const opener = calibration?.opener ?? null;
+    setCalibration(null);
+    // Return focus once the view is gone (R1.24).
+    window.setTimeout(() => {
+      if (opener?.isConnected) opener.focus();
+    }, 0);
+  }, [calibration, endCalibration]);
+  /** Applies the result at once; the view stays up briefly so the result is announced. */
+  const completeCalibration = useCallback(
+    (durationsMs: number[]) => {
+      endCalibration();
+      useAppStore
+        .getState()
+        .updateSettings({ typingSpeedMs: calibrationResult(durationsMs) });
+      closeTimerRef.current = window.setTimeout(
+        () => closeCalibration(),
+        CALIBRATION_RESULT_MS,
+      );
+    },
+    [endCalibration, closeCalibration],
+  );
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== null)
+        window.clearTimeout(closeTimerRef.current);
+    },
+    [],
+  ); // Presses go to the Telegraph_Key, so keep focus there rather than on Cancel.
+  useEffect(() => {
+    if (calibrating) telegraphKeyRef.current?.focus();
+  }, [calibrating]);
 
   useEffect(() => {
     applyTheme(document.documentElement, theme, contrastMore, largeText);
@@ -163,112 +227,126 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
   const current = SCREENS.find((s) => s.id === active) ?? SCREENS[0];
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <h1>{t(lang, "app.title")}</h1>
-        <p>{t(lang, "app.tagline")}</p>
-      </header>
+    <CalibrationContext.Provider value={requestCalibration}>
+      <div className="app-shell">
+        <header className="app-header">
+          <h1>{t(lang, "app.title")}</h1>
+          <p>{t(lang, "app.tagline")}</p>
+        </header>
 
-      {degraded && (
-        <p role="status" className="app-notice">
-          {t(lang, "notice.persistence")}
-        </p>
-      )}
+        {degraded && (
+          <p role="status" className="app-notice">
+            {t(lang, "notice.persistence")}
+          </p>
+        )}
 
-      <nav className="tab-bar-row">
-        <div
-          role="tablist"
-          aria-label={t(lang, "tabs.label")}
-          className="tab-bar"
-        >
-          {SCREENS.map((screen, i) => (
-            <button
-              key={screen.id}
-              type="button"
-              role="tab"
-              id={`tab-${screen.id}`}
-              aria-selected={active === screen.id}
-              aria-controls={`panel-${screen.id}`}
-              tabIndex={active === screen.id ? 0 : -1}
-              className="app-button"
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              onClick={() => {
-                setActive(screen.id);
-                setEditingPhrases(false);
-              }}
-              onKeyDown={(e) => onTabKeyDown(e, i)}
-            >
-              {t(lang, screen.label)}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="app-button"
-          ref={settingsButtonRef}
-          aria-expanded={settingsOpen}
-          onClick={() => setSettingsOpen((o) => !o)}
-        >
-          {t(lang, "settings.open")}
-        </button>
-      </nav>
+        <nav className="tab-bar-row">
+          <div
+            role="tablist"
+            aria-label={t(lang, "tabs.label")}
+            className="tab-bar"
+          >
+            {SCREENS.map((screen, i) => (
+              <button
+                key={screen.id}
+                type="button"
+                role="tab"
+                id={`tab-${screen.id}`}
+                aria-selected={active === screen.id}
+                aria-controls={`panel-${screen.id}`}
+                tabIndex={active === screen.id ? 0 : -1}
+                className="app-button"
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                onClick={() => {
+                  setActive(screen.id);
+                  setEditingPhrases(false);
+                }}
+                onKeyDown={(e) => onTabKeyDown(e, i)}
+              >
+                {t(lang, screen.label)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="app-button"
+            ref={settingsButtonRef}
+            aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen((o) => !o)}
+          >
+            {t(lang, "settings.open")}
+          </button>
+        </nav>
 
-      {settingsOpen && (
-        <SettingsPanel
-          speech={speechAdapter}
-          returnFocusRef={settingsButtonRef}
-          onClose={() => setSettingsOpen(false)}
-          onTestAlarm={() => openHelp(true)}
-        />
-      )}
+        {settingsOpen && (
+          <SettingsPanel
+            speech={speechAdapter}
+            returnFocusRef={settingsButtonRef}
+            onClose={() => setSettingsOpen(false)}
+            onTestAlarm={() => openHelp(true)}
+          />
+        )}
 
-      {help && (
-        <HelpAlarm
-          test={help.test}
-          speech={speechAdapter}
-          alarm={alarm}
-          vibration={vibration}
-          onClose={closeHelp}
-          fallbackFocusRef={telegraphKeyRef}
-        />
-      )}
+        {calibration && (
+          <CalibrationView
+            lang={lang}
+            onSignal={subscribeSignals}
+            onComplete={completeCalibration}
+            onCancel={closeCalibration}
+          />
+        )}
 
-      <main>
-        <section
-          role="tabpanel"
-          id={`panel-${current?.id}`}
-          aria-labelledby={`tab-${current?.id}`}
-          className="app-panel"
-        >
-          <h2>{current ? t(lang, current.title) : ""}</h2>
-          {active === "spell" ? (
-            <SpellScreen
-              bus={spellBus}
-              speech={speechAdapter}
-              sounder={sounder}
-              vibration={vibration}
-              onHelpRequested={onHelpRequested}
+        {help && (
+          <HelpAlarm
+            test={help.test}
+            speech={speechAdapter}
+            alarm={alarm}
+            vibration={vibration}
+            onClose={closeHelp}
+            fallbackFocusRef={telegraphKeyRef}
+          />
+        )}
+
+        <main>
+          <section
+            role="tabpanel"
+            id={`panel-${current?.id}`}
+            aria-labelledby={`tab-${current?.id}`}
+            className="app-panel"
+          >
+            <h2>{current ? t(lang, current.title) : ""}</h2>
+            {active === "spell" ? (
+              <SpellScreen
+                bus={spellBus}
+                speech={speechAdapter}
+                sounder={sounder}
+                vibration={vibration}
+                onHelpRequested={onHelpRequested}
+                keyRef={telegraphKeyRef}
+              />
+            ) : active === "yesno" ? (
+              <YesNoScreen
+                bus={answerBus}
+                speech={speechAdapter}
+                keyRef={telegraphKeyRef}
+              />
+            ) : (
+              <PhraseBoard
+                scanner={scanner}
+                speech={speechAdapter}
+                editing={editingPhrases}
+                onEditingChange={setEditingPhrases}
+              />
+            )}
+            <TelegraphKey
               keyRef={telegraphKeyRef}
+              label={t(lang, "key.label")}
             />
-          ) : active === "yesno" ? (
-            <YesNoScreen
-              bus={answerBus}
-              speech={speechAdapter}
-              keyRef={telegraphKeyRef}
-            />
-          ) : (
-            <PhraseBoard
-              scanner={scanner}
-              speech={speechAdapter}
-              editing={editingPhrases}
-              onEditingChange={setEditingPhrases}
-            />
-          )}
-          <TelegraphKey keyRef={telegraphKeyRef} label={t(lang, "key.label")} />
-        </section>
-      </main>
-    </div>
+          </section>
+        </main>
+      </div>
+    </CalibrationContext.Provider>
   );
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpeakOptions, SpeechAdapter, VoiceInfo } from '@/output/speech';
+import { CalibrationContext } from './calibration-context';
 import { clampSetting, SettingsPanel } from './SettingsPanel';
 import { DEFAULT_PHRASES, DEFAULT_SETTINGS } from './storage-adapter';
 import { useAppStore } from './store';
@@ -287,5 +288,22 @@ describe('SettingsPanel speed control', () => {
     await user.tab();
     expect(settings().typingSpeedMs).toBe(expected);
     expect(input.value).toBe(String(expected));
+  });
+});
+
+describe('SettingsPanel Calibrate_Button (speak-fixes R1.13, R1.24)', () => {
+  it('requests calibration passing itself as the focus-return target', async () => {
+    const user = userEvent.setup();
+    const request = vi.fn();
+    render(
+      <CalibrationContext.Provider value={request}>
+        <Harness speech={fakeSpeech()} />
+      </CalibrationContext.Provider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const button = screen.getByRole('button', { name: 'Calibrate my speed' });
+    await user.click(button);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith(button);
   });
 });
