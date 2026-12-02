@@ -7,6 +7,7 @@ import { YesNoDecoder } from '@/core/yesno/yesno-decoder';
 import type { SpeakOptions, SpeechAdapter } from '@/output/speech';
 import { createAnswerBus } from './answer-bus';
 import { DEFAULT_SETTINGS } from './storage-adapter';
+import { createFakeSpeechAdapter } from './test-fakes/speech';
 import { useAppStore } from './store';
 import { ANSWER_HISTORY_LIMIT, YesNoScreen } from './YesNoScreen';
 
@@ -25,9 +26,9 @@ vi.hoisted(() => {
 const SETTLE_MS = 1500;
 const down = (t: number): SignalEvent => ({ type: 'down', t, source: 'switch', channel: 0 });
 
-function setup(opts: { hasVoice?: boolean } = {}) {
+function setup(opts: { hasVoice?: boolean; speech?: SpeechAdapter } = {}) {
   const spoken: { text: string; options: SpeakOptions }[] = [];
-  const speech: SpeechAdapter = {
+  const localSpeech: SpeechAdapter = {
     speak: (text, options) => {
       spoken.push({ text, options });
       return { spoken: true, usedDefaultVoice: false };
@@ -41,6 +42,7 @@ function setup(opts: { hasVoice?: boolean } = {}) {
         : [],
     subscribeVoicesChanged: () => () => undefined,
   };
+  const speech = opts.speech ?? localSpeech;
   const bus = createAnswerBus();
   const keyRef = createRef<HTMLButtonElement>();
   const feeds: SignalEvent[] = [];
@@ -143,6 +145,14 @@ describe('YesNoScreen', () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('hides the voice notice once a matching voice appears after voiceschanged', () => {
+    const speech = createFakeSpeechAdapter();
+    setup({ speech });
+    expect(screen.getByText(/No voice for this language/)).toBeTruthy();
+    speech.setVoices([{ voiceURI: 'en', name: 'English', lang: 'en-US', default: true }]);
+    act(() => speech.fireVoicesChanged());
+    expect(screen.queryByText(/No voice for this language/)).toBeNull();
+  });
   it('shows the voice notice when no voice exists for the language', () => {
     setup({ hasVoice: false });
     expect(screen.getByText(/No voice for this language was found/)).toBeTruthy();

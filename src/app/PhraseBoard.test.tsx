@@ -7,6 +7,7 @@ import type { SpeakOptions, SpeechAdapter } from '@/output/speech';
 import { PhraseBoard } from './PhraseBoard';
 import { Scanner } from './scanner';
 import { DEFAULT_PHRASES, DEFAULT_SETTINGS } from './storage-adapter';
+import { createFakeSpeechAdapter } from './test-fakes/speech';
 import { useAppStore } from './store';
 
 // jsdom here has no usable localStorage; install one before the store module loads.
@@ -35,9 +36,9 @@ function Harness({ scanner, speech }: { scanner: Scanner; speech: SpeechAdapter 
   );
 }
 
-function setup(opts: { hasVoice?: boolean } = {}) {
+function setup(opts: { hasVoice?: boolean; speech?: SpeechAdapter } = {}) {
   const spoken: { text: string; options: SpeakOptions }[] = [];
-  const speech: SpeechAdapter = {
+  const localSpeech: SpeechAdapter = {
     speak: (text, options) => {
       spoken.push({ text, options });
       return { spoken: true, usedDefaultVoice: false };
@@ -51,6 +52,7 @@ function setup(opts: { hasVoice?: boolean } = {}) {
         : [],
     subscribeVoicesChanged: () => () => undefined,
   };
+  const speech = opts.speech ?? localSpeech;
   const scanner = new Scanner({ count: 9, intervalMs: 1000 });
   render(<Harness scanner={scanner} speech={speech} />);
   return { spoken, scanner };
@@ -127,6 +129,14 @@ describe('PhraseBoard', () => {
     expect(screen.getByRole('button', { name: 'Pause scanning' })).toBeTruthy();
   });
 
+  it('hides the voice notice once a matching voice appears after voiceschanged', () => {
+    const speech = createFakeSpeechAdapter();
+    setup({ speech });
+    expect(screen.getByText(/No voice for this language/)).toBeTruthy();
+    speech.setVoices([{ voiceURI: 'en', name: 'English', lang: 'en-US', default: true }]);
+    act(() => speech.fireVoicesChanged());
+    expect(screen.queryByText(/No voice for this language/)).toBeNull();
+  });
   it('shows the voice notice when no voice exists', () => {
     setup({ hasVoice: false });
     expect(screen.getByText(/No voice for this language was found/)).toBeTruthy();

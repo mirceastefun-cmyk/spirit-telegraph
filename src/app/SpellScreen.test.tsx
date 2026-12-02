@@ -1,4 +1,4 @@
-﻿import { act, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SignalEvent } from '@/core/signal/signal-event';
@@ -9,6 +9,7 @@ import type { Vibration } from '@/output/vibration';
 import { createSpellBus } from './spell-bus';
 import { SpellScreen } from './SpellScreen';
 import { DEFAULT_SETTINGS } from './storage-adapter';
+import { createFakeSpeechAdapter } from './test-fakes/speech';
 import { useAppStore } from './store';
 
 // jsdom here has no usable localStorage; install one before the store module loads.
@@ -41,9 +42,9 @@ const command = (
   name: 'SPEAK' | 'HELP' | 'BACKSPACE' | 'SPACE' | 'ACCEPT_SUGGESTION' | 'NEXT_SUGGESTION',
 ): Token => ({ kind: 'command', name });
 
-function setup(opts: { supported?: boolean; hasVoice?: boolean } = {}) {
+function setup(opts: { supported?: boolean; hasVoice?: boolean; speech?: SpeechAdapter } = {}) {
   const spoken: { text: string; options: SpeakOptions }[] = [];
-  const speech: SpeechAdapter = {
+  const localSpeech: SpeechAdapter = {
     speak: (text, options) => {
       spoken.push({ text, options });
       return { spoken: true, usedDefaultVoice: false };
@@ -57,6 +58,7 @@ function setup(opts: { supported?: boolean; hasVoice?: boolean } = {}) {
         : [],
     subscribeVoicesChanged: () => () => undefined,
   };
+  const speech = opts.speech ?? localSpeech;
   const clicks: string[] = [];
   const sounder: Sounder = { click: (edge) => void clicks.push(edge) };
   const pulses = { count: 0 };
@@ -207,6 +209,14 @@ describe('SpellScreen', () => {
     expect(screen.getByText(/No voice for this language/)).toBeTruthy();
   });
 
+  it('hides the voice notice once a matching voice appears after voiceschanged', () => {
+    const speech = createFakeSpeechAdapter();
+    setup({ speech });
+    expect(screen.getByText(/No voice for this language/)).toBeTruthy();
+    speech.setVoices([{ voiceURI: 'en', name: 'English', lang: 'en-US', default: true }]);
+    act(() => speech.fireVoicesChanged());
+    expect(screen.queryByText(/No voice for this language/)).toBeNull();
+  });
   it('shows the no-speech notice when speech is unsupported', () => {
     setup({ supported: false });
     expect(screen.getByText(/Speech is not available/)).toBeTruthy();
