@@ -104,6 +104,19 @@ describe('PhraseBoard', () => {
     expect(s.scanner.getIndex()).toBe(0);
   });
 
+  it('a knock speaks the highlighted phrase and restarts the scan', () => {
+    const s = setup();
+    act(() => {
+      s.scanner.tick(0);
+      s.scanner.tick(1000);
+      s.scanner.tick(2000);
+      s.scanner.feed({ type: 'pulse', t: 2100, source: 'knock', channel: 0 });
+    });
+    expect(s.spoken.map((x) => x.text)).toHaveLength(1);
+    expect(screen.getByTestId('phrase-message').textContent).toContain(s.spoken[0]?.text ?? '?');
+    expect(s.scanner.getIndex()).toBe(0);
+  });
+
   it('click speaks that phrase', async () => {
     const s = setup();
     await userEvent.click(screen.getByRole('button', { name: /Thank you/ }));

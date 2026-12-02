@@ -89,6 +89,26 @@ describe('YesNoScreen', () => {
     expect(screen.getByText('Knock once for YES. Knock twice for NO.')).toBeTruthy();
   });
 
+  it('shows YES for one knock and NO for two knocks once the settle time passes', () => {
+    const spoken: string[] = [];
+    const speech = createFakeSpeechAdapter();
+    speech.setVoices([{ voiceURI: 'en', name: 'English', lang: 'en-US', default: true }]);
+    const bus = createAnswerBus();
+    render(<YesNoScreen bus={bus} speech={speech} keyRef={createRef<HTMLButtonElement>()} />);
+    const decoder = new YesNoDecoder({ settleMs: SETTLE_MS });
+    const knock = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock', channel: 0 });
+    const run = (times: number[]) => {
+      for (const t of times) decoder.feed(knock(t));
+      const token = decoder.tick((times[times.length - 1] ?? 0) + SETTLE_MS);
+      if (token) act(() => bus.emitAnswer(token));
+    };
+    run([1000]);
+    spoken.push(screen.getByTestId('yesno-answer').textContent ?? '');
+    run([10_000, 10_300]);
+    spoken.push(screen.getByTestId('yesno-answer').textContent ?? '');
+    expect(spoken).toEqual(['✓YES', '✕NO']);
+  });
+
   it('shows the hint and the question field', () => {
     setup();
     expect(screen.getByText('One signal means YES. Two signals mean NO.')).toBeTruthy();

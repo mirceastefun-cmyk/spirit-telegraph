@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { HelpKnockDetector } from '@/core/commands/help-knock-detector';
 import type { SignalEvent } from '@/core/signal/signal-event';
 import type { AnswerToken, Token } from '@/core/signal/types';
+import { YesNoDecoder } from '@/core/yesno/yesno-decoder';
+import { Scanner } from './scanner';
 import {
   SignalRouter,
   type LongHoldLike,
@@ -220,6 +223,70 @@ describe('SignalRouter', () => {
         expect(h.fires()).toBe(1);
         expect(h.s.log).toEqual([]);
       }
+    });
+
+    describe('with the real yes/no decoder, scanner and help detector', () => {
+      const SETTLE = 1500;
+      function real(screen: ScreenId) {
+        const s = setup(screen);
+        const answers: AnswerToken[] = [];
+        const selected: number[] = [];
+        let helps = 0;
+        const scanner = new Scanner({ count: 9, intervalMs: 1000 });
+        scanner.onSelect((i) => selected.push(i));
+        const yesNo = new YesNoDecoder({ settleMs: SETTLE });
+        const detector = new HelpKnockDetector();
+        const router = new SignalRouter({
+          ...s.deps,
+          createYesNoDecoder: () => yesNo,
+          scanner,
+          onAnswer: (a) => answers.push(a),
+          helpKnockDetector: detector,
+          onHelpKnockRule: () => helps++,
+        });
+        const run = (times: number[]) => {
+          for (const t of times) router.feed(knock(t));
+        };
+        return { router, answers, selected, run, helps: () => helps };
+      }
+
+      it('1 knock gives YES and 2 knocks give NO after the settle tick', () => {
+        const one = real('yesno');
+        one.run([1000]);
+        one.router.tick(1000 + SETTLE - 1);
+        expect(one.answers).toEqual([]);
+        one.router.tick(1000 + SETTLE);
+        expect(one.answers).toEqual([{ kind: 'answer', value: 'yes' }]);
+
+        const two = real('yesno');
+        two.run([1000, 1300]);
+        two.router.tick(1300 + SETTLE);
+        expect(two.answers).toEqual([{ kind: 'answer', value: 'no' }]);
+      });
+
+      it('a knock selects the highlighted phrase', () => {
+        const h = real('phrases');
+        h.run([500]);
+        expect(h.selected).toEqual([0]);
+      });
+
+      it('8 knocks less than 600 ms apart raise the help rule on every screen', () => {
+        for (const screen of ['spell', 'yesno', 'phrases'] as const) {
+          const h = real(screen);
+          h.run(Array.from({ length: 8 }, (_, i) => 1000 + i * 599));
+          expect(h.helps()).toBe(1);
+        }
+      });
+
+      it('1 or 2 knocks, or 8 knocks with a 600 ms gap, never raise the help rule', () => {
+        for (const screen of ['spell', 'yesno', 'phrases'] as const) {
+          for (const times of [[1000], [1000, 1200], Array.from({ length: 8 }, (_, i) => 1000 + i * 600)]) {
+            const h = real(screen);
+            h.run(times);
+            expect(h.helps()).toBe(0);
+          }
+        }
+      });
     });
 
     it('leaves switch events out of the help detector', () => {
