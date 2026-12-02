@@ -36,6 +36,7 @@ export { MorseDecoder } from './morse/morse-decoder';
 export { TapDecoder } from './tapcode/tap-decoder';
 export { YesNoDecoder } from './yesno/yesno-decoder';
 export { AdaptiveTiming } from './morse/adaptive-timing';
+export { SPEED_RANGE, calibrationResult } from './morse/calibration';
 export { Composer, MAX_BUFFER_LENGTH } from './composer/composer';
 
 // Data and lookups

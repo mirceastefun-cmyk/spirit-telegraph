@@ -125,4 +125,58 @@ describe('SignalRouter', () => {
     s.router.onScreenChange();
     expect(s.log).toContain('hold.feed.up');
   });
+
+  describe('calibrating mode', () => {
+    const LONG_HOLD = 3000;
+
+    it('ignores short and longer-than-longHoldMs presses: no tokens, no long-hold', () => {
+      const s = setup('spell');
+      s.router.setCalibrating(true);
+      s.log.length = 0;
+      s.state.holdFires = true; // the detector would fire if it were consulted
+
+      s.router.feed(ev('down', 100));
+      s.router.tick(150);
+      s.router.feed(ev('up', 200)); // short press
+      s.router.feed(ev('down', 1000));
+      s.router.tick(1000 + LONG_HOLD + 500);
+      s.router.feed(ev('up', 1000 + LONG_HOLD + 1000)); // longer than longHoldMs
+      s.router.tick(1000 + LONG_HOLD + 1500);
+
+      expect(s.morseTokens).toEqual([]);
+      expect(s.holds()).toBe(0);
+      expect(s.log).toEqual([]);
+    });
+
+    it('does not reach the yes/no decoder or the scanner while calibrating', () => {
+      for (const screen of ['yesno', 'phrases'] as const) {
+        const s = setup(screen);
+        s.router.setCalibrating(true);
+        s.log.length = 0;
+        s.router.feed(ev('down', 10));
+        s.router.feed(ev('up', 5000));
+        s.router.tick(6000);
+        expect(s.log).toEqual([]);
+        expect(s.answers).toEqual([]);
+      }
+    });
+
+    it('resumes normal decoding and long-hold detection after setCalibrating(false)', () => {
+      const s = setup('spell');
+      s.router.setCalibrating(true);
+      s.router.feed(ev('down', 100));
+      s.router.feed(ev('up', 200));
+      s.router.setCalibrating(false);
+      s.log.length = 0;
+
+      s.router.feed(ev('down', 1000));
+      expect(s.log[0]).toBe('hold.feed.down');
+      expect(s.log[1]).toMatch(/^morse\d+\.feed\.down$/);
+      expect(s.morseTokens).toHaveLength(1);
+
+      s.state.holdFires = true;
+      s.router.tick(1000 + LONG_HOLD);
+      expect(s.holds()).toBe(1);
+    });
+  });
 });

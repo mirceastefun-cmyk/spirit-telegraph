@@ -79,8 +79,8 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(settings-ui): speed control and presets (speak-fixes task 4.3)`
     - _Requirements: 1.2, 1.3, 1.5, 1.6, 5.2_
 
-- [ ] 5. Calibration core
-  - [ ] 5.1 Implement the pure `calibrationResult` function
+- [x] 5. Calibration core
+  - [x] 5.1 Implement the pure `calibrationResult` function
     - Create `src/core/morse/calibration.ts` with `SPEED_RANGE` and `calibrationResult(durationsMs)`: median, clamp to [60, 600], round. Export from `src/core/index.ts`. Add a TSDoc comment naming R1.18 and R1.25.
     - Commit: `feat(morse): calibrationResult median and clamp (speak-fixes task 5.1)`
     - _Requirements: 1.18, 1.25_
@@ -92,17 +92,17 @@ Each leaf task is sized for one commit. The suggested Conventional Commit messag
     - Commit: `test(morse): property tests for calibrationResult (speak-fixes task 5.2)`
     - **Validates: Requirements 1.18, 1.25, 1.28**
 
-  - [ ] 5.3 Write unit tests for `calibrationResult`
+  - [x] 5.3 Write unit tests for `calibrationResult`
     - File: `src/core/morse/calibration.test.ts`: five equal values, unsorted input, even-length input, clamping at 60 and 600, rounding of .5.
     - Commit: `test(morse): unit tests for calibrationResult (speak-fixes task 5.3)`
     - _Requirements: 1.18, 1.25_
 
-  - [ ] 5.4 Add `setCalibrating` to the signal router
+  - [x] 5.4 Add `setCalibrating` to the signal router
     - In `src/app/signal-router.ts` add a `calibrating` flag and `setCalibrating(boolean)`. While set, `feed` and `tick` skip the Morse decoder, long-hold detector and scanner, and do not trigger the Help alarm.
     - Commit: `feat(speak): router calibrating mode bypasses decoder (speak-fixes task 5.4)`
     - _Requirements: 1.16, 1.23_
 
-  - [ ] 5.5 Write unit tests for router calibrating mode
+  - [x] 5.5 Write unit tests for router calibrating mode
     - Extend `src/app/signal-router.test.ts`: presses of any length produce no tokens or long-hold; normal decoding resumes after `setCalibrating(false)`.
     - Commit: `test(speak): router calibrating mode unit tests (speak-fixes task 5.5)`
     - _Requirements: 1.16_

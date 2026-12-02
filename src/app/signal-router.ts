@@ -58,15 +58,30 @@ export class SignalRouter {
   private morse: MorseLike;
   private yesNo: YesNoLike;
   private lastT = 0;
+  private calibrating = false;
 
   constructor(private readonly deps: SignalRouterDeps) {
     this.morse = deps.createMorseDecoder();
     this.yesNo = deps.createYesNoDecoder();
   }
 
-  /** Implements speak-app R4.1, R4.2, R4.3, R4.6, R2.5 */
+  /**
+   * Turns calibration mode on or off. While on, `feed` and `tick` skip the decoders, the long-hold
+   * detector and the scanner, so calibration presses of any length make no tokens and no Help alarm.
+   * Partial decoder state and any press the detector tracks are discarded on each change.
+   *
+   * Implements speak-fixes R1.16, R1.23
+   */
+  setCalibrating(value: boolean): void {
+    if (this.calibrating === value) return;
+    this.calibrating = value;
+    this.onScreenChange();
+  }
+
+  /** Implements speak-app R4.1, R4.2, R4.3, R4.6, R2.5; speak-fixes R1.16 */
   feed(event: SignalEvent): void {
     this.lastT = event.t;
+    if (this.calibrating) return;
     this.deps.longHoldDetector.feed(event);
     if (this.deps.isBlocked()) return;
     switch (this.deps.getActiveScreen()) {
@@ -88,6 +103,7 @@ export class SignalRouter {
 
   /** Call at least every 50 ms with `nowMs()`. Implements speak-app R4.4, R9.16 */
   tick(nowMs: number): void {
+    if (this.calibrating) return;
     const screen = this.deps.getActiveScreen();
     this.deps.longHoldDetector.setLongHoldMs(
       effectiveHoldThreshold(screen, this.deps.getLongHoldMs(), this.morse.thresholds.longHoldMs),

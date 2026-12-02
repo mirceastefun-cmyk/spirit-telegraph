@@ -51,6 +51,10 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Checkpoint run: lint, 413 tests and tsc all passed with no fixes needed. | `speak-fixes` task 3 |
 | 2026-12-02 | IDE | Specs | Added the locale strings for the typing speed control in en.json and ro.json; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 4.1 |
 | 2026-12-02 | IDE | Specs | Added the typing speed control and presets to the Settings panel; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 4.2 |
+| 2026-12-02 | IDE | Specs | Added the pure calibrationResult function (median, clamp to 60-600, round); lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.1 |
+| 2026-12-02 | IDE | Specs | Added 7 unit tests for calibrationResult covering equal, unsorted, even-length, clamping and .5 rounding; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.3 |
+| 2026-12-02 | IDE | Specs | Added setCalibrating to the signal router so calibration presses bypass the decoder, long-hold detector and scanner; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.4 |
+| 2026-12-02 | IDE | Specs | Added three unit tests for router calibrating mode, covering bypass at any press length and resumed decoding; lint, tests and tsc passed with no failures to fix. | `speak-fixes` task 5.5 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**

@@ -139,6 +139,61 @@
         "chatSessionId": "sess_b1ba927c-d7f2-41bd-af0f-974ca2f3345d",
         "timestamp": 1796221263144
       }
+    ],
+    "5.1 Implement the pure `calibrationResult` function": [
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221334386
+      },
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221374522
+      }
+    ],
+    "5.3 Write unit tests for `calibrationResult`": [
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221462453
+      },
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221484214
+      }
+    ],
+    "5.4 Add `setCalibrating` to the signal router": [
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221526858
+      },
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221591668
+      }
+    ],
+    "5.5 Write unit tests for router calibrating mode": [
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221595832
+      },
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221642209
+      }
+    ],
+    "5. Calibration core": [
+      {
+        "executionId": "eeb2d697-ef4c-45ee-b97f-e1ffdbef9617",
+        "chatSessionId": "sess_4c015512-4523-4d3e-8e63-fb0009bad2c0",
+        "timestamp": 1796221642251
+      }
     ]
   }
 }
