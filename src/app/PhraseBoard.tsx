@@ -5,6 +5,7 @@ import { MessageDisplay } from '@/ui/MessageDisplay';
 import { PhraseEditor } from './PhraseEditor';
 import type { Scanner } from './scanner';
 import { useAppStore } from './store';
+import { useVoices } from './use-voices';
 
 export interface PhraseBoardProps {
   readonly scanner: Scanner;
@@ -84,7 +85,7 @@ export function PhraseBoard({ scanner, speech, editing, onEditingChange }: Phras
     scanner.restart();
   };
 
-  const noVoice = speech.isSupported() && !speech.hasVoiceFor(speechLanguage);
+  const { noVoice } = useVoices(speech, speechLanguage);
 
   return (
     <div className="phrase-board">
@@ -142,7 +143,7 @@ export function PhraseBoard({ scanner, speech, editing, onEditingChange }: Phras
         </>
       )}
 
-      {noVoice && <p className="app-notice">{t(lang, 'notice.voice')}</p>}
+      {noVoice && <p className="app-notice" role="status">{t(lang, 'notice.voice')}</p>}
       {!speech.isSupported() && <p className="app-notice">{t(lang, 'notice.noSpeech')}</p>}
     </div>
   );

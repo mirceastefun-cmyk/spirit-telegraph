@@ -5,6 +5,7 @@ import { spokenAnswer } from '@/i18n/spoken-answers';
 import type { SpeechAdapter } from '@/output/speech';
 import type { AnswerBus } from './answer-bus';
 import { useAppStore } from './store';
+import { useVoices } from './use-voices';
 
 /** Number of answers kept in the Answer_History (R8.6). */
 export const ANSWER_HISTORY_LIMIT = 5;
@@ -78,7 +79,7 @@ export function YesNoScreen({ bus, speech, keyRef }: YesNoScreenProps) {
     questionRef.current?.focus();
   };
 
-  const noVoice = speech.isSupported() && !speech.hasVoiceFor(speechLanguage);
+  const { noVoice } = useVoices(speech, speechLanguage);
   const answerText =
     answer === null ? '' : t(lang, answer === 'yes' ? 'yesno.yes' : 'yesno.no');
 
@@ -145,7 +146,7 @@ export function YesNoScreen({ bus, speech, keyRef }: YesNoScreenProps) {
         </ul>
       )}
 
-      {noVoice && <p className="app-notice">{t(lang, 'notice.voice')}</p>}
+      {noVoice && <p className="app-notice" role="status">{t(lang, 'notice.voice')}</p>}
       {!speech.isSupported() && <p className="app-notice">{t(lang, 'notice.noSpeech')}</p>}
     </div>
   );

@@ -12,6 +12,7 @@ import type { SpeechAdapter } from "@/output/speech";
 import { useRequestCalibration } from "./calibration-context";
 import { SPEED_PRESETS, type Settings } from "./storage-adapter";
 import { useAppStore } from "./store";
+import { useVoices } from "./use-voices";
 
 export interface SettingsPanelProps {
   readonly speech: SpeechAdapter;
@@ -194,23 +195,12 @@ export function SettingsPanel({
   const calibrateRef = useRef<HTMLButtonElement | null>(null);
   const requestCalibration = useRequestCalibration();
   const [confirmingReset, setConfirmingReset] = useState(false);
-  const [, setVoicesVersion] = useState(0);
 
   useEffect(() => {
     headingRef.current?.focus();
     const returnTo = returnFocusRef.current;
     return () => returnTo?.focus();
   }, [returnFocusRef]);
-
-  // Browsers load voices asynchronously and announce them with `voiceschanged`.
-  useEffect(() => {
-    const synth =
-      typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    if (!synth?.addEventListener) return;
-    const bump = () => setVoicesVersion((v) => v + 1);
-    synth.addEventListener("voiceschanged", bump);
-    return () => synth.removeEventListener("voiceschanged", bump);
-  }, []);
 
   const wasConfirming = useRef(false);
   useEffect(() => {
@@ -220,8 +210,7 @@ export function SettingsPanel({
   }, [confirmingReset]);
 
   const supported = speech.isSupported();
-  const voices = speech.voicesFor(settings.speechLanguage);
-  const noVoice = supported && voices.length === 0;
+  const { voices, noVoice } = useVoices(speech, settings.speechLanguage);
   const selectedVoice = voices.some((v) => v.voiceURI === settings.voiceURI)
     ? (settings.voiceURI ?? DEFAULT_VOICE)
     : DEFAULT_VOICE;

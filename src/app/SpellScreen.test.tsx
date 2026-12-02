@@ -51,7 +51,10 @@ function setup(opts: { supported?: boolean; hasVoice?: boolean } = {}) {
     cancel: () => undefined,
     isSupported: () => opts.supported ?? true,
     hasVoiceFor: () => opts.hasVoice ?? true,
-    voicesFor: () => [],
+    voicesFor: (lang) =>
+      (opts.hasVoice ?? true)
+        ? [{ voiceURI: 'fake', name: 'Fake', lang, default: true }]
+        : [],
     subscribeVoicesChanged: () => () => undefined,
   };
   const clicks: string[] = [];

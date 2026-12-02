@@ -18,6 +18,7 @@ import { ClearDialog } from './ClearDialog';
 import { MessageHistoryList } from './MessageHistoryList';
 import type { SpellBus } from './spell-bus';
 import { useAppStore } from './store';
+import { useVoices } from './use-voices';
 import { SuggestionList } from './SuggestionList';
 import { useCandle } from './use-candle';
 import { wordListFor } from './word-lists';
@@ -322,7 +323,7 @@ export function SpellScreen({
     rate,
   ]);
 
-  const noVoice = speech.isSupported() && !speech.hasVoiceFor(speechLanguage);
+  const { noVoice } = useVoices(speech, speechLanguage);
 
   const messageDisplay = (
     <MessageDisplay
@@ -421,7 +422,7 @@ export function SpellScreen({
           {t(lang, 'spell.nothing')}
         </p>
       )}
-      {noVoice && <p className="app-notice">{t(lang, 'notice.voice')}</p>}
+      {noVoice && <p className="app-notice" role="status">{t(lang, 'notice.voice')}</p>}
       {!speech.isSupported() && <p className="app-notice">{t(lang, 'notice.noSpeech')}</p>}
     </div>
   );

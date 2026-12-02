@@ -35,7 +35,10 @@ function setup(opts: { hasVoice?: boolean } = {}) {
     cancel: () => undefined,
     isSupported: () => true,
     hasVoiceFor: () => opts.hasVoice ?? true,
-    voicesFor: () => [],
+    voicesFor: (lang) =>
+      (opts.hasVoice ?? true)
+        ? [{ voiceURI: 'fake', name: 'Fake', lang, default: true }]
+        : [],
     subscribeVoicesChanged: () => () => undefined,
   };
   const bus = createAnswerBus();
