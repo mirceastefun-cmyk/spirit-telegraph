@@ -71,6 +71,9 @@ Add an entry whenever Kiro does something worth remembering, good or bad. Screen
 | 2026-12-02 | IDE | Specs | Added Calibrate buttons to the Settings panel and the Spell screen, both asking App to start calibration. | `speak-fixes` task 6.5 |
 | 2026-12-02 | IDE | Specs | Added a hidden live region on the Spell screen that announces when kept suggestions appear or go away. | `speak-fixes` task 8.4 |
 | 2026-12-02 | IDE | Specs | Switched the Spell, Yes/No and Phrase screens and the Settings panel to the shared useVoices hook, so the voice notice appears with role status and clears when voices load. | `speak-fixes` task 9.5 |
+| 2026-12-02 | IDE | Specs | Wrote unit tests for the kept word suggestions on the Spell screen. | `speak-fixes` task 8.5 |
+| 2026-12-02 | IDE | Specs | Wrote calibration integration tests and fixed the App.tsx calibration wiring that task 6.4 had left missing. | `speak-fixes` task 6.6 |
+| 2026-12-02 | IDE | Specs | Added a test that checks the English and Romanian locale files have the same keys and that the Romanian speed and calibration strings use correct diacritics. | `speak-fixes` task 11.1 |
 ## Highlights for the write-up
 - **Spec-driven vs. vibe coding:**
 - **What property-based testing caught:**
