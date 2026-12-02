@@ -354,6 +354,19 @@ describe('SignalRouter tap spelling (knock-input 9.2)', () => {
     ]);
   });
 
+  it.each([
+    ['T', 4, 4, { kind: 'char', value: 'T' }],
+    ['Y', 5, 4, { kind: 'char', value: 'Y' }],
+    ['Z', 5, 5, { kind: 'char', value: 'Z' }],
+    ['SPEAK', 6, 3, { kind: 'command', name: 'SPEAK' }],
+  ] as const)('%s (%i+%i) decodes to its token and never raises Help', (_name, row, col, token) => {
+    const r = rig();
+    const end = r.letter(1000, row, col);
+    r.router.tick(end + 1500);
+    expect(r.tokens).toEqual([[token]]);
+    expect(r.helps()).toBe(0);
+  });
+
   it('8 knocks in one group raise Help once and publish nothing', () => {
     const r = rig();
     for (const t of burst(1000, 8)) r.router.feed(knock(t));

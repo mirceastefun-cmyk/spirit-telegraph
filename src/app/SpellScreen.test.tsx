@@ -6,6 +6,9 @@ import type { Thresholds, Token } from '@/core/signal/types';
 import type { Sounder } from '@/output/sounder';
 import type { SpeakOptions, SpeechAdapter } from '@/output/speech';
 import type { Vibration } from '@/output/vibration';
+import { HelpKnockDetector } from '@/core/commands/help-knock-detector';
+import { TapDecoder } from '@/core/tapcode/tap-decoder';
+import { SignalRouter } from './signal-router';
 import { createSpellBus } from './spell-bus';
 import { SpellScreen } from './SpellScreen';
 import { DEFAULT_SETTINGS } from './storage-adapter';
@@ -122,6 +125,70 @@ describe('SpellScreen tap grid', () => {
     s.tokens(char('H'));
     act(() => s.bus.emitProgress({ phase: 'idle', row: 0, column: 0 }));
     expect(screen.getByRole('region', { name: 'Message' }).textContent).toBe('H');
+  });
+});
+
+describe('SpellScreen tap spelling end to end (knock-input R13.2, R13.6)', () => {
+  const knock = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock', channel: 0 });
+
+  function wire() {
+    act(() => {
+      useAppStore.setState({
+        settings: { ...DEFAULT_SETTINGS, knockEnabled: true, tapSpellingEnabled: true },
+      });
+    });
+    const s = setup();
+    const router = new SignalRouter({
+      createMorseDecoder: () => ({
+        feed: () => [],
+        tick: () => [],
+        thresholds: { longHoldMs: 3000 },
+      }),
+      createYesNoDecoder: () => ({ feed: () => null, tick: () => null }),
+      createTapDecoder: () => new TapDecoder(),
+      getTapSpellingEnabled: () => useAppStore.getState().settings.tapSpellingEnabled,
+      onTapProgress: (p) => act(() => s.bus.emitProgress(p)),
+      longHoldDetector: { feed: () => undefined, tick: () => false, setLongHoldMs: () => undefined },
+      scanner: { feed: () => undefined },
+      getActiveScreen: () => 'spell',
+      isBlocked: () => false,
+      getLongHoldMs: () => 3000,
+      onMorseTokens: (tokens) => act(() => s.bus.emitTokens(tokens)),
+      onAnswer: () => undefined,
+      onLongHold: () => undefined,
+      helpKnockDetector: new HelpKnockDetector(),
+      onHelpKnockRule: s.onHelp,
+    });
+    const group = (start: number, n: number): number => {
+      let last = start;
+      for (let i = 0; i < n; i++) {
+        last = start + i * 200;
+        router.feed(knock(last));
+      }
+      return last;
+    };
+    return { s, router, group };
+  }
+
+  it('row and column knocks append the letter to the message through the real router and decoder', () => {
+    const { router, group } = wire();
+    const rowEnd = group(1000, 2);
+    expect(screen.getByText('Row: 2. Column: none yet.')).toBeTruthy();
+    act(() => router.tick(rowEnd + 500));
+    group(rowEnd + 500, 3);
+    expect(screen.getByText('Row: 2. Column: 3.')).toBeTruthy();
+    act(() => router.tick(rowEnd + 500 + 400 + 1500));
+    expect(screen.getByRole('region', { name: 'Message' }).textContent).toBe('H');
+    expect(screen.getByText('Row: none yet. Column: none yet.')).toBeTruthy();
+  });
+
+  it('T (4+4) never raises Help', () => {
+    const { s, router, group } = wire();
+    const rowEnd = group(1000, 4);
+    group(rowEnd + 500, 4);
+    act(() => router.tick(rowEnd + 500 + 600 + 1500));
+    expect(screen.getByRole('region', { name: 'Message' }).textContent).toBe('T');
+    expect(s.onHelp).not.toHaveBeenCalled();
   });
 });
 

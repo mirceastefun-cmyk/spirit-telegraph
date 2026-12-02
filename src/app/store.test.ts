@@ -108,6 +108,15 @@ describe('app store', () => {
     expect(settings.knockSensitivity).toBe('medium');
   });
 
+  it('tap spelling defaults to off and persists when changed (knock-input R13.8)', () => {
+    const { storage, store } = make();
+    expect(store.getState().settings.tapSpellingEnabled).toBe(false);
+    store.getState().updateSettings({ tapSpellingEnabled: true });
+    expect(store.getState().settings.tapSpellingEnabled).toBe(true);
+    const again = createAppStore(createStorageAdapter(storage)).getState();
+    expect(again.settings.tapSpellingEnabled).toBe(true);
+  });
+
   it('updateSettings changes and persists knock settings (knock-input R1.2, R4.2)', () => {
     const { storage, store } = make();
     store.getState().updateSettings({ knockEnabled: true, knockSensitivity: 'low' });
