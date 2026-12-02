@@ -36,6 +36,7 @@ const settingsArb: fc.Arbitrary<Settings> = fc.record({
   rate: fc.double({ min: 0.5, max: 2, noNaN: true }),
   longHoldMs: fc.integer({ min: 1500, max: 10000 }),
   settleMs: fc.integer({ min: 500, max: 10000 }),
+  typingSpeedMs: fc.integer({ min: 60, max: 600 }),
   scanIntervalMs: fc.integer({ min: 500, max: 10000 }),
   sounderOn: fc.boolean(),
   vibrationOn: fc.boolean(),
@@ -148,6 +149,38 @@ describe('storage adapter', () => {
   it('replaces wrong-typed settings fields with their defaults', () => {
     const r = sanitiseSettings({ rate: 'fast', theme: 'neon', sounderOn: 'yes' });
     expect(r).toEqual(DEFAULT_SETTINGS);
+  });
+
+  describe('typingSpeedMs (speak-fixes R1.1, R1.3, R1.7, R1.8, R1.9)', () => {
+    it('defaults to 150', () => {
+      expect(DEFAULT_SETTINGS.typingSpeedMs).toBe(150);
+      expect(createStorageAdapter(memoryStorage()).loadSettings().typingSpeedMs).toBe(150);
+    });
+
+    it.each([
+      [-5, 60],
+      [1000, 600],
+      ['150', 150],
+      [NaN, 150],
+      [undefined, 150],
+      [120.6, 121],
+      [Infinity, 150],
+      [60, 60],
+      [600, 600],
+    ])('sanitises %s to %s', (input, expected) => {
+      const r = sanitiseSettings({ ...DEFAULT_SETTINGS, typingSpeedMs: input });
+      expect(r?.typingSpeedMs).toBe(expected);
+    });
+
+    it('defaults when the field is missing entirely', () => {
+      expect(sanitiseSettings({})?.typingSpeedMs).toBe(150);
+    });
+
+    it('keeps the value after save then load', () => {
+      const s = memoryStorage();
+      createStorageAdapter(s).saveSettings({ ...DEFAULT_SETTINGS, typingSpeedMs: 240 });
+      expect(createStorageAdapter(s).loadSettings().typingSpeedMs).toBe(240);
+    });
   });
 
   it('serialise then parse returns equal settings (R12.7)', () => {
