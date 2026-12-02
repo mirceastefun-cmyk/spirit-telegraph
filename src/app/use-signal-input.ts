@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import { HelpKnockDetector } from "@/core/commands/help-knock-detector";
+import { appSoundActivity } from "@/output/sound-activity";
+import { createKnockSensor, type KnockSensorControls } from "@/sensors/knock";
+import { createMicrophoneAdapter } from "@/sensors/microphone";
+import { installKnockTestHookIfEnabled } from "@/sensors/test-fakes/knock-test-hook";
 import { LongHoldDetector } from "@/core/commands/long-hold-detector";
 import { MorseDecoder } from "@/core/morse/morse-decoder";
 import type { SignalEvent } from "@/core/signal/signal-event";
@@ -6,6 +17,7 @@ import type { AnswerToken, Thresholds, Token } from "@/core/signal/types";
 import { YesNoDecoder } from "@/core/yesno/yesno-decoder";
 import { attachSwitchInput } from "@/sensors/switch";
 import { nowMs } from "@/sensors/clock";
+import type { KnockPanelState } from "./SettingsPanel";
 import { SignalRouter, type ScannerLike, type ScreenId } from "./signal-router";
 import { useAppStore } from "./store";
 
@@ -31,6 +43,8 @@ export interface SignalInputOptions {
   ) => void;
   /** Answers from the YesNoDecoder (Yes/No screen only). */
   readonly onAnswer?: (answer: AnswerToken) => void;
+  /** Called when 8 quick knocks are heard (knock-input R11.3). */
+  readonly onHelpKnockRule?: () => void;
 }
 
 const NO_SCANNER: ScannerLike = { feed: () => undefined };
@@ -45,7 +59,17 @@ export interface SignalInputControls {
   readonly subscribeSignals: (
     listener: (event: SignalEvent) => void,
   ) => () => void;
+  /** Knock runtime state for the Settings panel. */
+  readonly knock: KnockPanelState;
 }
+
+const KNOCK_IDLE: KnockPanelState = {
+  status: "off",
+  level: 0,
+  threshold: 0,
+  count: 0,
+  needsGesture: false,
+};
 
 /**
  * Attaches the switch sensor, creates the router and runs the tick loop.
@@ -63,6 +87,8 @@ export function useSignalInput(
   useEffect(() => {
     latest.current = options;
   });
+  const knockEnabled = useAppStore((s) => s.settings.knockEnabled);
+  const [knock, setKnock] = useState<KnockPanelState>(KNOCK_IDLE);
   const routerRef = useRef<SignalRouter | null>(null);
   const calibratingRef = useRef(false);
   const listenersRef = useRef(new Set<(event: SignalEvent) => void>());
@@ -81,7 +107,6 @@ export function useSignalInput(
       },
       createYesNoDecoder: () =>
         new YesNoDecoder({
-          source: "switch",
           settleMs: useAppStore.getState().settings.settleMs,
         }),
       longHoldDetector: new LongHoldDetector({
@@ -94,6 +119,8 @@ export function useSignalInput(
       onMorseTokens: (tokens) => latest.current.onMorseTokens?.(tokens),
       onAnswer: (answer) => latest.current.onAnswer?.(answer),
       onLongHold: () => latest.current.onLongHold?.(),
+      helpKnockDetector: new HelpKnockDetector(),
+      onHelpKnockRule: () => latest.current.onHelpKnockRule?.(),
     });
     routerRef.current = router;
     router.setCalibrating(calibratingRef.current);
@@ -123,6 +150,54 @@ export function useSignalInput(
     };
   }, [twoSwitchMode, settleMs, typingSpeedMs, keyRef]);
 
+  /** One sensor for the app lifetime; start/stop follows `knockEnabled`. Sensitivity is read live. */
+  const sensorRef = useRef<KnockSensorControls | null>(null);
+  useEffect(() => {
+    const sensor = createKnockSensor({
+      adapter: createMicrophoneAdapter(),
+      getSensitivity: () => useAppStore.getState().settings.knockSensitivity,
+      isGuarded: (t) => appSoundActivity.isGuarded(t),
+      onEvent: (event) => {
+        for (const listener of [...listenersRef.current]) listener(event);
+        routerRef.current?.feed(event);
+      },
+      onStatus: (status, reason) => {
+        setKnock((prev) => {
+          // Keep the error reason visible after the toggle is turned off (R2.2).
+          if (status === "off" && prev.status === "error") return prev;
+          return {
+            ...prev,
+            status,
+            reason: status === "error" ? reason : undefined,
+          };
+        });
+        if (status === "error") {
+          useAppStore.getState().updateSettings({ knockEnabled: false });
+        }
+      },
+      onLevel: (level, threshold) =>
+        setKnock((p) => ({ ...p, level, threshold })),
+      onCount: (count) => setKnock((p) => ({ ...p, count })),
+      onNeedsGesture: (needsGesture) =>
+        setKnock((p) => ({ ...p, needsGesture })),
+    });
+    sensorRef.current = sensor;
+    // The hook injects levels with or without a microphone (e2e builds only).
+    installKnockTestHookIfEnabled({
+      injectLevel: (level, t) => sensor.injectLevelForTest(level, t),
+    });
+    if (useAppStore.getState().settings.knockEnabled) void sensor.start();
+    return () => {
+      sensor.stop();
+      sensorRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (knockEnabled) void sensorRef.current?.start();
+    else sensorRef.current?.stop();
+  }, [knockEnabled]);
+
   useEffect(() => {
     routerRef.current?.onScreenChange();
   }, [screen, blocked]);
@@ -145,5 +220,5 @@ export function useSignalInput(
     [],
   );
 
-  return { startCalibration, endCalibration, subscribeSignals };
+  return { startCalibration, endCalibration, subscribeSignals, knock };
 }

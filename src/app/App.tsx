@@ -145,18 +145,18 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
     scanner.setBlocked(blocked);
   }, [scanner, blocked]);
 
-  const { startCalibration, endCalibration, subscribeSignals } = useSignalInput(
-    {
+  const { startCalibration, endCalibration, subscribeSignals, knock } =
+    useSignalInput({
       screen: active,
       blocked,
       scanner,
       keyRef: telegraphKeyRef,
       onLongHold: () => openHelp(false),
+      onHelpKnockRule: () => openHelp(false),
       onMorseTokens: spellBus.emitTokens,
       onSignal: spellBus.emitSignal,
       onAnswer: answerBus.emitAnswer,
-    },
-  );
+    });
   useFocusTelegraphKey(telegraphKeyRef, active);
 
   const requestCalibration = useCallback<RequestCalibration>(
@@ -282,6 +282,7 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
 
         {settingsOpen && (
           <SettingsPanel
+            knock={knock}
             speech={speechAdapter}
             returnFocusRef={settingsButtonRef}
             onClose={() => setSettingsOpen(false)}

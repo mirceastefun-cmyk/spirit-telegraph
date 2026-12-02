@@ -1,8 +1,12 @@
-import { KnockDetector } from '@/core/knock/knock-detector';
-import type { Sensitivity } from '@/core/knock/knock-detector';
-import type { SignalEvent } from '@/core/signal/signal-event';
-import { appSoundActivity } from '@/output/sound-activity';
-import type { KnockStatus, MicErrorReason, MicrophoneAdapter } from './microphone';
+import { KnockDetector } from "@/core/knock/knock-detector";
+import type { Sensitivity } from "@/core/knock/knock-detector";
+import type { SignalEvent } from "@/core/signal/signal-event";
+import { appSoundActivity } from "@/output/sound-activity";
+import type {
+  KnockStatus,
+  MicErrorReason,
+  MicrophoneAdapter,
+} from "./microphone";
 
 export interface KnockSensorOptions {
   readonly adapter: MicrophoneAdapter;
@@ -22,7 +26,10 @@ export interface KnockSensorOptions {
   /** Shows or clears the "press any key or tap the screen" message. */
   readonly onNeedsGesture?: (needsGesture: boolean) => void;
   /** Where the gesture listeners attach; defaults to `window`. */
-  readonly gestureTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+  readonly gestureTarget?: Pick<
+    EventTarget,
+    "addEventListener" | "removeEventListener"
+  >;
 }
 
 export interface KnockSensorControls {
@@ -35,6 +42,11 @@ export interface KnockSensorControls {
    * ignored unless the sensor is listening.
    */
   injectLevel(level: number, t: number): void;
+  /**
+   * Like injectLevel but works in any status, so e2e runs without a microphone.
+   * Only the VITE_KNOCK_TEST_HOOK build exposes it (via the test hook).
+   */
+  injectLevelForTest(level: number, t: number): void;
   readonly status: KnockStatus;
   readonly knockCount: number;
 }
@@ -46,33 +58,38 @@ export interface KnockSensorControls {
  */
 export function mapMicError(error: unknown): MicErrorReason {
   const name =
-    typeof error === 'object' && error !== null && 'name' in error
+    typeof error === "object" && error !== null && "name" in error
       ? String((error as { name: unknown }).name)
-      : '';
+      : "";
   switch (name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return 'denied';
-    case 'NotFoundError':
-    case 'OverconstrainedError':
-      return 'not-found';
+    case "NotAllowedError":
+    case "SecurityError":
+      return "denied";
+    case "NotFoundError":
+    case "OverconstrainedError":
+      return "not-found";
     default:
-      return 'unsupported';
+      return "unsupported";
   }
 }
 
 /** Creates the knock sensor. Implements knock-input R1.3–R1.6, R2.1–R2.4, R5.3, R7.5 */
-export function createKnockSensor(options: KnockSensorOptions): KnockSensorControls {
+export function createKnockSensor(
+  options: KnockSensorOptions,
+): KnockSensorControls {
   const { adapter, onEvent, onStatus } = options;
-  const target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> | undefined =
-    options.gestureTarget ?? (typeof window !== 'undefined' ? window : undefined);
+  const target:
+    Pick<EventTarget, "addEventListener" | "removeEventListener"> | undefined =
+    options.gestureTarget ??
+    (typeof window !== "undefined" ? window : undefined);
 
-  let status: KnockStatus = 'off';
+  let status: KnockStatus = "off";
   let count = 0;
   let generation = 0;
   let detector = new KnockDetector({ sensitivity: options.getSensitivity() });
   let waitingForGesture = false;
-  const isGuarded = options.isGuarded ?? ((t: number) => appSoundActivity.isGuarded(t));
+  const isGuarded =
+    options.isGuarded ?? ((t: number) => appSoundActivity.isGuarded(t));
   /** Set after a guarded sample; the next accepted knock needs a fresh rising edge (R8.3). */
   let needsFreshEdge = false;
 
@@ -81,8 +98,7 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
     onStatus(next, reason);
   };
 
-  const handleLevel = (level: number, t: number): void => {
-    if (status !== 'listening') return;
+  const processLevel = (level: number, t: number): void => {
     detector.setSensitivity(options.getSensitivity());
     if (isGuarded(t)) {
       needsFreshEdge = true;
@@ -106,11 +122,16 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
     }
   };
 
+  const handleLevel = (level: number, t: number): void => {
+    if (status !== "listening") return;
+    processLevel(level, t);
+  };
+
   const clearGesture = (): void => {
     if (!waitingForGesture) return;
     waitingForGesture = false;
-    target?.removeEventListener('keydown', onGesture);
-    target?.removeEventListener('pointerdown', onGesture);
+    target?.removeEventListener("keydown", onGesture);
+    target?.removeEventListener("pointerdown", onGesture);
     options.onNeedsGesture?.(false);
   };
 
@@ -118,9 +139,9 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
     const gen = generation;
     void adapter.resume().then((state) => {
       if (gen !== generation || !waitingForGesture) return;
-      if (state === 'running') {
+      if (state === "running") {
         clearGesture();
-        setStatus('listening');
+        setStatus("listening");
       }
     });
   }
@@ -128,7 +149,7 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
   const fail = (reason: MicErrorReason): void => {
     clearGesture();
     adapter.stop();
-    setStatus('error', reason);
+    setStatus("error", reason);
   };
 
   return {
@@ -139,17 +160,17 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
       return count;
     },
     async start() {
-      if (status === 'starting' || status === 'listening') return;
+      if (status === "starting" || status === "listening") return;
       const gen = ++generation;
       detector = new KnockDetector({ sensitivity: options.getSensitivity() });
       count = 0;
       needsFreshEdge = false;
       options.onCount?.(0);
-      setStatus('starting');
+      setStatus("starting");
       try {
         await adapter.start(handleLevel, () => {
           if (gen !== generation) return;
-          fail('ended');
+          fail("ended");
         });
       } catch (e) {
         if (gen !== generation) return;
@@ -161,17 +182,17 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
         return;
       }
       let state = adapter.contextState;
-      if (state === 'suspended') state = await adapter.resume();
+      if (state === "suspended") state = await adapter.resume();
       if (gen !== generation) return;
-      if (state === 'running') {
-        setStatus('listening');
+      if (state === "running") {
+        setStatus("listening");
         return;
       }
       if (target) {
         waitingForGesture = true;
         options.onNeedsGesture?.(true);
-        target.addEventListener('keydown', onGesture);
-        target.addEventListener('pointerdown', onGesture);
+        target.addEventListener("keydown", onGesture);
+        target.addEventListener("pointerdown", onGesture);
       }
       // Levels from a suspended context are silent; stay in 'starting' until resumed.
     },
@@ -179,10 +200,13 @@ export function createKnockSensor(options: KnockSensorOptions): KnockSensorContr
       generation++;
       clearGesture();
       adapter.stop();
-      if (status !== 'off') setStatus('off');
+      if (status !== "off") setStatus("off");
     },
     injectLevel(level, t) {
       handleLevel(level, t);
+    },
+    injectLevelForTest(level, t) {
+      processLevel(level, t);
     },
   };
 }
