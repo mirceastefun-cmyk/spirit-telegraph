@@ -45,6 +45,7 @@ const settingsArb: fc.Arbitrary<Settings> = fc.record({
   largeText: fc.boolean(),
   knockEnabled: fc.boolean(),
   knockSensitivity: fc.constantFrom('low', 'medium', 'high'),
+  tapSpellingEnabled: fc.boolean(),
 }) as fc.Arbitrary<Settings>;
 
 describe('storage adapter', () => {

@@ -31,6 +31,8 @@ export interface Settings {
   knockEnabled: boolean;
   /** Implements knock-input R4.2 */
   knockSensitivity: KnockSensitivity;
+  /** Implements knock-input R13.8 */
+  tapSpellingEnabled: boolean;
 }
 
 export interface Phrase {
@@ -66,6 +68,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   largeText: false,
   knockEnabled: false,
   knockSensitivity: 'medium',
+  tapSpellingEnabled: false,
 };
 
 export const DEFAULT_PHRASES: readonly Phrase[] = [
@@ -145,6 +148,7 @@ export function sanitiseSettings(raw: unknown): Settings | null {
     largeText: bool(raw.largeText, d.largeText),
     knockEnabled: bool(raw.knockEnabled, d.knockEnabled),
     knockSensitivity: pick(raw.knockSensitivity, ['low', 'medium', 'high'], d.knockSensitivity),
+    tapSpellingEnabled: bool(raw.tapSpellingEnabled, d.tapSpellingEnabled),
   };
 }
 

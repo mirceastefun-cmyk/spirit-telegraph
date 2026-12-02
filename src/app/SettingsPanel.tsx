@@ -482,6 +482,11 @@ export function SettingsPanel({
           checked={settings.knockEnabled}
           onChange={(knockEnabled) => set({ knockEnabled })}
         />
+        <Toggle
+          label={tr("knock.tapSpelling")}
+          checked={settings.tapSpellingEnabled}
+          onChange={(tapSpellingEnabled) => set({ tapSpellingEnabled })}
+        />
         <p className="settings-knock-privacy">{tr("knock.privacy")}</p>
         <SelectField
           label={tr("knock.sensitivity")}

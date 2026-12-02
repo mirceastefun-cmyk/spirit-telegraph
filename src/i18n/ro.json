@@ -109,6 +109,7 @@
   "phrases.restore.yes": "Restaurează",
   "phrases.restore.no": "Păstrează frazele mele",
   "knock.toggle": "Intrare prin bătăi (microfon)",
+  "knock.tapSpelling": "Scriere prin cod de bătăi (bătăile scriu litere pe ecranul de scriere)",
   "knock.privacy": "Sunetul este analizat pe acest dispozitiv. Nu este înregistrat și nu este trimis nicăieri.",
   "knock.status.off": "Intrarea prin bătăi este oprită.",
   "knock.status.starting": "Se pornește microfonul…",

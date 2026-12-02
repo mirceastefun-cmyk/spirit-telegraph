@@ -109,6 +109,7 @@
   "phrases.restore.yes": "Restore",
   "phrases.restore.no": "Keep my phrases",
   "knock.toggle": "Knock input (microphone)",
+  "knock.tapSpelling": "Tap-code spelling (knocks spell letters on the Spell screen)",
   "knock.privacy": "Sound is analysed on this device. It is never recorded or sent anywhere.",
   "knock.status.off": "Knock input is off.",
   "knock.status.starting": "Starting the microphone…",
