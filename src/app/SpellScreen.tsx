@@ -20,6 +20,7 @@ import type { SpellBus } from './spell-bus';
 import { useAppStore } from './store';
 import { useVoices } from './use-voices';
 import { SuggestionList } from './SuggestionList';
+import { TapGrid } from './TapGrid';
 import { useCandle } from './use-candle';
 import { wordListFor } from './word-lists';
 
@@ -65,6 +66,9 @@ export function SpellScreen({
   const rate = useAppStore((s) => s.settings.rate);
   const sounderOn = useAppStore((s) => s.settings.sounderOn);
   const vibrationOn = useAppStore((s) => s.settings.vibrationOn);
+  // Knock-input R13.3: the grid shows while tap spelling and knock input are both on.
+  const showGrid = useAppStore((s) => s.settings.tapSpellingEnabled && s.settings.knockEnabled);
+  const [tapProgress, setTapProgress] = useState({ row: 0, col: 0 });
 
   // R12.3: the Composer starts from the saved draft.
   const [composer] = useState(() => {
@@ -341,6 +345,18 @@ export function SpellScreen({
     rate,
   ]);
 
+  useEffect(
+    () =>
+      bus.onProgress((p) =>
+        setTapProgress(
+          p.phase === 'idle'
+            ? { row: 0, col: 0 }
+            : { row: p.row, col: p.phase === 'column' ? p.column : 0 },
+        ),
+      ),
+    [bus],
+  );
+
   const { noVoice } = useVoices(speech, speechLanguage);
 
   const messageDisplay = (
@@ -396,6 +412,7 @@ export function SpellScreen({
         suggestions={kept ? kept.words : suggestions}
         selected={kept ? kept.selected : selected}
       />
+      {showGrid && <TapGrid row={tapProgress.row} col={tapProgress.col} lang={lang} />}
       <p className="visually-hidden" aria-live="polite" data-testid="kept-announcer">
         {keptNote === null ? '' : t(lang, `suggest.kept.${keptNote}`)}
       </p>

@@ -157,6 +157,7 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
       onHelpKnockRule: () => openHelp(false),
       onMorseTokens: spellBus.emitTokens,
       onSignal: spellBus.emitSignal,
+      onTapProgress: spellBus.emitProgress,
       onAnswer: answerBus.emitAnswer,
     });
   useFocusTelegraphKey(telegraphKeyRef, active);

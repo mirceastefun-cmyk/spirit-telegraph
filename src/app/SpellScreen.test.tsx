@@ -99,6 +99,32 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('SpellScreen tap grid', () => {
+  const enable = (knockEnabled: boolean, tapSpellingEnabled: boolean) =>
+    act(() => {
+      useAppStore.setState({
+        settings: { ...DEFAULT_SETTINGS, knockEnabled, tapSpellingEnabled },
+      });
+    });
+
+  it('hides the grid unless tap spelling and knock are on', () => {
+    enable(true, false);
+    setup();
+    expect(screen.queryByTestId('tap-grid')).toBeNull();
+  });
+
+  it('shows the grid, follows decoder progress and still appends characters', () => {
+    enable(true, true);
+    const s = setup();
+    expect(screen.getByTestId('tap-grid')).toBeTruthy();
+    act(() => s.bus.emitProgress({ phase: 'column', row: 2, column: 3 }));
+    expect(screen.getByText(/Row: 2/i)).toBeTruthy();
+    s.tokens(char('H'));
+    act(() => s.bus.emitProgress({ phase: 'idle', row: 0, column: 0 }));
+    expect(screen.getByRole('region', { name: 'Message' }).textContent).toBe('H');
+  });
+});
+
 describe('SpellScreen', () => {
   it('prints dots, dashes and separators on the ticker tape', () => {
     const s = setup();
