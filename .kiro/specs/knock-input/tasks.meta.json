@@ -1,0 +1,529 @@
+{
+  "pbtResults": {
+    "1.3 Write property test for one knock with ringing": {
+      "status": "passed",
+      "lastRunTimestamp": 1796228780252
+    },
+    "1.4 Write property test for separated knocks": {
+      "status": "passed",
+      "lastRunTimestamp": 1796228952054
+    },
+    "5.3 Write property test for the Sound_Guard": {
+      "status": "passed",
+      "lastRunTimestamp": 1796229184372
+    },
+    "2.4 Write property test that Yes/No knocks never raise Help": {
+      "status": "passed",
+      "lastRunTimestamp": 1796229187295
+    },
+    "1.5 Write property test for sub-threshold noise": {
+      "status": "passed",
+      "lastRunTimestamp": 1796229189911
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement `KnockDetector`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228319640
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228336415
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228445325
+      }
+    ],
+    "1.2 Write unit tests for `KnockDetector`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228319704
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228506765
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228613954
+      }
+    ],
+    "2.1 Implement `HelpKnockDetector`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228319774
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228337400
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228444829
+      }
+    ],
+    "2.2 Write unit tests for `HelpKnockDetector`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228319839
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228507085
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228614060
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228319901
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229812513
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229919173
+      }
+    ],
+    "4.1 Add `MicrophoneAdapter`, real implementation and fake": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228319964
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228338418
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228446054
+      }
+    ],
+    "4.2 Implement `KnockSensor` and the test hook": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320021
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228508087
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228614917
+      }
+    ],
+    "4.3 Write unit tests for the microphone adapter and sensor": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320078
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228667686
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228843706
+      }
+    ],
+    "5.1 Add an App_Sound activity tracker": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320137
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228668705
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228843817
+      }
+    ],
+    "5.2 Apply the Sound_Guard in `KnockSensor`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320197
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228886064
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229010480
+      }
+    ],
+    "6.1 Add knock settings to `Settings`, defaults and sanitising": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320258
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228338759
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228443889
+      }
+    ],
+    "6.3 Write unit tests for knock settings": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320344
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228508587
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228615417
+      }
+    ],
+    "6.4 Add English and Romanian strings": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320391
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228509274
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228615914
+      }
+    ],
+    "6.5 Add knock controls to `SettingsPanel`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320443
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228669688
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228844212
+      }
+    ],
+    "6.6 Write component tests for the knock controls": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320503
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228886569
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229010560
+      }
+    ],
+    "7.1 Let `Scanner` accept knock pulses": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320559
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228670686
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228844554
+      }
+    ],
+    "7.2 Route knock events in `SignalRouter`": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320619
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228888060
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229084953
+      }
+    ],
+    "7.3 Wire the sensor into the app": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320707
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229132292
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229768260
+      }
+    ],
+    "7.4 Show the knock hint on the Yes/No screen": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320769
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228888564
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229010789
+      }
+    ],
+    "7.5 Write router and screen tests": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320831
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229133285
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229604536
+      }
+    ],
+    "7.6 Add an end-to-end smoke test using the test hook": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320894
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229920174
+      }
+    ],
+    "7.7 Enable the test hook for e2e builds only": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228320953
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229812451
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229891037
+      }
+    ],
+    "8. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228321012
+      }
+    ],
+    "10. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228321070
+      }
+    ],
+    "1.3 Write property test for one knock with ringing": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228331906
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228671042
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228843600
+      }
+    ],
+    "1.4 Write property test for separated knocks": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228332911
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228889251
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229010406
+      }
+    ],
+    "1.5 Write property test for sub-threshold noise": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228333404
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229134299
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229604657
+      }
+    ],
+    "2.4 Write property test that Yes/No knocks never raise Help": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228334915
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229135288
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229604713
+      }
+    ],
+    "5.3 Write property test for the Sound_Guard": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228335404
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229135533
+      },
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229604596
+      }
+    ],
+    "1. Core knock detector (`src/core/knock`)": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228613994
+      }
+    ],
+    "2. Help-knock detector (`src/core/commands`)": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228614112
+      }
+    ],
+    "4. Microphone adapter and knock sensor (`src/sensors`)": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796228843767
+      }
+    ],
+    "5. Sound guard": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229010513
+      }
+    ],
+    "6. Settings, store and i18n": [
+      {
+        "executionId": "5c11ff85-1c96-4d9e-bb2b-e25acb9c6893",
+        "chatSessionId": "sess_b2a2e571-b3b7-4414-a59a-e2baa36fd3e4",
+        "timestamp": 1796229010595
+      }
+    ]
+  }
+}
