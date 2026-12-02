@@ -1,24 +1,34 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { t, type MessageKey } from '@/i18n/t';
-import { createAlarm } from '@/output/alarm';
-import { createBrowserSpeechAdapter, type SpeechAdapter } from '@/output/speech';
-import { createSounder } from '@/output/sounder';
-import { createVibration } from '@/output/vibration';
-import { applyTheme } from '@/ui/theme/apply-theme';
-import { TelegraphKey, useFocusTelegraphKey } from '@/ui/TelegraphKey';
-import { createAnswerBus } from './answer-bus';
-import { HelpAlarm } from './HelpAlarm';
-import { PhraseBoard } from './PhraseBoard';
-import { Scanner } from './scanner';
-import { YesNoScreen } from './YesNoScreen';
-import { SettingsPanel } from './SettingsPanel';
-import { SpellScreen } from './SpellScreen';
-import { createSpellBus } from './spell-bus';
-import { useAppStore } from './store';
-import { useSignalInput } from './use-signal-input';
-import './app.css';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import { t, type MessageKey } from "@/i18n/t";
+import { createAlarm } from "@/output/alarm";
+import {
+  createBrowserSpeechAdapter,
+  type SpeechAdapter,
+} from "@/output/speech";
+import { createSounder } from "@/output/sounder";
+import { createVibration } from "@/output/vibration";
+import { applyTheme } from "@/ui/theme/apply-theme";
+import { TelegraphKey, useFocusTelegraphKey } from "@/ui/TelegraphKey";
+import { createAnswerBus } from "./answer-bus";
+import { HelpAlarm } from "./HelpAlarm";
+import { PhraseBoard } from "./PhraseBoard";
+import { Scanner } from "./scanner";
+import { YesNoScreen } from "./YesNoScreen";
+import { SettingsPanel } from "./SettingsPanel";
+import { SpellScreen } from "./SpellScreen";
+import { createSpellBus } from "./spell-bus";
+import { useAppStore } from "./store";
+import { useSignalInput } from "./use-signal-input";
+import "./app.css";
 
-type ScreenId = 'spell' | 'yesno' | 'phrases';
+type ScreenId = "spell" | "yesno" | "phrases";
 
 const SCREENS: readonly {
   id: ScreenId;
@@ -27,42 +37,47 @@ const SCREENS: readonly {
   body: MessageKey;
 }[] = [
   {
-    id: 'spell',
-    label: 'tabs.spell',
-    title: 'screen.spell.title',
-    body: 'screen.spell.placeholder',
+    id: "spell",
+    label: "tabs.spell",
+    title: "screen.spell.title",
+    body: "screen.spell.placeholder",
   },
   {
-    id: 'yesno',
-    label: 'tabs.yesno',
-    title: 'screen.yesno.title',
-    body: 'screen.yesno.placeholder',
+    id: "yesno",
+    label: "tabs.yesno",
+    title: "screen.yesno.title",
+    body: "screen.yesno.placeholder",
   },
   {
-    id: 'phrases',
-    label: 'tabs.phrases',
-    title: 'screen.phrases.title',
-    body: 'screen.phrases.placeholder',
+    id: "phrases",
+    label: "tabs.phrases",
+    title: "screen.phrases.title",
+    body: "screen.phrases.placeholder",
   },
 ];
 
 function usePrefersContrastMore(): boolean {
-  const query = '(prefers-contrast: more)';
-  const [more, setMore] = useState(() => window.matchMedia?.(query).matches ?? false);
+  const query = "(prefers-contrast: more)";
+  const [more, setMore] = useState(
+    () => window.matchMedia?.(query).matches ?? false,
+  );
   useEffect(() => {
     const mql = window.matchMedia?.(query);
     if (!mql) return;
     const onChange = () => setMore(mql.matches);
     onChange();
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
   }, []);
   return more;
 }
 
 /** App shell: Tab_Bar, placeholder Screens, UI language, theme. Implements speak-app R2.1, R2.2, R2.3, R2.6, R2.7, R2.8, R12.5 */
 export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
-  const speechAdapter = useMemo(() => speech ?? createBrowserSpeechAdapter(), [speech]);
+  const speechAdapter = useMemo(
+    () => speech ?? createBrowserSpeechAdapter(),
+    [speech],
+  );
   const settingsButtonRef = useRef<HTMLButtonElement | null>(null);
   const lang = useAppStore((s) => s.settings.uiLanguage);
   const theme = useAppStore((s) => s.settings.theme);
@@ -70,7 +85,7 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
   const degraded = useAppStore((s) => s.persistenceDegraded);
   const contrastMore = usePrefersContrastMore();
 
-  const [active, setActive] = useState<ScreenId>('spell');
+  const [active, setActive] = useState<ScreenId>("spell");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const telegraphKeyRef = useRef<HTMLButtonElement | null>(null);
@@ -79,7 +94,10 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
   const vibration = useMemo(() => createVibration(), []);
   const [help, setHelp] = useState<{ test: boolean } | null>(null);
   /** Opens the Help alarm; ignored while it is already open. Also used for the Composer `help-requested` event. */
-  const openHelp = useCallback((test = false) => setHelp((h) => h ?? { test }), []);
+  const openHelp = useCallback(
+    (test = false) => setHelp((h) => h ?? { test }),
+    [],
+  );
   const closeHelp = useCallback(() => setHelp(null), []);
 
   const spellBus = useMemo(() => createSpellBus(), []);
@@ -98,7 +116,8 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
       intervalMs: state.settings.scanIntervalMs,
     });
   });
-  const blocked = settingsOpen || help !== null || (active === 'phrases' && editingPhrases);
+  const blocked =
+    settingsOpen || help !== null || (active === "phrases" && editingPhrases);
 
   useEffect(() => {
     scanner.setIntervalMs(scanIntervalMs);
@@ -130,10 +149,13 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const onTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const step = event.key === "ArrowRight" ? 1 : -1;
     const next = (index + step + SCREENS.length) % SCREENS.length;
     tabRefs.current[next]?.focus();
   };
@@ -143,18 +165,22 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <h1>{t(lang, 'app.title')}</h1>
-        <p>{t(lang, 'app.tagline')}</p>
+        <h1>{t(lang, "app.title")}</h1>
+        <p>{t(lang, "app.tagline")}</p>
       </header>
 
       {degraded && (
         <p role="status" className="app-notice">
-          {t(lang, 'notice.persistence')}
+          {t(lang, "notice.persistence")}
         </p>
       )}
 
       <nav className="tab-bar-row">
-        <div role="tablist" aria-label={t(lang, 'tabs.label')} className="tab-bar">
+        <div
+          role="tablist"
+          aria-label={t(lang, "tabs.label")}
+          className="tab-bar"
+        >
           {SCREENS.map((screen, i) => (
             <button
               key={screen.id}
@@ -185,7 +211,7 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
           aria-expanded={settingsOpen}
           onClick={() => setSettingsOpen((o) => !o)}
         >
-          {t(lang, 'settings.open')}
+          {t(lang, "settings.open")}
         </button>
       </nav>
 
@@ -216,8 +242,8 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
           aria-labelledby={`tab-${current?.id}`}
           className="app-panel"
         >
-          <h2>{current ? t(lang, current.title) : ''}</h2>
-          {active === 'spell' ? (
+          <h2>{current ? t(lang, current.title) : ""}</h2>
+          {active === "spell" ? (
             <SpellScreen
               bus={spellBus}
               speech={speechAdapter}
@@ -226,8 +252,12 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
               onHelpRequested={onHelpRequested}
               keyRef={telegraphKeyRef}
             />
-          ) : active === 'yesno' ? (
-            <YesNoScreen bus={answerBus} speech={speechAdapter} keyRef={telegraphKeyRef} />
+          ) : active === "yesno" ? (
+            <YesNoScreen
+              bus={answerBus}
+              speech={speechAdapter}
+              keyRef={telegraphKeyRef}
+            />
           ) : (
             <PhraseBoard
               scanner={scanner}
@@ -236,7 +266,7 @@ export default function App({ speech }: { speech?: SpeechAdapter } = {}) {
               onEditingChange={setEditingPhrases}
             />
           )}
-          <TelegraphKey keyRef={telegraphKeyRef} label={t(lang, 'key.label')} />
+          <TelegraphKey keyRef={telegraphKeyRef} label={t(lang, "key.label")} />
         </section>
       </main>
     </div>
