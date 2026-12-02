@@ -1,6 +1,10 @@
 import { effectiveHoldThreshold } from '@/core/commands/long-hold-detector';
+import type { HelpKnockDetector } from '@/core';
 import type { SignalEvent } from '@/core/signal/signal-event';
 import type { AnswerToken, Thresholds, Token } from '@/core/signal/types';
+
+/** The part of HelpKnockDetector the router uses. */
+export type HelpKnockLike = Pick<HelpKnockDetector, 'feed'>;
 
 export type ScreenId = 'spell' | 'yesno' | 'phrases';
 
@@ -46,6 +50,10 @@ export interface SignalRouterDeps {
   readonly onAnswer: (answer: AnswerToken) => void;
   /** Called once per qualifying hold on any screen, even while blocked (the app ignores it if the alarm is open). */
   readonly onLongHold: () => void;
+  /** Sees every knock on every screen. Optional: without it the Help knock rule is off. Implements knock-input R11 */
+  readonly helpKnockDetector?: HelpKnockLike;
+  /** Called when the Help knock rule fires, even while blocked (the app ignores it if the alarm is open). */
+  readonly onHelpKnockRule?: () => void;
 }
 
 /**
@@ -81,6 +89,10 @@ export class SignalRouter {
   /** Implements speak-app R4.1, R4.2, R4.3, R4.6, R2.5; speak-fixes R1.16 */
   feed(event: SignalEvent): void {
     this.lastT = event.t;
+    if (event.source === 'knock') {
+      this.feedKnock(event);
+      return;
+    }
     if (this.calibrating) return;
     this.deps.longHoldDetector.feed(event);
     if (this.deps.isBlocked()) return;
@@ -97,6 +109,29 @@ export class SignalRouter {
       }
       case 'phrases':
         this.deps.scanner.feed(event);
+        break;
+    }
+  }
+
+  /**
+   * Knock events: the Help rule sees every knock first; then yesno and phrases get it; spell ignores it.
+   * Knocks never reach the long-hold detector.
+   *
+   * Implements knock-input R9, R10, R11
+   */
+  private feedKnock(event: SignalEvent): void {
+    if (event.type === 'pulse' && this.deps.helpKnockDetector?.feed(event.t)) this.deps.onHelpKnockRule?.();
+    if (this.calibrating || this.deps.isBlocked()) return;
+    switch (this.deps.getActiveScreen()) {
+      case 'yesno': {
+        const answer = this.yesNo.feed(event);
+        if (answer !== null) this.deps.onAnswer(answer);
+        break;
+      }
+      case 'phrases':
+        this.deps.scanner.feed(event);
+        break;
+      case 'spell':
         break;
     }
   }

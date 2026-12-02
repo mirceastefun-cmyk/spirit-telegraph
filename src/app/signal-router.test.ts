@@ -6,6 +6,7 @@ import {
   type LongHoldLike,
   type MorseLike,
   type ScreenId,
+  type SignalRouterDeps,
   type YesNoLike,
 } from './signal-router';
 
@@ -51,7 +52,7 @@ function setup(initial: ScreenId = 'spell') {
     tick: () => state.holdFires,
     setLongHoldMs: (ms) => thresholds.push(ms),
   };
-  const router = new SignalRouter({
+  const deps: SignalRouterDeps = {
     createMorseDecoder: makeMorse,
     createYesNoDecoder: makeYesNo,
     longHoldDetector: detector,
@@ -62,8 +63,9 @@ function setup(initial: ScreenId = 'spell') {
     onMorseTokens: (t) => morseTokens.push(t),
     onAnswer: (a) => answers.push(a),
     onLongHold: () => holds++,
-  });
-  return { router, log, state, thresholds, morseTokens, answers, holds: () => holds };
+  };
+  const router = new SignalRouter(deps);
+  return { deps, router, log, state, thresholds, morseTokens, answers, holds: () => holds };
 }
 
 describe('SignalRouter', () => {
@@ -177,6 +179,53 @@ describe('SignalRouter', () => {
       s.state.holdFires = true;
       s.router.tick(1000 + LONG_HOLD);
       expect(s.holds()).toBe(1);
+    });
+  });
+
+  describe('knock events', () => {
+    const knock = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock' });
+
+    function withHelp(screen: ScreenId) {
+      const s = setup(screen);
+      const times: number[] = [];
+      let fires = 0;
+      let on = false;
+      const router = new SignalRouter({
+        ...s.deps,
+        helpKnockDetector: { feed: (t) => (times.push(t), on) },
+        onHelpKnockRule: () => fires++,
+      });
+      return { s, router, times, fires: () => fires, setOn: (v: boolean) => (on = v) };
+    }
+
+    it('routes knocks to yesno and phrases, ignores them on spell, never to the long-hold detector', () => {
+      for (const [screen, expected] of [
+        ['yesno', ['yesno.feed.pulse']],
+        ['phrases', ['scanner.feed.pulse']],
+        ['spell', []],
+      ] as const) {
+        const h = withHelp(screen);
+        h.router.feed(knock(10));
+        expect(h.s.log).toEqual(expected);
+        expect(h.times).toEqual([10]);
+      }
+    });
+
+    it('fires the help rule on every screen, even while blocked', () => {
+      for (const screen of ['spell', 'yesno', 'phrases'] as const) {
+        const h = withHelp(screen);
+        h.setOn(true);
+        h.s.state.blocked = true;
+        h.router.feed(knock(10));
+        expect(h.fires()).toBe(1);
+        expect(h.s.log).toEqual([]);
+      }
+    });
+
+    it('leaves switch events out of the help detector', () => {
+      const h = withHelp('yesno');
+      h.router.feed(ev('down', 5));
+      expect(h.times).toEqual([]);
     });
   });
 });
