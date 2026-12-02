@@ -12,6 +12,7 @@ import { Candle } from '@/ui/Candle';
 import { LetterAnnouncer } from '@/ui/LetterAnnouncer';
 import { MessageDisplay } from '@/ui/MessageDisplay';
 import { TickerTape } from '@/ui/TickerTape';
+import { useRequestCalibration } from './calibration-context';
 import { CheatSheet } from './CheatSheet';
 import { ClearDialog } from './ClearDialog';
 import { MessageHistoryList } from './MessageHistoryList';
@@ -86,6 +87,8 @@ export function SpellScreen({
   const dialogOpenRef = useRef(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const caregiverToggleRef = useRef<HTMLButtonElement | null>(null);
+  const calibrateRef = useRef<HTMLButtonElement | null>(null);
+  const requestCalibration = useRequestCalibration();
   const caregiverCloseRef = useRef<HTMLButtonElement | null>(null);
   const wasCaregiver = useRef(false);
 
@@ -352,6 +355,14 @@ export function SpellScreen({
       </div>
       {messageDisplay}
       <LetterAnnouncer letter={announce.letter} count={announce.count} />
+      <button
+        type="button"
+        className="app-button spell-calibrate"
+        ref={calibrateRef}
+        onClick={() => requestCalibration(calibrateRef.current)}
+      >
+        {t(lang, 'calibration.open')}
+      </button>
       <SuggestionList
         lang={lang}
         suggestions={kept ? kept.words : suggestions}

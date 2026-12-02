@@ -30,6 +30,10 @@
   cursor: pointer;
 }
 
+.spell-calibrate {
+  min-height: 96px;
+}
+
 .app-button[aria-selected='true'] {
   border-width: 4px;
   font-weight: 700;

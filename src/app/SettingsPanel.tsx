@@ -9,6 +9,7 @@ import {
 import { SAMPLE_SENTENCES } from "@/i18n/spoken-answers";
 import { t, type MessageKey, type UiLanguage } from "@/i18n/t";
 import type { SpeechAdapter } from "@/output/speech";
+import { useRequestCalibration } from "./calibration-context";
 import { SPEED_PRESETS, type Settings } from "./storage-adapter";
 import { useAppStore } from "./store";
 
@@ -190,6 +191,8 @@ export function SettingsPanel({
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const keepRef = useRef<HTMLButtonElement | null>(null);
   const resetRef = useRef<HTMLButtonElement | null>(null);
+  const calibrateRef = useRef<HTMLButtonElement | null>(null);
+  const requestCalibration = useRequestCalibration();
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [, setVoicesVersion] = useState(0);
 
@@ -348,6 +351,14 @@ export function SettingsPanel({
             </>
           )}
         </p>
+        <button
+          type="button"
+          className="app-button"
+          ref={calibrateRef}
+          onClick={() => requestCalibration(calibrateRef.current)}
+        >
+          {tr("calibration.open")}
+        </button>
         <div className="settings-confirm">
           {PRESET_NAMES.map((name) => (
             <button
