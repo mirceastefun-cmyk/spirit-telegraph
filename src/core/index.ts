@@ -44,5 +44,8 @@ export { MORSE_ALPHABET, morsePattern } from './morse/morse-alphabet';
 export { TAP_GRID, tapPattern } from './tapcode/tap-alphabet';
 export { COMMAND_TABLE } from './commands/command-table';
 export { LongHoldDetector, effectiveHoldThreshold } from './commands/long-hold-detector';
+export type { Sensitivity, KnockDetectorConfig } from './knock/knock-detector';
+export { KnockDetector, SENSITIVITY_TABLE, MINIMUM_LEVEL } from './knock/knock-detector';
+export { HelpKnockDetector } from './commands/help-knock-detector';
 export type { VocabEntry } from './prediction/suggestion-engine';
 export { suggest, foldDiacritics, normaliseCedilla } from './prediction/suggestion-engine';
