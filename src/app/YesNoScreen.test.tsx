@@ -80,6 +80,15 @@ beforeEach(() => {
 });
 
 describe('YesNoScreen', () => {
+  it('shows the knock hint only when knockEnabled is true', () => {
+    setup();
+    expect(screen.queryByText('Knock once for YES. Knock twice for NO.')).toBeNull();
+    act(() => {
+      useAppStore.setState({ settings: { ...DEFAULT_SETTINGS, knockEnabled: true } });
+    });
+    expect(screen.getByText('Knock once for YES. Knock twice for NO.')).toBeTruthy();
+  });
+
   it('shows the hint and the question field', () => {
     setup();
     expect(screen.getByText('One signal means YES. Two signals mean NO.')).toBeTruthy();

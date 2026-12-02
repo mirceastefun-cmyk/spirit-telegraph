@@ -36,6 +36,7 @@ export function YesNoScreen({ bus, speech, keyRef }: YesNoScreenProps) {
   const speechLanguage = useAppStore((s) => s.settings.speechLanguage);
   const voiceURI = useAppStore((s) => s.settings.voiceURI);
   const rate = useAppStore((s) => s.settings.rate);
+  const knockEnabled = useAppStore((s) => s.settings.knockEnabled);
 
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<AnswerToken['value'] | null>(null);
@@ -102,6 +103,11 @@ export function YesNoScreen({ bus, speech, keyRef }: YesNoScreenProps) {
         {t(lang, 'yesno.question.hint')}
       </p>
       <p className="yesno-hint">{t(lang, 'yesno.hint')}</p>
+      {knockEnabled && (
+        <p className="yesno-hint" data-testid="yesno-knock-hint">
+          {t(lang, 'knock.yesnoHint')}
+        </p>
+      )}
 
       <div
         className={`yesno-answer${answer === null ? '' : ` yesno-answer-${answer}`}`}
