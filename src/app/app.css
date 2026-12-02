@@ -388,3 +388,14 @@
   text-align: center;
   margin: 0.75rem 0 0;
 }
+
+.tap-grid-note {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-ui);
+  text-align: center;
+  margin: 0.5rem 0 0;
+}
+.tap-grid-cell[data-command='true'] {
+  font-family: var(--font-ui);
+  font-size: calc(1.1rem * var(--text-scale));
+}

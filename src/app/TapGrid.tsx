@@ -1,16 +1,19 @@
 import { TAP_GRID } from '@/core/tapcode/tap-alphabet';
-import type { TapCol } from '@/core/tapcode/tap-alphabet';
+import type { TapCol, TapRow } from '@/core/tapcode/tap-alphabet';
 import { t } from '@/i18n/t';
 import type { UiLanguage } from '@/i18n/t';
 
 const INDEXES = [1, 2, 3, 4, 5] as const;
+const ROWS = [1, 2, 3, 4, 5, 6] as const;
 
 export interface TapGridProps {
-  /** Current row, 1 to 5, or 0 for none. */
+  /** Current row, 1 to 6, or 0 for none. */
   readonly row: number;
   /** Current column, 1 to 5, or 0 for none. */
   readonly col: number;
   readonly lang: UiLanguage;
+  /** Static cheat-sheet copy: no live status line. */
+  readonly reference?: boolean;
 }
 
 /**
@@ -19,15 +22,21 @@ export interface TapGridProps {
  *
  * Implements knock-input R13.3, R13.4, R13.5
  */
-export function TapGrid({ row, col, lang }: TapGridProps) {
+export function TapGrid({ row, col, lang, reference = false }: TapGridProps) {
   const rowLabel = t(lang, 'tap.row');
   const colLabel = t(lang, 'tap.column');
   const current = t(lang, 'tap.current');
   const none = t(lang, 'tap.none');
   const status = `${rowLabel}: ${row > 0 ? row : none}. ${colLabel}: ${col > 0 ? col : none}.`;
 
+  const cellLabel = (r: TapRow, c: TapCol): string => {
+    if (r === 6) return t(lang, `tap.cmd.${TAP_GRID[6][c]}`);
+    const letter = TAP_GRID[r][c];
+    return letter === 'C' ? 'C/K' : letter;
+  };
+
   return (
-    <section className="tap-grid" aria-label={t(lang, 'tap.grid.label')} data-testid="tap-grid">
+    <section className="tap-grid" aria-label={t(lang, 'tap.grid.label')} data-testid={reference ? 'cheat-tap-grid' : 'tap-grid'}>
       <table className="tap-grid-table">
         <thead>
           <tr>
@@ -52,7 +61,7 @@ export function TapGrid({ row, col, lang }: TapGridProps) {
           </tr>
         </thead>
         <tbody>
-          {INDEXES.map((r) => (
+          {ROWS.map((r) => (
             <tr key={r} data-current={row === r ? 'true' : undefined}>
               <th scope="row" className="tap-grid-head" data-current={row === r ? 'true' : undefined}>
                 <span className="visually-hidden">{rowLabel} </span>
@@ -68,20 +77,24 @@ export function TapGrid({ row, col, lang }: TapGridProps) {
                 <td
                   key={c}
                   className="tap-grid-cell"
+                  data-command={r === 6 ? 'true' : undefined}
                   data-in-row={row === r ? 'true' : undefined}
                   data-in-col={col === c ? 'true' : undefined}
                   data-current={row === r && col === c ? 'true' : undefined}
                 >
-                  {TAP_GRID[r][c] === 'C' ? 'C/K' : TAP_GRID[r][c]}
+                  {cellLabel(r, c)}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="tap-grid-status" aria-live="polite">
-        {status}
-      </p>
+      {reference ? null : (
+        <p className="tap-grid-status" aria-live="polite">
+          {status}
+        </p>
+      )}
+      <p className="tap-grid-note">{t(lang, 'tap.help')}</p>
     </section>
   );
 }

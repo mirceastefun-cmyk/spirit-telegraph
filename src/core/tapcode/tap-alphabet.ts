@@ -6,7 +6,12 @@ export type TapCol = 1 | 2 | 3 | 4 | 5;
 export type TapRow = 1 | 2 | 3 | 4 | 5 | 6;
 
 type LetterRow = Readonly<Record<TapCol, string>>;
-type CommandRow = Readonly<Record<TapCol, CommandName>>;
+/** The five commands on row 6. */
+export type TapCommandName = Extract<
+  CommandName,
+  'SPACE' | 'BACKSPACE' | 'SPEAK' | 'ACCEPT_SUGGESTION' | 'NEXT_SUGGESTION'
+>;
+type CommandRow = Readonly<Record<TapCol, TapCommandName>>;
 
 export interface TapGrid {
   readonly 1: LetterRow;
@@ -34,7 +39,7 @@ export const TAP_GRID: TapGrid = Object.freeze({
   3: row('L', 'M', 'N', 'O', 'P'),
   4: row('Q', 'R', 'S', 'T', 'U'),
   5: row('V', 'W', 'X', 'Y', 'Z'),
-  6: row<CommandName>('SPACE', 'BACKSPACE', 'SPEAK', 'ACCEPT_SUGGESTION', 'NEXT_SUGGESTION'),
+  6: row<TapCommandName>('SPACE', 'BACKSPACE', 'SPEAK', 'ACCEPT_SUGGESTION', 'NEXT_SUGGESTION'),
 });
 
 const LETTER_PATTERNS: ReadonlyMap<string, readonly [number, number]> = (() => {

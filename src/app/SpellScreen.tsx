@@ -164,6 +164,12 @@ export function SpellScreen({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [caregiver]);
 
+  // The caregiver's route to the CLEAR dialog; focus returns to the Telegraph_Key.
+  const openClearDialog = () => {
+    returnFocusRef.current = keyRef?.current ?? null;
+    dialogOpenRef.current = true;
+    setClearText(composer.buffer);
+  };
   const closeDialog = () => {
     dialogOpenRef.current = false;
     setClearText(null);
@@ -432,6 +438,9 @@ export function SpellScreen({
           onClick={() => setHistoryOpen((o) => !o)}
         >
           {t(lang, 'history.toggle')}
+        </button>
+        <button type="button" className="app-button" onClick={openClearDialog}>
+          {t(lang, 'clear.open')}
         </button>
         <button
           type="button"

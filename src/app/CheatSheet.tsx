@@ -1,5 +1,6 @@
 import { COMMAND_TABLE } from '@/core/commands/command-table';
 import { MORSE_ALPHABET } from '@/core/morse/morse-alphabet';
+import { TapGrid } from './TapGrid';
 import { t } from '@/i18n/t';
 import type { UiLanguage } from '@/i18n/t';
 
@@ -32,6 +33,8 @@ export function CheatSheet({ lang }: { readonly lang: UiLanguage }) {
           </li>
         ))}
       </ul>
+      <h3>{t(lang, 'cheat.tap')}</h3>
+      <TapGrid row={0} col={0} lang={lang} reference />
     </div>
   );
 }

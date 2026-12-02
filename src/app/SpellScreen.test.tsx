@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +46,14 @@ const command = (
   name: 'SPEAK' | 'HELP' | 'BACKSPACE' | 'SPACE' | 'ACCEPT_SUGGESTION' | 'NEXT_SUGGESTION',
 ): Token => ({ kind: 'command', name });
 
-function setup(opts: { supported?: boolean; hasVoice?: boolean; speech?: SpeechAdapter } = {}) {
+function setup(
+  opts: {
+    supported?: boolean;
+    hasVoice?: boolean;
+    speech?: SpeechAdapter;
+    keyRef?: RefObject<HTMLButtonElement | null>;
+  } = {},
+) {
   const spoken: { text: string; options: SpeakOptions }[] = [];
   const localSpeech: SpeechAdapter = {
     speak: (text, options) => {
@@ -80,6 +88,7 @@ function setup(opts: { supported?: boolean; hasVoice?: boolean; speech?: SpeechA
       sounder={sounder}
       vibration={vibration}
       onHelpRequested={onHelp}
+      keyRef={opts.keyRef}
     />,
   );
   const tokens = (...list: Token[]) => act(() => bus.emitTokens(list));
@@ -369,6 +378,36 @@ describe('SpellScreen CLEAR dialog', () => {
   });
 });
 
+describe('SpellScreen Clear message button', () => {
+  it('opens the Clear dialog, and Keep keeps the message', async () => {
+    const user = userEvent.setup();
+    const s = setup();
+    s.tokens(char('H'), char('I'));
+    await user.click(screen.getByRole('button', { name: 'Clear message' }));
+    expect(screen.getByRole('dialog').textContent).toContain('HI');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+    await user.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(message()).toBe('HI');
+  });
+
+  it('Clear empties the message and focus returns to the Telegraph_Key', async () => {
+    const user = userEvent.setup();
+    const keyButton = document.createElement('button');
+    document.body.append(keyButton);
+    const keyRef = { current: keyButton };
+    const s = setup({ keyRef });
+    s.tokens(char('H'), char('I'));
+    await user.click(screen.getByRole('button', { name: 'Clear message' }));
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(message()).toBe('The spirits are listening…');
+    expect(useAppStore.getState().draft).toBe('');
+    expect(document.activeElement).toBe(keyButton);
+    keyButton.remove();
+  });
+});
+
 describe('SpellScreen cheat sheet', () => {
   it('lists 48 alphabet entries and seven commands with patterns', async () => {
     const user = userEvent.setup();
@@ -385,6 +424,16 @@ describe('SpellScreen cheat sheet', () => {
     expect(commands.textContent).toContain('HELP ···–––···');
     await user.click(toggle);
     expect(screen.queryByTestId('cheat-alphabet')).toBeNull();
+  });
+
+  it('includes the tap-code grid with row 6 and the Help note', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: 'Cheat sheet' }));
+    const grid = screen.getByTestId('cheat-tap-grid');
+    expect(grid.querySelectorAll('td.tap-grid-cell')).toHaveLength(30);
+    expect(grid.textContent).toContain('Speak');
+    expect(grid.textContent).toContain('8 or more quick knocks: Help');
   });
 });
 
