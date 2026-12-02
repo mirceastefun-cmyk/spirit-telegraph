@@ -183,7 +183,7 @@ describe('SignalRouter', () => {
   });
 
   describe('knock events', () => {
-    const knock = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock' });
+    const knock = (t: number): SignalEvent => ({ type: 'pulse', t, source: 'knock', channel: 0 });
 
     function withHelp(screen: ScreenId) {
       const s = setup(screen);
