@@ -73,6 +73,32 @@
   height: 32px;
 }
 
+.settings-knock {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem;
+  color: var(--color-text);
+  border: 2px solid var(--color-accent);
+  border-radius: 0.5rem;
+}
+
+.settings-knock .settings-toggle {
+  min-height: 48px;
+}
+
+.settings-knock-message,
+.settings-knock-privacy,
+.settings-knock-counter {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.settings-knock-meter {
+  width: 100%;
+  min-height: 48px;
+}
+
 .settings-input {
   min-height: 48px;
   padding: 0.25rem 0.5rem;

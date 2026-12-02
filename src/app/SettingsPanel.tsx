@@ -9,12 +9,50 @@ import {
 import { SAMPLE_SENTENCES } from "@/i18n/spoken-answers";
 import { t, type MessageKey, type UiLanguage } from "@/i18n/t";
 import type { SpeechAdapter } from "@/output/speech";
+import type { KnockStatus, MicErrorReason } from "@/sensors/microphone";
 import { useRequestCalibration } from "./calibration-context";
 import { SPEED_PRESETS, type Settings } from "./storage-adapter";
 import { useAppStore } from "./store";
 import { useVoices } from "./use-voices";
 
+/** Knock runtime state shown in the panel. Wired to the sensor in knock-input task 7.3. */
+export interface KnockPanelState {
+  readonly status: KnockStatus;
+  readonly reason?: MicErrorReason;
+  /** Latest Level, 0..1. */
+  readonly level: number;
+  /** Current Onset_Threshold, 0..1. */
+  readonly threshold: number;
+  readonly count: number;
+  /** True while the browser needs a gesture before audio can start. */
+  readonly needsGesture: boolean;
+}
+
+const KNOCK_IDLE: KnockPanelState = {
+  status: "off",
+  level: 0,
+  threshold: 0,
+  count: 0,
+  needsGesture: false,
+};
+
+const KNOCK_ERROR_KEYS = {
+  denied: "knock.error.denied",
+  "not-found": "knock.error.notFound",
+  unsupported: "knock.error.unsupported",
+  ended: "knock.error.ended",
+} as const satisfies Record<MicErrorReason, MessageKey>;
+
+const KNOCK_STATUS_KEYS = {
+  off: "knock.status.off",
+  starting: "knock.status.starting",
+  listening: "knock.status.listening",
+  error: "knock.status.error",
+} as const satisfies Record<KnockStatus, MessageKey>;
+
 export interface SettingsPanelProps {
+  /** Knock runtime state; omitted until the sensor is wired in. */
+  readonly knock?: KnockPanelState;
   readonly speech: SpeechAdapter;
   readonly onClose: () => void;
   /** Opens the Help alarm in test mode (R9.15). */
@@ -178,6 +216,7 @@ function interpolate(template: string, value: string): string {
  * Implements speak-app R1.3, R2.4, R2.5, R7.2, R7.3, R7.4, R7.5, R7.6, R10.9, R12.8, R8.2
  */
 export function SettingsPanel({
+  knock = KNOCK_IDLE,
   speech,
   onClose,
   onTestAlarm,
@@ -436,6 +475,66 @@ export function SettingsPanel({
         checked={settings.largeText}
         onChange={(largeText) => set({ largeText })}
       />
+
+      <fieldset className="settings-knock" aria-label={tr("knock.toggle")}>
+        <Toggle
+          label={tr("knock.toggle")}
+          checked={settings.knockEnabled}
+          onChange={(knockEnabled) => set({ knockEnabled })}
+        />
+        <p className="settings-knock-privacy">{tr("knock.privacy")}</p>
+        <SelectField
+          label={tr("knock.sensitivity")}
+          value={settings.knockSensitivity}
+          options={[
+            { value: "low", label: tr("knock.sensitivity.low") },
+            { value: "medium", label: tr("knock.sensitivity.medium") },
+            { value: "high", label: tr("knock.sensitivity.high") },
+          ]}
+          onChange={(knockSensitivity) => set({ knockSensitivity })}
+        />
+        <div aria-live="polite" className="settings-knock-status">
+          <p className="settings-knock-message">
+            {tr(KNOCK_STATUS_KEYS[settings.knockEnabled ? knock.status : "off"])}
+          </p>
+          {settings.knockEnabled &&
+            knock.status === "error" &&
+            knock.reason && (
+              <p className="app-notice settings-knock-message">
+                {tr(KNOCK_ERROR_KEYS[knock.reason])}
+              </p>
+            )}
+          {settings.knockEnabled && knock.needsGesture && (
+            <p className="app-notice settings-knock-message">
+              {tr("knock.needsGesture")}
+            </p>
+          )}
+        </div>
+        {settings.knockEnabled && (
+          <>
+            <div className="settings-field">
+              <label htmlFor="settings-knock-meter">
+                {tr("knock.meter.label")}
+              </label>
+              <meter
+                id="settings-knock-meter"
+                className="settings-knock-meter"
+                min={0}
+                max={1}
+                value={clampSetting(knock.level, 0, 1, 0)}
+              />
+              <p>
+                {tr("knock.meter.value")
+                  .replace("{0}", knock.level.toFixed(2))
+                  .replace("{1}", knock.threshold.toFixed(2))}
+              </p>
+            </div>
+            <p className="settings-knock-counter">
+              {interpolate(tr("knock.counter"), String(knock.count))}
+            </p>
+          </>
+        )}
+      </fieldset>
 
       {confirmingReset ? (
         <div
